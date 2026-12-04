@@ -1,0 +1,1018 @@
+{
+  "slug": "band-practice",
+  "title": "Band Practice",
+  "icon": "🎸",
+  "category": "series",
+  "lifecycle": "recurring",
+  "lifecycle_param": "weekly:wed",
+  "subject_model": "own_devices",
+  "description": "The weekly practice that never gets booked. Everyone taps the weeknights they can actually make, the grid says which night wins, and the organizer sets it to repeat on that night – the four-texts-and-a-poll loop ends. After that it carries the two things that waste the first twenty minutes: the set list, with where each song has got to, and the bring list, which clears itself every round so nobody assumes somebody else has the PA.",
+  "tags": [
+    "band",
+    "band practice",
+    "rehearsal",
+    "rehearsals",
+    "jam",
+    "jam night",
+    "music",
+    "musicians",
+    "set list",
+    "setlist",
+    "songs",
+    "gig",
+    "support slot",
+    "weekly",
+    "recurring",
+    "which night",
+    "availability",
+    "who can do what night",
+    "find a night",
+    "regular slot",
+    "practice room",
+    "studio",
+    "gear",
+    "kit",
+    "bring list",
+    "PA",
+    "choir",
+    "orchestra",
+    "club night",
+    "weeknight",
+    "standing meeting"
+  ],
+  "ast": {
+    "vibe": "brutalist-zine",
+    "theme": {"heading_font": "Rubik Glitch", "body_font": "Space Grotesk"},
+    "initial_screen": "home",
+    "state": {
+      "focus": "",
+      "headcount": 0,
+      "marks": [],
+      "songs": [
+        {
+          "id": "s1",
+          "title": "The new one",
+          "note": "Middle eight still falls apart",
+          "status": "Learning"
+        },
+        {
+          "id": "s2",
+          "title": "The one we open with",
+          "note": "",
+          "status": "Gig ready"
+        },
+        {
+          "id": "s3",
+          "title": "The slow one",
+          "note": "Nobody has played it since spring",
+          "status": "Rusty"
+        }
+      ],
+      "brings": [],
+      "practice_log": [],
+      "gig_date": "$today+63d",
+      "gig_note": "The support slot – half an hour, six songs, and one chance not to be the band that forgot a lead.",
+      "gear": [
+        {
+          "id": "g1",
+          "item": "PA + speaker stands",
+          "kind": "Sound"
+        },
+        {
+          "id": "g2",
+          "item": "Mixer and the box of XLRs",
+          "kind": "Sound"
+        },
+        {
+          "id": "g3",
+          "item": "Two vocal mics and stands",
+          "kind": "Sound"
+        },
+        {
+          "id": "g4",
+          "item": "Spare instrument leads",
+          "kind": "Spares"
+        },
+        {
+          "id": "g5",
+          "item": "Spare snare, sticks and a kick pedal",
+          "kind": "Backline"
+        },
+        {
+          "id": "g6",
+          "item": "Extension lead and a four-way",
+          "kind": "Spares"
+        }
+      ],
+      "practice_night": "",
+      "memories": []
+    },
+    "local": {
+      "song_title": "",
+      "song_note": "",
+      "kit_item": "",
+      "kit_kind": "",
+      "gig_draft": ""
+    },
+    "derived_keys": {
+      "night_counts": {
+        "from": "array_group_count",
+        "source": "marks",
+        "key": "slot"
+      },
+      "night_ranked": {
+        "from": "array_top_n",
+        "source": "night_counts",
+        "field": "value",
+        "order": "desc",
+        "n": 1
+      },
+      "best_night": {
+        "from": "array_first",
+        "source": "night_ranked",
+        "field": "label",
+        "default": ""
+      },
+      "best_count": {
+        "from": "array_first",
+        "source": "night_ranked",
+        "field": "value",
+        "default": 0
+      },
+      "gear_board": {
+        "from": "array_lookup_field",
+        "source": "gear",
+        "lookup_source": "brings",
+        "source_key": "id",
+        "lookup_key": "gear_id",
+        "bring": "who_name",
+        "as": "who",
+        "default": ""
+      },
+      "my_brings": {
+        "from": "mine",
+        "source": "brings",
+        "field": "who_id"
+      },
+      "room_photos": {
+        "from": "array_filter",
+        "source": "memories",
+        "match_key": "kind",
+        "match_value": "image"
+      },
+      "takes": {
+        "from": "array_filter",
+        "source": "memories",
+        "match_key": "kind",
+        "match_value": "file"
+      }
+    },
+    "epochs": {
+      "state": [
+        "brings",
+        "headcount",
+        "focus"
+      ],
+      "on_rollover": "close_out_practice",
+      "label": "practice"
+    },
+    "pulse": "$state.brings of $state.gear sorted for the next practice",
+    "claims": {
+      "source": "gear",
+      "item": "item",
+      "category": "kind",
+      "via": {
+        "source": "brings",
+        "key": "gear_id",
+        "who": "who_name",
+        "who_key": "who_id"
+      }
+    },
+    "actions": {
+      "mark_night": {
+        "type": "array_upsert",
+        "target": "marks",
+        "match": {
+          "slot": "$action_payload.slot",
+          "member": "$context.caller_id"
+        },
+        "value_source": {
+          "slot": "$action_payload.slot",
+          "name": "$context.caller_name",
+          "member": "$context.caller_id"
+        }
+      },
+      "unmark_night": {
+        "type": "array_remove",
+        "target": "marks",
+        "match": {
+          "slot": "$action_payload.slot",
+          "member": "$context.caller_id"
+        }
+      },
+      "set_focus": {
+        "type": "update_state",
+        "target": "focus",
+        "value_source": "$action_payload.value"
+      },
+      "add_song": {
+        "plan": true,
+        "type": "array_add",
+        "target": "songs",
+        "value_source": {
+          "title": "$action_payload.title",
+          "note": "$action_payload.note",
+          "status": "Learning"
+        },
+        "toast": "In the set."
+      },
+      "rename_song": {
+        "plan": true,
+        "type": "array_set_field",
+        "target": "songs",
+        "match_value": "$action_payload.id",
+        "field": "$action_payload.field",
+        "value": "$action_payload.value"
+      },
+      "set_song_status": {
+        "type": "array_update",
+        "target": "songs",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "update_payload": {
+          "status": "$action_payload.value"
+        }
+      },
+      "remove_song": {
+        "plan": true,
+        "type": "array_remove",
+        "target": "songs",
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "set_gig_date": {
+        "type": "update_state",
+        "target": "gig_date",
+        "value_source": "$local.gig_draft"
+      },
+      "set_gig_note": {
+        "type": "update_state",
+        "target": "gig_note",
+        "value_source": "$action_payload.value"
+      },
+      "claim_kit": {
+        "type": "array_push",
+        "target": "brings",
+        "unique_by": "gear_id",
+        "conflict_message": "Somebody just took that one – pick another.",
+        "value_source": {
+          "id": "$generate_id",
+          "gear_id": "$action_payload.id",
+          "gear_name": "$action_payload.item",
+          "who_id": "$context.caller_id",
+          "who_name": "$context.caller_name",
+          "at": "$now"
+        }
+      },
+      "drop_kit": {
+        "type": "array_remove",
+        "target": "brings",
+        "own_only": true,
+        "own_field": "who_id",
+        "match": {
+          "gear_id": "$action_payload.gear_id",
+          "who_id": "$context.caller_id"
+        }
+      },
+      "add_kit": {
+        "type": "array_add",
+        "target": "gear",
+        "value_source": "$action_payload",
+        "toast": "On the bring list."
+      },
+      "remove_kit": {
+        "type": "array_remove",
+        "target": "gear",
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "close_out_practice": {
+        "type": "conditional",
+        "condition": "$state.headcount > 0",
+        "on_true": [
+          {
+            "type": "array_push",
+            "target": "practice_log",
+            "max_length": 52,
+            "value_source": {
+              "on": "$today",
+              "turnout": "$state.headcount",
+              "worked_on": "$state.focus"
+            }
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "add_room_photo": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "url": "$local.memory_url",
+              "kind": "image",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_take": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "url": "$local.take_url",
+              "kind": "file",
+              "posted_by": "$context.caller_name",
+              "name": "$local.take_name"
+            },
+            "clear_bind": [
+              "$local.take_url",
+              "$local.take_name"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Filed",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "NextUp",
+            "title": "Next practice",
+            "note": "$state.focus",
+            "empty": {
+              "icon": "calendar",
+              "title": "No night settled yet",
+              "subtitle": "Fill in the grid below, then set this to repeat on whichever night wins."
+            }
+          },
+          {
+            "type": "Section",
+            "role": "people",
+            "eyebrow": "This week",
+            "title": "Who's actually playing?",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "In for this one?",
+                "headcount_target": "headcount",
+                "plus_ones": false,
+                "needs": false,
+                "show_list": true,
+                "empty": {
+                  "icon": "users",
+                  "title": "Nobody's said yet",
+                  "subtitle": "Answer here and everyone sees it – no group chat needed."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "schedule",
+            "eyebrow": "The standing question",
+            "title": "Which night, every week?",
+            "children": [
+              {
+                "type": "Callout",
+                "tone": "accent",
+                "icon": "calendar",
+                "title": "Settled: $state.practice_night",
+                "content": "That's the standing night now – the countdown and the reminders follow it. Marks below still show who can make what, in case it has to move.",
+                "visible_when": "$state.practice_night"
+              },
+              {
+                "type": "Callout",
+                "tone": "success",
+                "icon": "check_circle",
+                "title": "$state.best_night nights are winning",
+                "content": "$state.best_count of you can make $state.best_night. Whoever set this up gets a Settle it button under the grid – one tap and the event repeats on that night from now on.",
+                "visible_when": "$state.best_count"
+              },
+              {
+                "type": "AvailabilityGrid",
+                "data_source": "$state.marks",
+                "days": [
+                  "Mon",
+                  "Tue",
+                  "Wed",
+                  "Thu",
+                  "Fri"
+                ],
+                "slot_field": "slot",
+                "name_field": "name",
+                "member_field": "member",
+                "mark_action": "mark_night",
+                "unmark_action": "unmark_night",
+                "slot_target": "practice_night",
+                "title": "Tap every weeknight you could genuinely turn up on",
+                "empty": {
+                  "icon": "calendar",
+                  "title": "Nobody has marked a night yet",
+                  "subtitle": "Tap the nights that work and you're first on the board."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Mark every night you could do, not just your favourite – the overlap is the whole point. Tap one again to take it back."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "This week",
+            "title": "What we're working on",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "One list, so nobody turns up having practised the wrong thing."
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.focus",
+                "action_id": "set_focus",
+                "field": "focus",
+                "variant": "h4",
+                "placeholder": "e.g. run the new one twice, then the middle eight"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "This clears itself when the round rolls over, so it always says this week's plan. It also shows at the top of the page."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The set",
+            "title": "Songs, and where each one has got to",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.songs",
+                "iterator": "song",
+                "gap": "tight",
+                "filter": {
+                  "key": "status",
+                  "label": "All songs"
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "outlined",
+                  "children": [
+                    {
+                      "type": "EditInline",
+                      "value": "$song.title",
+                      "action_id": "rename_song",
+                      "field": "title",
+                      "payload": {
+                        "id": "$song.id"
+                      },
+                      "variant": "h4",
+                      "placeholder": "Song"
+                    },
+                    {
+                      "type": "Text",
+                      "content": "$song.note",
+                      "size": "sm",
+                      "tone": "muted",
+                      "visible_when": "$song.note"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "wrap": true,
+                      "children": [
+                        {
+                          "type": "StatusToggle",
+                          "value": "$song.status",
+                          "action_id": "set_song_status",
+                          "action_payload": {
+                            "id": "$song.id"
+                          },
+                          "options": [
+                            {
+                              "value": "Learning",
+                              "label": "Learning",
+                              "tone": "warning"
+                            },
+                            {
+                              "value": "Rusty",
+                              "label": "Rusty",
+                              "tone": "info"
+                            },
+                            {
+                              "value": "Gig ready",
+                              "label": "Gig ready",
+                              "tone": "success"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Drop it",
+                          "icon": "trash",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "action_id": "remove_song",
+                          "action_payload": "$song.id",
+                          "confirm": {
+                            "title": "Drop this song?",
+                            "message": "It comes off the set list for everyone.",
+                            "confirm_label": "Drop it"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "music",
+                  "title": "No songs in the set yet",
+                  "subtitle": "Add the ones you're actually working on – the covers, the new one, the old one nobody remembers."
+                }
+              },
+              {
+                "type": "Accordion",
+                "title": "➕ Add a song",
+                "children": [
+                  {
+                    "type": "FormCard",
+                    "submit": "add_song",
+                    "submit_label": "Add to the set",
+                    "fields": [
+                      {
+                        "bind": "$local.song_title",
+                        "key": "title",
+                        "label": "Song",
+                        "required": true,
+                        "max_length": 60
+                      },
+                      {
+                        "bind": "$local.song_note",
+                        "key": "note",
+                        "label": "What needs work on it (optional)",
+                        "type": "text",
+                        "max_length": 90
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The gig",
+            "title": "What we're aiming at",
+            "children": [
+              {
+                "type": "Countdown",
+                "to": "$state.gig_date",
+                "label": "until the gig",
+                "visible_when": "$state.gig_date"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.gig_note",
+                "action_id": "set_gig_note",
+                "field": "gig_note",
+                "multiline": true,
+                "placeholder": "Which gig, where, how long a set…"
+              },
+              {
+                "type": "StatRow",
+                "items": [
+                  {
+                    "icon": "check_circle",
+                    "label": "Practices done",
+                    "source": "$state.practice_log"
+                  },
+                  {
+                    "icon": "music",
+                    "label": "Songs gig ready",
+                    "source": "$state.songs",
+                    "where": {
+                      "status": "Gig ready"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "Accordion",
+                "title": "📅 Change the gig date",
+                "children": [
+                  {
+                    "type": "DatePicker",
+                    "bind": "$local.gig_draft",
+                    "placeholder": "Pick the date"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Set the date",
+                    "icon": "check",
+                    "variant": "primary",
+                    "action_id": "set_gig_date",
+                    "requires": [
+                      "$local.gig_draft"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Every week",
+            "title": "Who's bringing what",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "This clears when the round rolls over, so nobody turns up assuming somebody else has the PA."
+              },
+              {
+                "type": "Accordion",
+                "title": "➕ Add something to the bring list",
+                "children": [
+                  {
+                    "type": "FormCard",
+                    "submit": "add_kit",
+                    "submit_label": "Add it",
+                    "fields": [
+                      {
+                        "bind": "$local.kit_item",
+                        "key": "item",
+                        "label": "What needs bringing",
+                        "required": true,
+                        "max_length": 60
+                      },
+                      {
+                        "bind": "$local.kit_kind",
+                        "key": "kind",
+                        "label": "Kind",
+                        "type": "select",
+                        "required": true,
+                        "options": [
+                          {
+                            "value": "Sound",
+                            "label": "Sound"
+                          },
+                          {
+                            "value": "Backline",
+                            "label": "Backline"
+                          },
+                          {
+                            "value": "Spares",
+                            "label": "Spares"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "stuff",
+            "eyebrow": "The bring list",
+            "title": "Still needs a name on it",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.gear_board",
+                "iterator": "kit",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "box",
+                  "title": "$kit.item",
+                  "subtitle": "$kit.kind",
+                  "trailing": "$kit.who",
+                  "disabled_when": "$kit.who",
+                  "actions": [
+                    {
+                      "label": "I'll bring it",
+                      "icon": "check",
+                      "action_id": "claim_kit",
+                      "action_payload": {
+                        "id": "$kit.id",
+                        "item": "$kit.item"
+                      }
+                    },
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "action_id": "remove_kit",
+                      "action_payload": "$kit.id",
+                      "confirm": "Take this off the bring list for good?"
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "box",
+                  "title": "Nothing on the bring list",
+                  "subtitle": "Add the things that always go missing – leads, a spare snare, the four-way."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "A row goes quiet once somebody has claimed it. If you need to hand yours back, do it below."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "stuff",
+            "eyebrow": "Yours",
+            "title": "You're bringing",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.my_brings",
+                "iterator": "claim",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "check_circle",
+                  "title": "$claim.gear_name",
+                  "tone": "accent",
+                  "actions": [
+                    {
+                      "label": "Hand it back",
+                      "icon": "close",
+                      "action_id": "drop_kit",
+                      "action_payload": {
+                        "gear_id": "$claim.gear_id"
+                      },
+                      "confirm": "Put this back on the list for someone else?"
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "box",
+                  "title": "You haven't claimed anything yet",
+                  "subtitle": "Take something off the list above and it lands here."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "What we played",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The room.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.room_photos",
+                "columns": 3,
+                "placeholder": "No pictures yet."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_room_photo",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "And the takes - a phone recording counts.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "AttachmentList",
+                "data_source": "$state.takes",
+                "empty": {
+                  "icon": "folder",
+                  "title": "No takes yet",
+                  "subtitle": "Even a rough phone recording."
+                }
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.take_name",
+                "placeholder": "Which song, which run-through"
+              },
+              {
+                "type": "FileInput",
+                "accept": "file",
+                "bind": "$local.take_url",
+                "label": "Add a take"
+              },
+              {
+                "type": "Button",
+                "label": "File it",
+                "variant": "secondary",
+                "action_id": "add_take",
+                "visible_when": "$local.take_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "url": "image",
+          "kind": "text",
+          "name": "text",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_memories"
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "url",
+      "kind": "kind",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "band-practice",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M0 30 h120 M0 46 h120 M0 62 h120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.14\" fill=\"none\"/><path d=\"M26 24 v28 M78 40 v28\" stroke=\"accent2\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><circle cx=\"26\" cy=\"52\" r=\"3\" fill=\"accent\" fill-opacity=\"0.28\"/><circle cx=\"78\" cy=\"68\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.24\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"22\" y=\"38\" width=\"56\" height=\"46\" rx=\"5\" fill=\"accent\" fill-opacity=\"0.3\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.42\"/><circle cx=\"50\" cy=\"60\" r=\"13\" fill=\"surface-alt\" fill-opacity=\"0.55\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.35\"/><circle cx=\"50\" cy=\"60\" r=\"4.5\" fill=\"accent2\" fill-opacity=\"0.7\"/><path d=\"M30 44 h8 M42 44 h8\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.3\" fill=\"none\"/><path d=\"M78 50 q16 -6 14 -20 t-16 -14\" stroke=\"accent2\" stroke-width=\"2.2\" stroke-opacity=\"0.5\" fill=\"none\"/><circle cx=\"76\" cy=\"16\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.65\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M0 34 h300 M0 52 h300 M0 70 h300\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><rect x=\"122\" y=\"38\" width=\"56\" height=\"46\" rx=\"5\" fill=\"accent\" fill-opacity=\"0.3\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.42\"/><circle cx=\"150\" cy=\"60\" r=\"13\" fill=\"surface-alt\" fill-opacity=\"0.55\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.35\"/><circle cx=\"150\" cy=\"60\" r=\"4.5\" fill=\"accent2\" fill-opacity=\"0.7\"/><path d=\"M178 50 q16 -6 14 -20 t-16 -14\" stroke=\"accent2\" stroke-width=\"2.2\" stroke-opacity=\"0.5\" fill=\"none\"/><circle cx=\"176\" cy=\"16\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.65\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "voice_notes",
+      "event_playlist",
+      "must_watch",
+      "reminders"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d7": "Practice the set list"
+  },
+  "mimi_voice": {
+    "arc.commitments": "For this week's practice – {commitments}.",
+    "arc.d0": "🎉 Amps on – {title} is {how_soon}",
+    "arc.d1": "⏰ Strings changed, sticks found? {title} is {how_soon}",
+    "arc.d7": "📅 Get the set list back under your fingers – {title} is {how_soon}.",
+    "arc.round_wrap": "Good one. That's this {round_label} of {title} in the can",
+    "arc.series_wrap.last": "That was the last {title} – thank you for every take, wrong notes and all.",
+    "arc.series_wrap.rounds": "That's {title} done – {rounds} {rounds_label} in the room, and that's the lot. Thanks for playing.",
+    "ask.early": "Are you playing at {title}? Tap Going, Maybe or Can't so we know who's in the room.",
+    "ask.halfway": "We're still working out who's playing – can you make {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you in the room this time?",
+    "ask.vote.early": "We're picking the night for {title} – tap every one you can actually make.",
+    "ask.vote.halfway": "Still settling on a night for {title} – add yours so we can lock it in.",
+    "ask.vote.last": "Last call on practice night for {title} – {closes}.",
+    "asks.ask": "Quick one before {title} – can you answer “{question}” on the event? It helps us plan the set.",
+    "invite.email.intro": "{host} wants you in the room for {title} – {date_and_time} {place}. No account needed – tap below to say if you're playing.",
+    "maybes.ask": "Can you let us know if you're playing at {title}? It helps us plan the set.",
+    "nudge.reminder": "Before we play – {commitments}. {when} {details}",
+    "roundup.plan": "Practice plan: {when} {details} {schedule} {still_to_sort} {rides} See you in the room.",
+    "transport.ask": "{short} still need a lift to {title} – if you're driving with a spare seat (and room for a case), say so on the event."
+  }
+}

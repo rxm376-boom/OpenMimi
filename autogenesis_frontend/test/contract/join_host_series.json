@@ -1,0 +1,2245 @@
+{
+  "about": "The host opens their weekly run club.",
+  "expect": {
+    "event": {
+      "address": "",
+      "archetype": "series",
+      "arrival_note": "",
+      "cadence": "Weekly · Thu",
+      "capacity": null,
+      "channel": "",
+      "cost": "",
+      "currency": "",
+      "date": "2026-12-03",
+      "day_by": "",
+      "day_number": 0,
+      "day_tba": "",
+      "days": 1,
+      "end_date": "",
+      "end_time": "",
+      "floor": "",
+      "join_locked": "",
+      "join_service": "",
+      "join_url": "",
+      "lat": null,
+      "lifecycle": "recurring",
+      "locked": "",
+      "locked_line": "",
+      "lon": null,
+      "next_date": "",
+      "next_is_override": false,
+      "payment": "",
+      "payment_required": false,
+      "phase": "during",
+      "reveal_at": "",
+      "round_day": "",
+      "rsvp_deadline": "",
+      "setting": "unknown",
+      "start_time": "",
+      "starts_at": "",
+      "title": "Run Club",
+      "venue": "",
+      "when": "Every Thursday · next Thu, Dec 3"
+    },
+    "is_owner": true,
+    "title": "Run Club",
+    "viewer_tier": "private"
+  },
+  "reply": {
+    "$members": {
+      "7001": {
+        "avatar": "",
+        "locale": "en-US",
+        "name": "host",
+        "pronouns": "",
+        "timezone": "America/New_York"
+      }
+    },
+    "$memories": {
+      "can_add": false,
+      "items": [],
+      "offered": false,
+      "on": false
+    },
+    "ast": {
+      "actions": {
+        "add_memory": {
+          "open_to": "everyone",
+          "steps": [
+            {
+              "clear_bind": [
+                "$local.memory_url"
+              ],
+              "collection": "memories",
+              "type": "collection_insert",
+              "value_source": {
+                "image_url": "$local.memory_url",
+                "posted_by": "$context.caller_name"
+              }
+            },
+            {
+              "message": "Added",
+              "tone": "success",
+              "type": "show_toast"
+            }
+          ],
+          "type": "sequence"
+        },
+        "delete_log": {
+          "open_to": "everyone",
+          "steps": [
+            {
+              "collection": "logs",
+              "match_key": "id",
+              "match_value": "$action_payload",
+              "own_only": true,
+              "type": "collection_delete"
+            },
+            {
+              "message": "Run removed.",
+              "tone": "info",
+              "type": "show_toast"
+            }
+          ],
+          "type": "sequence"
+        },
+        "delete_run": {
+          "host_only": true,
+          "match_key": "id",
+          "match_value": "$action_payload",
+          "target": "runs",
+          "type": "array_remove"
+        },
+        "edit_club_name": {
+          "host_only": true,
+          "target": "club_name",
+          "type": "update_state",
+          "value_source": "$action_payload.value"
+        },
+        "load_goals": {
+          "collection": "goals",
+          "open_to": "everyone",
+          "target": "goals",
+          "type": "collection_query"
+        },
+        "load_logs": {
+          "collection": "logs",
+          "open_to": "everyone",
+          "order": "desc",
+          "order_by": "at",
+          "target": "logs",
+          "type": "collection_query"
+        },
+        "load_memories": {
+          "collection": "memories",
+          "open_to": "everyone",
+          "target": "memories",
+          "type": "collection_query"
+        },
+        "load_weather": {
+          "params": {
+            "lat": "$context.event.lat",
+            "lon": "$context.event.lon",
+            "name": "$context.event.venue"
+          },
+          "target": "weather",
+          "topic": "weather",
+          "type": "fetch_data"
+        },
+        "log_run": {
+          "open_to": "everyone",
+          "steps": [
+            {
+              "collection": "logs",
+              "type": "collection_insert",
+              "value_source": {
+                "at": "$now",
+                "distance": "$action_payload.distance",
+                "minutes": "$action_payload.minutes",
+                "notes": "$action_payload.notes",
+                "title": "$action_payload.title",
+                "user_name": "$context.caller_name"
+              }
+            },
+            {
+              "message": "Nice run logged 🏃",
+              "tone": "success",
+              "type": "show_toast"
+            },
+            {
+              "type": "celebrate"
+            }
+          ],
+          "type": "sequence"
+        },
+        "nav_to_manage": {
+          "open_to": "everyone",
+          "screen": "manage",
+          "type": "navigate"
+        },
+        "nav_to_progress": {
+          "open_to": "everyone",
+          "screen": "progress",
+          "type": "navigate"
+        },
+        "nav_to_runs": {
+          "open_to": "everyone",
+          "screen": "runs",
+          "type": "navigate"
+        },
+        "post_announcement": {
+          "host_only": true,
+          "steps": [
+            {
+              "clear_bind": "$local.announcement_draft",
+              "max_length": 50,
+              "target": "announcements",
+              "type": "array_push",
+              "value_source": {
+                "at": "$now",
+                "author": "$context.caller_name",
+                "id": "$generate_id",
+                "text": "$local.announcement_draft"
+              }
+            },
+            {
+              "message": "Posted 📣",
+              "tone": "success",
+              "type": "show_toast"
+            }
+          ],
+          "type": "sequence"
+        },
+        "remove_announcement": {
+          "host_only": true,
+          "match_key": "id",
+          "match_value": "$action_payload",
+          "target": "announcements",
+          "type": "array_remove"
+        },
+        "save_my_goal": {
+          "open_to": "everyone",
+          "steps": [
+            {
+              "collection": "goals",
+              "match_key": "user_id",
+              "match_value": "$context.caller_id",
+              "type": "collection_upsert",
+              "value_source": {
+                "user_id": "$context.caller_id",
+                "user_name": "$context.caller_name",
+                "weekly_goal": "$local.goal_draft"
+              }
+            },
+            {
+              "message": "Saved your weekly goal 🎯",
+              "tone": "success",
+              "type": "show_toast"
+            }
+          ],
+          "type": "sequence"
+        },
+        "schedule_run": {
+          "host_only": true,
+          "steps": [
+            {
+              "fields": {
+                "d": "$action_payload.run_date",
+                "t": "$action_payload.meet_time"
+              },
+              "target": "$local.run_starts_at",
+              "template": "{d}T{t}:00",
+              "type": "format_string"
+            },
+            {
+              "clear_bind": [
+                "$local.run_point"
+              ],
+              "defaults": {
+                "lat": "$local.run_point.lat",
+                "lon": "$local.run_point.lon",
+                "notes": "",
+                "starts_at": "$local.run_starts_at"
+              },
+              "target": "runs",
+              "then": "runs",
+              "toast": "Run scheduled 🏃",
+              "type": "array_add",
+              "value_source": "$action_payload"
+            }
+          ],
+          "type": "sequence"
+        },
+        "set_club_goal": {
+          "host_only": true,
+          "plan": true,
+          "target": "club_weekly_goal",
+          "type": "update_state",
+          "value_source": "$action_payload.value"
+        }
+      },
+      "agenda": {
+        "at": "starts_at",
+        "detail": "address",
+        "source": "runs_sorted",
+        "title": "title"
+      },
+      "derived_keys": {
+        "announcements_newest": {
+          "from": "array_sort",
+          "key": "at",
+          "order": "desc",
+          "source": "announcements"
+        },
+        "club_week_miles": {
+          "field": "distance",
+          "from": "array_sum",
+          "source": "week_logs"
+        },
+        "my_best_streak": {
+          "date_field": "at",
+          "from": "array_streak",
+          "mode": "longest",
+          "source": "my_logs"
+        },
+        "my_goal": {
+          "default": 15,
+          "field": "weekly_goal",
+          "from": "array_nth",
+          "index": 0,
+          "source": "my_goal_rows"
+        },
+        "my_goal_rows": {
+          "from": "mine",
+          "source": "goals"
+        },
+        "my_logs": {
+          "from": "mine",
+          "source": "logs"
+        },
+        "my_sessions": {
+          "from": "array_count",
+          "source": "my_logs"
+        },
+        "my_streak": {
+          "date_field": "at",
+          "from": "array_streak",
+          "source": "my_logs"
+        },
+        "my_total_miles": {
+          "field": "distance",
+          "from": "array_sum",
+          "source": "my_logs"
+        },
+        "my_week_miles": {
+          "field": "distance",
+          "from": "array_sum",
+          "source": "my_logs",
+          "where": [
+            {
+              "field": "at",
+              "window": "this_week"
+            }
+          ]
+        },
+        "next_run": {
+          "from": "array_first",
+          "source": "runs_sorted"
+        },
+        "runs_filtered": {
+          "from": "array_filter",
+          "match_key": "pace_group",
+          "match_value": "$local.pace_filter",
+          "source": "runs_sorted"
+        },
+        "runs_past": {
+          "field": "starts_at",
+          "from": "array_date_filter",
+          "source": "runs",
+          "window": "past"
+        },
+        "runs_sorted": {
+          "from": "array_sort",
+          "key": "starts_at",
+          "order": "asc",
+          "source": "runs_upcoming"
+        },
+        "runs_upcoming": {
+          "field": "starts_at",
+          "from": "array_date_filter",
+          "source": "runs",
+          "window": "upcoming"
+        },
+        "week_logs": {
+          "field": "at",
+          "from": "array_date_filter",
+          "source": "logs",
+          "window": "this_week"
+        }
+      },
+      "epochs": {
+        "collections": [],
+        "label": "week",
+        "state": []
+      },
+      "initial_screen": "home",
+      "local": {
+        "announcement_draft": "",
+        "goal_draft": 15,
+        "log_distance": "",
+        "log_minutes": "",
+        "log_notes": "",
+        "log_title": "",
+        "memory_url": "",
+        "pace_filter": "all",
+        "run_address": "",
+        "run_date": "",
+        "run_distance": "",
+        "run_notes": "",
+        "run_pace": "Easy",
+        "run_point": {},
+        "run_starts_at": "",
+        "run_time": "06:30",
+        "run_title": ""
+      },
+      "memories": {
+        "at": "created_at",
+        "media": "image_url",
+        "source": "memories"
+      },
+      "on_mount": [
+        "load_logs",
+        "load_goals",
+        "load_weather",
+        "load_memories"
+      ],
+      "pulse": "$state.club_week_miles mi this week · $state.week_logs runs logged",
+      "schemas": {
+        "goals": {
+          "fields": {
+            "user_id": "text",
+            "user_name": "text",
+            "weekly_goal": "number"
+          }
+        },
+        "logs": {
+          "fields": {
+            "at": "datetime",
+            "distance": "number",
+            "minutes": "number",
+            "notes": "text",
+            "title": "text",
+            "user_name": "text"
+          }
+        },
+        "memories": {
+          "fields": {
+            "image_url": "image",
+            "posted_by": "text"
+          }
+        }
+      },
+      "scopes": {
+        "goals": {
+          "author_field": "created_by",
+          "row_scope": "author"
+        }
+      },
+      "screens": {
+        "after": {
+          "children": [
+            {
+              "background": "accent-soft",
+              "children": [
+                {
+                  "align": "center",
+                  "children": [
+                    {
+                      "align": "center",
+                      "content": "$state._c0",
+                      "nid": "nid121",
+                      "type": "Overline"
+                    },
+                    {
+                      "align": "center",
+                      "content": "$context.event.title",
+                      "display": true,
+                      "level": 1,
+                      "nid": "nid122",
+                      "type": "Heading"
+                    },
+                    {
+                      "align": "center",
+                      "content": "$context.event.when",
+                      "nid": "nid123",
+                      "size": "md",
+                      "type": "Text",
+                      "visible_when": "$context.event.when"
+                    }
+                  ],
+                  "direction": "column",
+                  "gap": "snug",
+                  "nid": "nid124",
+                  "type": "Flex"
+                }
+              ],
+              "nid": "nid125",
+              "pad_y": "loose",
+              "type": "Band"
+            },
+            {
+              "children": [
+                {
+                  "content": "$state._c2",
+                  "nid": "nid126",
+                  "size": "sm",
+                  "tone": "muted",
+                  "type": "Text"
+                },
+                {
+                  "empty": {
+                    "icon": "trending_up",
+                    "subtitle": "The board fills as people log them.",
+                    "title": "No runs logged yet"
+                  },
+                  "group_by": "created_by",
+                  "label_by": "user_name",
+                  "labels": {
+                    "value": "Runs"
+                  },
+                  "nid": "nid127",
+                  "sort": "value_desc",
+                  "source": "$state.logs",
+                  "type": "Leaderboard"
+                },
+                {
+                  "nid": "nid128",
+                  "type": "Divider"
+                },
+                {
+                  "content": "$state._c3",
+                  "nid": "nid129",
+                  "tone": "muted",
+                  "type": "Text"
+                },
+                {
+                  "columns": 3,
+                  "data_source": "$state.memories",
+                  "nid": "nid130",
+                  "placeholder": "No pictures yet - add the first one.",
+                  "type": "PhotoGallery"
+                },
+                {
+                  "accept": "image",
+                  "bind": "$local.memory_url",
+                  "label": "Add a photo",
+                  "nid": "nid131",
+                  "type": "FileInput"
+                },
+                {
+                  "action_id": "add_memory",
+                  "label": "$state._c4",
+                  "nid": "nid132",
+                  "type": "Button",
+                  "variant": "primary",
+                  "visible_when": "$local.memory_url"
+                }
+              ],
+              "nid": "nid133",
+              "role": "memories",
+              "title": "$state._c1",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "content": "$state._c6",
+                  "nid": "nid134",
+                  "size": "sm",
+                  "tone": "muted",
+                  "type": "Text"
+                },
+                {
+                  "children": [
+                    {
+                      "action_id": "nav_to_progress",
+                      "icon": "trending_up",
+                      "label": "$state._c7",
+                      "nid": "nid135",
+                      "size": "sm",
+                      "type": "Button",
+                      "variant": "secondary"
+                    },
+                    {
+                      "action_id": "__epoch_history__",
+                      "icon": "calendar",
+                      "label": "$state._c8",
+                      "nid": "nid136",
+                      "size": "sm",
+                      "type": "Button",
+                      "variant": "ghost"
+                    }
+                  ],
+                  "direction": "row",
+                  "gap": "snug",
+                  "nid": "nid137",
+                  "type": "Flex",
+                  "wrap": true
+                }
+              ],
+              "nid": "nid138",
+              "title": "$state._c5",
+              "type": "Section"
+            }
+          ],
+          "nid": "nid139",
+          "type": "Page"
+        },
+        "home": {
+          "children": [
+            {
+              "background": "accent-soft",
+              "children": [
+                {
+                  "content": "$state._c9",
+                  "nid": "nid140",
+                  "type": "Overline"
+                },
+                {
+                  "content": "$state.club_name",
+                  "display": true,
+                  "level": 1,
+                  "nid": "nid141",
+                  "type": "Heading"
+                },
+                {
+                  "content": "$state.club_tagline",
+                  "nid": "nid142",
+                  "size": "lg",
+                  "tone": "muted",
+                  "type": "Text"
+                }
+              ],
+              "nid": "nid143",
+              "pad_y": "relaxed",
+              "type": "Band"
+            },
+            {
+              "children": [
+                {
+                  "action_id": "nav_to_runs",
+                  "icon": "calendar",
+                  "label": "$state._c10",
+                  "nid": "nid144",
+                  "size": "sm",
+                  "type": "Button",
+                  "variant": "ghost"
+                },
+                {
+                  "action_id": "nav_to_progress",
+                  "icon": "chart",
+                  "label": "$state._c11",
+                  "nid": "nid145",
+                  "size": "sm",
+                  "type": "Button",
+                  "variant": "ghost"
+                },
+                {
+                  "action_id": "nav_to_manage",
+                  "icon": "settings",
+                  "label": "$state._c12",
+                  "nid": "nid146",
+                  "size": "sm",
+                  "type": "Button",
+                  "variant": "ghost",
+                  "visible_when": "$context.is_host"
+                }
+              ],
+              "direction": "row",
+              "gap": "snug",
+              "nid": "nid147",
+              "type": "Flex",
+              "wrap": true
+            },
+            {
+              "empty": "Set the next one and it lands here.",
+              "nid": "nid148",
+              "note": "$state.club_tagline",
+              "title": "Next run",
+              "type": "NextUp"
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "align": "center",
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "content": "$state.next_run.title",
+                              "nid": "nid149",
+                              "size": "lg",
+                              "type": "Text",
+                              "weight": "bold"
+                            },
+                            {
+                              "content": "$state.next_run.starts_at | date:medium · $state.next_run.pace_group · $state.next_run.distance_miles mi",
+                              "nid": "nid150",
+                              "size": "sm",
+                              "tone": "muted",
+                              "type": "Text"
+                            },
+                            {
+                              "content": "📍 $state.next_run.address",
+                              "nid": "nid151",
+                              "size": "sm",
+                              "tone": "muted",
+                              "type": "Text"
+                            }
+                          ],
+                          "direction": "column",
+                          "expanded": true,
+                          "gap": "xtight",
+                          "nid": "nid152",
+                          "type": "Flex"
+                        },
+                        {
+                          "label": "$state._c15",
+                          "nid": "nid153",
+                          "to": "$state.next_run.starts_at",
+                          "tone": "accent",
+                          "type": "Countdown"
+                        }
+                      ],
+                      "direction": "row",
+                      "gap": "normal",
+                      "justify": "between",
+                      "nid": "nid154",
+                      "stack_mobile": true,
+                      "type": "Flex"
+                    },
+                    {
+                      "nid": "nid155",
+                      "spacing": "snug",
+                      "type": "Divider"
+                    },
+                    {
+                      "empty": "Nobody's in yet – be first.",
+                      "for": "$state.next_run.id",
+                      "needs": false,
+                      "nid": "nid156",
+                      "options": [
+                        "going",
+                        "no"
+                      ],
+                      "plus_ones": false,
+                      "show_list": true,
+                      "title": "Running this one?",
+                      "type": "Rsvp"
+                    }
+                  ],
+                  "nid": "nid157",
+                  "type": "Card",
+                  "variant": "elevated",
+                  "visible_when": "$state.next_run"
+                },
+                {
+                  "content": "$state._c16",
+                  "hidden_when": "$state.next_run",
+                  "icon": "calendar",
+                  "nid": "nid158",
+                  "title": "$state._c17",
+                  "type": "Callout"
+                }
+              ],
+              "eyebrow": "$state._c14",
+              "nid": "nid159",
+              "role": "people",
+              "title": "$state._c13",
+              "type": "Section"
+            },
+            {
+              "nid": "nid160",
+              "stats": [
+                {
+                  "icon": "calendar",
+                  "label": "Runs on",
+                  "source": "$state.runs",
+                  "where": [
+                    {
+                      "field": "starts_at",
+                      "window": "this_week"
+                    }
+                  ]
+                },
+                {
+                  "caption": "mi logged",
+                  "icon": "trending_up",
+                  "label": "Club miles",
+                  "value": "$state.club_week_miles | number"
+                },
+                {
+                  "caption": "of $state.my_goal mi goal",
+                  "icon": "check_circle",
+                  "label": "My miles",
+                  "value": "$state.my_week_miles | number"
+                },
+                {
+                  "caption": "days in a row",
+                  "icon": "star",
+                  "label": "My streak",
+                  "value": "$state.my_streak"
+                }
+              ],
+              "title": "This week",
+              "type": "StatCluster"
+            },
+            {
+              "children": [
+                {
+                  "data_source": "$state.weather",
+                  "nid": "nid161",
+                  "type": "WeatherCard"
+                }
+              ],
+              "eyebrow": "$state._c19",
+              "nid": "nid162",
+              "title": "$state._c18",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "data_source": "$state.announcements_newest",
+                  "empty": {
+                    "icon": "bell",
+                    "subtitle": "Route changes and club news land here.",
+                    "title": "No announcements yet"
+                  },
+                  "gap": "snug",
+                  "iterator": "a",
+                  "nid": "nid163",
+                  "template": {
+                    "children": [
+                      {
+                        "content": "$a.text",
+                        "nid": "nid164",
+                        "type": "Text"
+                      },
+                      {
+                        "content": "$a.author · $a.at | relative_time",
+                        "nid": "nid165",
+                        "size": "sm",
+                        "tone": "muted",
+                        "type": "Text"
+                      }
+                    ],
+                    "nid": "nid166",
+                    "type": "Card",
+                    "variant": "surface"
+                  },
+                  "type": "List"
+                }
+              ],
+              "eyebrow": "$state._c21",
+              "nid": "nid167",
+              "role": "updates",
+              "title": "$state._c20",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "empty": {
+                    "icon": "trophy",
+                    "subtitle": "Log a run under Progress to get on the board.",
+                    "title": "No miles logged this week"
+                  },
+                  "group_by": "created_by",
+                  "label_by": "user_name",
+                  "me": "$context.caller_id",
+                  "nid": "nid168",
+                  "source": "$state.week_logs",
+                  "sum": "distance",
+                  "type": "Leaderboard"
+                }
+              ],
+              "eyebrow": "$state._c23",
+              "nid": "nid169",
+              "title": "$state._c22",
+              "type": "Section"
+            }
+          ],
+          "nid": "nid170",
+          "type": "Page"
+        },
+        "manage": {
+          "children": [
+            {
+              "nid": "nid171",
+              "overline": "$state._c24",
+              "subtitle": "$state._c26",
+              "title": "$state._c25",
+              "type": "PageHeader"
+            },
+            {
+              "children": [
+                {
+                  "content": "$state._c29",
+                  "nid": "nid172",
+                  "size": "sm",
+                  "tone": "muted",
+                  "type": "Text"
+                },
+                {
+                  "bind": "$local.run_point",
+                  "height": 220,
+                  "nid": "nid173",
+                  "type": "MapPicker"
+                },
+                {
+                  "fields": [
+                    {
+                      "bind": "$local.run_title",
+                      "key": "title",
+                      "label": "Run name",
+                      "nid": "nid174",
+                      "placeholder": "e.g. Sunday Long Run",
+                      "required": true,
+                      "type": "text"
+                    },
+                    {
+                      "bind": "$local.run_date",
+                      "key": "run_date",
+                      "label": "Date",
+                      "nid": "nid175",
+                      "required": true,
+                      "type": "date"
+                    },
+                    {
+                      "bind": "$local.run_time",
+                      "key": "meet_time",
+                      "label": "Meet time",
+                      "nid": "nid176",
+                      "options": [
+                        {
+                          "label": "5:30 AM",
+                          "value": "05:30"
+                        },
+                        {
+                          "label": "6:00 AM",
+                          "value": "06:00"
+                        },
+                        {
+                          "label": "6:30 AM",
+                          "value": "06:30"
+                        },
+                        {
+                          "label": "7:00 AM",
+                          "value": "07:00"
+                        },
+                        {
+                          "label": "8:00 AM",
+                          "value": "08:00"
+                        },
+                        {
+                          "label": "5:30 PM",
+                          "value": "17:30"
+                        },
+                        {
+                          "label": "6:00 PM",
+                          "value": "18:00"
+                        },
+                        {
+                          "label": "6:30 PM",
+                          "value": "18:30"
+                        },
+                        {
+                          "label": "7:00 PM",
+                          "value": "19:00"
+                        }
+                      ],
+                      "type": "select"
+                    },
+                    {
+                      "bind": "$local.run_pace",
+                      "key": "pace_group",
+                      "label": "Pace group",
+                      "nid": "nid177",
+                      "options": [
+                        {
+                          "label": "Easy",
+                          "value": "Easy"
+                        },
+                        {
+                          "label": "Steady",
+                          "value": "Steady"
+                        },
+                        {
+                          "label": "Tempo",
+                          "value": "Tempo"
+                        },
+                        {
+                          "label": "Long run",
+                          "value": "Long run"
+                        }
+                      ],
+                      "type": "select"
+                    },
+                    {
+                      "bind": "$local.run_distance",
+                      "key": "distance_miles",
+                      "label": "Distance (mi)",
+                      "min": 0,
+                      "nid": "nid178",
+                      "type": "number"
+                    },
+                    {
+                      "bind": "$local.run_address",
+                      "key": "address",
+                      "label": "Meeting point",
+                      "nid": "nid179",
+                      "placeholder": "e.g. Riverfront Park",
+                      "required": true,
+                      "type": "text"
+                    },
+                    {
+                      "bind": "$local.run_notes",
+                      "key": "notes",
+                      "label": "Notes",
+                      "nid": "nid180",
+                      "type": "textarea"
+                    }
+                  ],
+                  "nid": "nid181",
+                  "submit": "schedule_run",
+                  "submit_label": "Schedule run",
+                  "type": "FormCard"
+                }
+              ],
+              "eyebrow": "$state._c28",
+              "nid": "nid182",
+              "title": "$state._c27",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "data_source": "$state.runs_sorted",
+                  "empty": {
+                    "icon": "calendar",
+                    "subtitle": "Schedule your first one above.",
+                    "title": "No upcoming runs"
+                  },
+                  "gap": "tight",
+                  "iterator": "run",
+                  "nid": "nid183",
+                  "template": {
+                    "actions": [
+                      {
+                        "action_id": "delete_run",
+                        "action_payload": "$run.id",
+                        "confirm": {
+                          "message": "Delete this run? RSVPs stay in the record.",
+                          "tone": "danger"
+                        },
+                        "icon": "trash",
+                        "label": "Delete",
+                        "tone": "danger"
+                      }
+                    ],
+                    "nid": "nid184",
+                    "subtitle": "$run.starts_at | date:medium · $run.address",
+                    "title": "$run.title",
+                    "trailing": "$run.distance_miles mi",
+                    "type": "ListRow"
+                  },
+                  "type": "List"
+                }
+              ],
+              "eyebrow": "$state._c31",
+              "nid": "nid185",
+              "title": "$state._c30",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "bind": "$local.announcement_draft",
+                      "nid": "nid186",
+                      "placeholder": "e.g. Route change this week – meeting at the north trailhead.",
+                      "rows": 3,
+                      "type": "TextArea"
+                    },
+                    {
+                      "action_id": "post_announcement",
+                      "icon": "plus",
+                      "label": "$state._c35",
+                      "nid": "nid187",
+                      "requires": [
+                        "$local.announcement_draft"
+                      ],
+                      "show": "$context.is_host",
+                      "type": "Button",
+                      "variant": "primary"
+                    }
+                  ],
+                  "nid": "nid188",
+                  "title": "$state._c34",
+                  "type": "Accordion"
+                },
+                {
+                  "data_source": "$state.announcements_newest",
+                  "empty": {
+                    "icon": "bell",
+                    "title": "Nothing posted yet"
+                  },
+                  "gap": "tight",
+                  "iterator": "an",
+                  "nid": "nid189",
+                  "template": {
+                    "actions": [
+                      {
+                        "action_id": "remove_announcement",
+                        "action_payload": "$an.id",
+                        "confirm": {
+                          "message": "Remove this announcement?",
+                          "tone": "danger"
+                        },
+                        "icon": "trash",
+                        "label": "Delete",
+                        "tone": "danger"
+                      }
+                    ],
+                    "nid": "nid190",
+                    "subtitle": "$an.author · $an.at | relative_time",
+                    "title": "$an.text",
+                    "type": "ListRow"
+                  },
+                  "type": "List"
+                }
+              ],
+              "eyebrow": "$state._c33",
+              "nid": "nid191",
+              "title": "$state._c32",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "content": "$state._c38",
+                      "nid": "nid192",
+                      "size": "sm",
+                      "tone": "muted",
+                      "type": "Text"
+                    },
+                    {
+                      "action_id": "edit_club_name",
+                      "field": "Club name",
+                      "nid": "nid193",
+                      "placeholder": "Name your club",
+                      "type": "EditInline",
+                      "value": "$state.club_name"
+                    }
+                  ],
+                  "nid": "nid194",
+                  "type": "Card",
+                  "variant": "outlined"
+                },
+                {
+                  "children": [
+                    {
+                      "align": "center",
+                      "children": [
+                        {
+                          "content": "$state._c39",
+                          "nid": "nid195",
+                          "type": "Text",
+                          "weight": "bold"
+                        },
+                        {
+                          "bind": "$state.club_weekly_goal",
+                          "max": 500,
+                          "min": 10,
+                          "nid": "nid196",
+                          "step": 10,
+                          "tone": "accent",
+                          "type": "Stepper",
+                          "write_action": "set_club_goal"
+                        }
+                      ],
+                      "direction": "row",
+                      "justify": "between",
+                      "nid": "nid197",
+                      "type": "Flex"
+                    },
+                    {
+                      "content": "$state._c40",
+                      "nid": "nid198",
+                      "size": "sm",
+                      "tone": "muted",
+                      "type": "Text"
+                    }
+                  ],
+                  "nid": "nid199",
+                  "type": "Card",
+                  "variant": "outlined"
+                }
+              ],
+              "eyebrow": "$state._c37",
+              "nid": "nid200",
+              "title": "$state._c36",
+              "type": "Section"
+            }
+          ],
+          "nid": "nid201",
+          "type": "Page"
+        },
+        "progress": {
+          "children": [
+            {
+              "nid": "nid202",
+              "overline": "$state._c41",
+              "subtitle": "$state._c43",
+              "title": "$state._c42",
+              "type": "PageHeader"
+            },
+            {
+              "nid": "nid203",
+              "stats": [
+                {
+                  "caption": "mi",
+                  "label": "This week",
+                  "value": "$state.my_week_miles | number"
+                },
+                {
+                  "caption": "mi total",
+                  "label": "All time",
+                  "value": "$state.my_total_miles | number"
+                },
+                {
+                  "label": "Sessions",
+                  "value": "$state.my_sessions"
+                },
+                {
+                  "caption": "days",
+                  "label": "Best streak",
+                  "value": "$state.my_best_streak"
+                }
+              ],
+              "type": "StatCluster"
+            },
+            {
+              "children": [
+                {
+                  "align": "center",
+                  "children": [
+                    {
+                      "content": "$state._c44",
+                      "nid": "nid204",
+                      "type": "Text",
+                      "weight": "bold"
+                    },
+                    {
+                      "icon": "edit",
+                      "label": "$state.my_goal mi/week",
+                      "nid": "nid205",
+                      "opens_modal": "goal_modal",
+                      "size": "sm",
+                      "type": "Button",
+                      "variant": "ghost"
+                    }
+                  ],
+                  "direction": "row",
+                  "justify": "between",
+                  "nid": "nid206",
+                  "type": "Flex"
+                },
+                {
+                  "max": "$state.my_goal",
+                  "nid": "nid207",
+                  "tone": "accent",
+                  "type": "ProgressBar",
+                  "value": "$state.my_week_miles"
+                },
+                {
+                  "content": "Club goal: $state.club_week_miles of $state.club_weekly_goal mi this week",
+                  "nid": "nid208",
+                  "size": "sm",
+                  "tone": "muted",
+                  "type": "Text"
+                },
+                {
+                  "max": "$state.club_weekly_goal",
+                  "nid": "nid209",
+                  "tone": "accent2",
+                  "type": "ProgressBar",
+                  "value": "$state.club_week_miles"
+                }
+              ],
+              "nid": "nid210",
+              "type": "Card",
+              "variant": "outlined"
+            },
+            {
+              "children": [
+                {
+                  "fields": [
+                    {
+                      "bind": "$local.log_title",
+                      "key": "title",
+                      "label": "Run",
+                      "nid": "nid211",
+                      "placeholder": "e.g. Sunday long run",
+                      "required": true,
+                      "type": "text"
+                    },
+                    {
+                      "bind": "$local.log_distance",
+                      "key": "distance",
+                      "label": "Distance (mi)",
+                      "min": 0,
+                      "nid": "nid212",
+                      "required": true,
+                      "type": "number"
+                    },
+                    {
+                      "bind": "$local.log_minutes",
+                      "key": "minutes",
+                      "label": "Time (min)",
+                      "min": 0,
+                      "nid": "nid213",
+                      "type": "number"
+                    },
+                    {
+                      "bind": "$local.log_notes",
+                      "key": "notes",
+                      "label": "How'd it feel?",
+                      "nid": "nid214",
+                      "type": "textarea"
+                    }
+                  ],
+                  "nid": "nid215",
+                  "submit_action": "log_run",
+                  "submit_label": "Save run",
+                  "type": "CollectionForm"
+                }
+              ],
+              "eyebrow": "$state._c46",
+              "nid": "nid216",
+              "title": "$state._c45",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "data_source": "$state.my_logs",
+                  "empty": {
+                    "icon": "note",
+                    "subtitle": "Log your first one above – it takes five seconds.",
+                    "title": "No runs logged yet"
+                  },
+                  "gap": "tight",
+                  "iterator": "l",
+                  "nid": "nid217",
+                  "sort": {
+                    "by": "at",
+                    "order": "desc"
+                  },
+                  "template": {
+                    "actions": [
+                      {
+                        "action_id": "delete_log",
+                        "action_payload": "$l.id",
+                        "confirm": {
+                          "message": "Remove this run from your log?",
+                          "tone": "danger"
+                        },
+                        "icon": "trash",
+                        "label": "Delete",
+                        "own_only": true,
+                        "tone": "danger"
+                      }
+                    ],
+                    "icon": "check_circle",
+                    "nid": "nid218",
+                    "subtitle": "$l.distance mi · $l.minutes min · $l.at | relative_time",
+                    "title": "$l.title",
+                    "type": "ListRow"
+                  },
+                  "type": "List"
+                }
+              ],
+              "eyebrow": "$state._c48",
+              "nid": "nid219",
+              "title": "$state._c47",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "bucket": "week",
+                  "date_field": "at",
+                  "empty": {
+                    "icon": "chart",
+                    "subtitle": "Miles logged by the crew show up here.",
+                    "title": "No volume yet"
+                  },
+                  "height": 240,
+                  "nid": "nid220",
+                  "source": "$state.logs",
+                  "sum": "distance",
+                  "target": "$state.club_weekly_goal",
+                  "target_label": "Club goal",
+                  "tone": "accent",
+                  "type": "Chart",
+                  "variant": "bar"
+                }
+              ],
+              "eyebrow": "$state._c50",
+              "nid": "nid221",
+              "title": "$state._c49",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "content": "$state._c51",
+                  "nid": "nid222",
+                  "size": "sm",
+                  "tone": "muted",
+                  "type": "Text"
+                },
+                {
+                  "bind": "$local.goal_draft",
+                  "label": "$state._c52",
+                  "max": 100,
+                  "min": 5,
+                  "nid": "nid223",
+                  "step": 5,
+                  "tone": "accent",
+                  "type": "Stepper"
+                },
+                {
+                  "action_id": "save_my_goal",
+                  "closes_modal": "goal_modal",
+                  "full_width": true,
+                  "icon": "check",
+                  "label": "$state._c53",
+                  "nid": "nid224",
+                  "type": "Button",
+                  "variant": "primary"
+                }
+              ],
+              "id": "goal_modal",
+              "nid": "nid225",
+              "title": "Your weekly goal",
+              "type": "Modal"
+            }
+          ],
+          "nid": "nid226",
+          "type": "Page"
+        },
+        "runs": {
+          "children": [
+            {
+              "nid": "nid227",
+              "overline": "$state._c54",
+              "subtitle": "$state._c56",
+              "title": "$state._c55",
+              "type": "PageHeader"
+            },
+            {
+              "bind": "$local.pace_filter",
+              "nid": "nid228",
+              "options": [
+                {
+                  "label": "All paces",
+                  "value": "all"
+                },
+                {
+                  "label": "Easy",
+                  "value": "Easy"
+                },
+                {
+                  "label": "Steady",
+                  "value": "Steady"
+                },
+                {
+                  "label": "Tempo",
+                  "value": "Tempo"
+                },
+                {
+                  "label": "Long run",
+                  "value": "Long run"
+                }
+              ],
+              "type": "SegmentedControl"
+            },
+            {
+              "height": 260,
+              "markers": "$state.runs_filtered",
+              "nid": "nid229",
+              "type": "Map"
+            },
+            {
+              "data_source": "$state.runs_filtered",
+              "empty": {
+                "icon": "calendar",
+                "subtitle": "Switch to All paces, or ask the organizer to add one.",
+                "title": "Nothing scheduled in that pace group"
+              },
+              "gap": "normal",
+              "iterator": "r",
+              "nid": "nid230",
+              "template": {
+                "children": [
+                  {
+                    "content": "$r.title",
+                    "level": 3,
+                    "nid": "nid231",
+                    "type": "Heading"
+                  },
+                  {
+                    "content": "$r.starts_at | date:weekday_date · $r.starts_at | date:time",
+                    "nid": "nid232",
+                    "type": "Text",
+                    "weight": "semibold"
+                  },
+                  {
+                    "content": "$r.address",
+                    "hidden_when": "!$r.address",
+                    "nid": "nid233",
+                    "size": "sm",
+                    "type": "Text"
+                  },
+                  {
+                    "content": "$r.pace_group · $r.distance_miles mi",
+                    "nid": "nid234",
+                    "size": "sm",
+                    "tone": "muted",
+                    "type": "Text"
+                  },
+                  {
+                    "content": "$r.notes",
+                    "hidden_when": "!$r.notes",
+                    "nid": "nid235",
+                    "size": "sm",
+                    "tone": "muted",
+                    "type": "Text"
+                  },
+                  {
+                    "empty": "Nobody's in yet – be first.",
+                    "for": "$r.id",
+                    "needs": false,
+                    "nid": "nid236",
+                    "options": [
+                      "going",
+                      "no"
+                    ],
+                    "plus_ones": false,
+                    "show_list": true,
+                    "title": "Running this one?",
+                    "type": "Rsvp"
+                  }
+                ],
+                "nid": "nid237",
+                "type": "Card",
+                "variant": "surface"
+              },
+              "type": "List"
+            },
+            {
+              "children": [
+                {
+                  "data_source": "$state.runs_past",
+                  "empty": {
+                    "icon": "history",
+                    "title": "No past runs yet"
+                  },
+                  "gap": "tight",
+                  "iterator": "p",
+                  "nid": "nid238",
+                  "sort": {
+                    "by": "starts_at",
+                    "order": "desc"
+                  },
+                  "template": {
+                    "icon": "check_circle",
+                    "nid": "nid239",
+                    "subtitle": "$p.starts_at | date:medium · $p.address",
+                    "title": "$p.title",
+                    "trailing": "$p.distance_miles mi",
+                    "type": "ListRow"
+                  },
+                  "type": "List"
+                }
+              ],
+              "eyebrow": "$state._c58",
+              "nid": "nid240",
+              "title": "$state._c57",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "empty": {
+                    "icon": "people",
+                    "subtitle": "Log a run – the club's most consistent runners rise here.",
+                    "title": "No runs logged yet"
+                  },
+                  "group_by": "created_by",
+                  "label_by": "user_name",
+                  "me": "$context.caller_id",
+                  "nid": "nid241",
+                  "source": "$state.logs",
+                  "type": "Leaderboard"
+                }
+              ],
+              "eyebrow": "$state._c60",
+              "nid": "nid242",
+              "title": "$state._c59",
+              "type": "Section"
+            }
+          ],
+          "nid": "nid243",
+          "type": "Page"
+        }
+      },
+      "state": {
+        "_c0": "Thanks for coming",
+        "_c1": "The club, running",
+        "_c10": "Runs",
+        "_c11": "Progress",
+        "_c12": "Manage",
+        "_c13": "Next run",
+        "_c14": "Up next",
+        "_c15": "until start",
+        "_c16": "The organizer posts the week's runs here – check back soon.",
+        "_c17": "No runs on the calendar yet",
+        "_c18": "Good day for a run?",
+        "_c19": "Conditions",
+        "_c2": "Everyone who has put a run in.",
+        "_c20": "Announcements",
+        "_c21": "📣 From the organizer",
+        "_c22": "Miles leaderboard",
+        "_c23": "🏆 This week",
+        "_c24": "Organizer tools",
+        "_c25": "Manage the club",
+        "_c26": "Schedule runs, post updates, set the club's weekly target.",
+        "_c27": "Add a run",
+        "_c28": "Schedule",
+        "_c29": "Tap the map to drop the meeting point – that's what puts the run on the Runs map.",
+        "_c3": "The group, the route, the state of everyone afterwards.",
+        "_c30": "All runs",
+        "_c31": "Schedule",
+        "_c32": "Post an update",
+        "_c33": "📣 Announce",
+        "_c34": "Write an announcement",
+        "_c35": "Post",
+        "_c36": "Club settings",
+        "_c37": "Settings",
+        "_c38": "Club name",
+        "_c39": "Club weekly mileage goal",
+        "_c4": "Put it up",
+        "_c40": "The bar the whole crew is chasing together each week.",
+        "_c41": "Progress",
+        "_c42": "Your running log",
+        "_c43": "Log every run – the club's totals climb with yours.",
+        "_c44": "Your weekly goal",
+        "_c45": "Add a run",
+        "_c46": "Log it",
+        "_c47": "Your recent runs",
+        "_c48": "History",
+        "_c49": "Club weekly mileage",
+        "_c5": "Every week we ran",
+        "_c50": "Trend",
+        "_c51": "Everyone sets their own. Other runners never see yours – only you and the club's organizers.",
+        "_c52": "Miles per week",
+        "_c53": "Save my goal",
+        "_c54": "Schedule",
+        "_c55": "Runs",
+        "_c56": "RSVP so the group knows who's coming.",
+        "_c57": "Recent runs",
+        "_c58": "History",
+        "_c59": "Most runs logged",
+        "_c6": "Your own miles and goal, and each week's runs and who came.",
+        "_c60": "🏅 All time",
+        "_c7": "My progress",
+        "_c8": "Past weeks",
+        "_c9": "🏃 Community run club",
+        "announcements": [],
+        "club_name": "Riverside Run Club",
+        "club_tagline": "Same streets, same crew, every week.",
+        "club_weekly_goal": 60,
+        "goals": [],
+        "logs": [],
+        "memories": [],
+        "runs": [],
+        "weather": {}
+      },
+      "theme": {
+        "accent": "#1D4ED8",
+        "accent2": "#F97316",
+        "body_font": "Barlow",
+        "density": "comfortable",
+        "font": "bold",
+        "heading_font": "Barlow Condensed",
+        "mode": "light",
+        "radius": "rounded",
+        "style": "clean",
+        "surface": "slate"
+      }
+    },
+    "build": {
+      "artwork": {
+        "cover_aspect": 2.0,
+        "cover_credit": {
+          "name": "cottonbro studio",
+          "provider": "pexels"
+        },
+        "cover_focus": null,
+        "cover_focus_by": null,
+        "cover_height": "auto",
+        "cover_image": "http://localhost:4000/api/v1/public/template-photos/5319384-hero.jpg",
+        "cover_tone": null,
+        "hero_height": 300,
+        "variant": "photo"
+      },
+      "cancelled": false,
+      "cancelled_at": null,
+      "cancelled_reason": null,
+      "collaborator_count": 0,
+      "day_by": null,
+      "day_tba": null,
+      "details": {
+        "archetype": "series",
+        "arrival_note": null,
+        "capacity": null,
+        "channel": null,
+        "chat_closed": false,
+        "check_in": false,
+        "check_in_public": false,
+        "conditions": {},
+        "cost_currency": null,
+        "cost_per_person": null,
+        "end_time": null,
+        "guest_list": null,
+        "guest_list_effective": "open",
+        "guest_photos": false,
+        "guest_privacy": "open",
+        "invite_policy": "members",
+        "join_locked": null,
+        "join_service": "",
+        "join_url": null,
+        "list_reveal_at": null,
+        "location": null,
+        "memory_public": false,
+        "memory_public_set": false,
+        "open_to_ids": [],
+        "outcome_floor": null,
+        "outcome_floor_phrase": "",
+        "outcome_kind": null,
+        "outcome_kind_effective": "kept",
+        "outcome_target": null,
+        "payment": null,
+        "payment_required": false,
+        "per_day": [],
+        "photo_approval": false,
+        "photo_drop": true,
+        "plus_ones_max": null,
+        "replies_to_host": false,
+        "reveal_at": null,
+        "round_reset": "next_day",
+        "rsvp_closed": false,
+        "rsvp_deadline": null,
+        "setting": "unknown",
+        "share_with": "none",
+        "start_time": null,
+        "starts_at": null,
+        "time_zone": null,
+        "when_phrase": "Every Thursday · next Thu, Dec 3"
+      },
+      "door_domain": null,
+      "ended": false,
+      "floor_sample": false,
+      "ground": {
+        "blur": true,
+        "blur_level": null,
+        "kind": "image",
+        "strength": null,
+        "treatment": "vivid",
+        "url": "http://localhost:4000/api/v1/public/template-photos/5319384-hero.jpg"
+      },
+      "guest_view": [
+        "Some parts are for hosts only"
+      ],
+      "has_past_rounds": false,
+      "host_tabs": [
+        "before",
+        "after"
+      ],
+      "icon": "🏃",
+      "ics_url": "http://localhost:4000/share/ics/share-series.ics",
+      "id": 9002,
+      "inserted_at": "2026-12-03T04:20:55Z",
+      "last_day": null,
+      "last_occurrence": null,
+      "lifecycle": "recurring",
+      "lifecycle_end": null,
+      "lifecycle_label": "Weekly · Thu",
+      "lifecycle_next": "2026-12-03",
+      "lifecycle_param": "weekly:thu",
+      "motif": {
+        "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"1200\" viewBox=\"0 0 1200 1200\"><g opacity=\"0.1\"><g transform=\"translate(0,0) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(150,0) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(300,0) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(450,0) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(600,0) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(750,0) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(900,0) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(1050,0) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(0,150) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(150,150) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(300,150) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(450,150) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(600,150) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(750,150) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(900,150) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(1050,150) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(0,300) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(150,300) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(300,300) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(450,300) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(600,300) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(750,300) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(900,300) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(1050,300) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(0,450) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(150,450) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(300,450) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(450,450) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(600,450) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(750,450) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(900,450) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(1050,450) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(0,600) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(150,600) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(300,600) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(450,600) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(600,600) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(750,600) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(900,600) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(1050,600) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(0,750) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(150,750) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(300,750) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(450,750) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(600,750) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(750,750) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(900,750) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(1050,750) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(0,900) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(150,900) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(300,900) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(450,900) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(600,900) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(750,900) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(900,900) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(1050,900) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(0,1050) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(150,1050) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(300,1050) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(450,1050) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(600,1050) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(750,1050) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(900,1050) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g><g transform=\"translate(1050,1050) scale(1.25)\"><g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g></g></svg>",
+        "display": null,
+        "display_style": {},
+        "effect": null,
+        "figures": [],
+        "hero": null,
+        "id": "run-club",
+        "motion": null,
+        "palette": {},
+        "palette_dark": {}
+      },
+      "next_date": null,
+      "next_is_override": false,
+      "off_dates": [],
+      "over": false,
+      "owner_id": 7001,
+      "page": "before",
+      "page_phase": "during",
+      "place_vote": false,
+      "prompt": "A neighborhood run club that runs itself between meet-ups: the next run up top with a live countdown and one-tap attendance per run (the platform keeps one answer per person per run), the week's runs pinned on a map you can filter by pace group, and a shared mileage log where everyone's runs roll up into club totals, a weekly leaderboard and personal streaks. Runners log their own miles and set a private weekly goal; the organizer schedules runs, drops the meeting point on a map, posts announcements and sets the club's weekly target. The week's runs are the event's schedule, so the day-of reminder says which run is first and the calendar file carries every run.",
+      "public_url": "http://localhost:3000/host/run-club",
+      "pulse": "0 mi this week · 0 runs logged",
+      "range_label": null,
+      "raw_code": "{\"actions\":{\"add_memory\":{\"open_to\":\"everyone\",\"steps\":[{\"clear_bind\":[\"$local.memory_url\"],\"collection\":\"memories\",\"type\":\"collection_insert\",\"value_source\":{\"image_url\":\"$local.memory_url\",\"posted_by\":\"$context.caller_name\"}},{\"message\":\"Added\",\"tone\":\"success\",\"type\":\"show_toast\"}],\"type\":\"sequence\"},\"delete_log\":{\"open_to\":\"everyone\",\"steps\":[{\"collection\":\"logs\",\"match_key\":\"id\",\"match_value\":\"$action_payload\",\"own_only\":true,\"type\":\"collection_delete\"},{\"message\":\"Run removed.\",\"tone\":\"info\",\"type\":\"show_toast\"}],\"type\":\"sequence\"},\"delete_run\":{\"host_only\":true,\"match_key\":\"id\",\"match_value\":\"$action_payload\",\"target\":\"runs\",\"type\":\"array_remove\"},\"edit_club_name\":{\"host_only\":true,\"target\":\"club_name\",\"type\":\"update_state\",\"value_source\":\"$action_payload.value\"},\"load_goals\":{\"collection\":\"goals\",\"open_to\":\"everyone\",\"target\":\"goals\",\"type\":\"collection_query\"},\"load_logs\":{\"collection\":\"logs\",\"open_to\":\"everyone\",\"order\":\"desc\",\"order_by\":\"at\",\"target\":\"logs\",\"type\":\"collection_query\"},\"load_memories\":{\"collection\":\"memories\",\"open_to\":\"everyone\",\"target\":\"memories\",\"type\":\"collection_query\"},\"load_weather\":{\"params\":{\"lat\":\"$context.event.lat\",\"lon\":\"$context.event.lon\",\"name\":\"$context.event.venue\"},\"target\":\"weather\",\"topic\":\"weather\",\"type\":\"fetch_data\"},\"log_run\":{\"open_to\":\"everyone\",\"steps\":[{\"collection\":\"logs\",\"type\":\"collection_insert\",\"value_source\":{\"at\":\"$now\",\"distance\":\"$action_payload.distance\",\"minutes\":\"$action_payload.minutes\",\"notes\":\"$action_payload.notes\",\"title\":\"$action_payload.title\",\"user_name\":\"$context.caller_name\"}},{\"message\":\"Nice run logged 🏃\",\"tone\":\"success\",\"type\":\"show_toast\"},{\"type\":\"celebrate\"}],\"type\":\"sequence\"},\"nav_to_manage\":{\"open_to\":\"everyone\",\"screen\":\"manage\",\"type\":\"navigate\"},\"nav_to_progress\":{\"open_to\":\"everyone\",\"screen\":\"progress\",\"type\":\"navigate\"},\"nav_to_runs\":{\"open_to\":\"everyone\",\"screen\":\"runs\",\"type\":\"navigate\"},\"post_announcement\":{\"host_only\":true,\"steps\":[{\"clear_bind\":\"$local.announcement_draft\",\"max_length\":50,\"target\":\"announcements\",\"type\":\"array_push\",\"value_source\":{\"at\":\"$now\",\"author\":\"$context.caller_name\",\"id\":\"$generate_id\",\"text\":\"$local.announcement_draft\"}},{\"message\":\"Posted 📣\",\"tone\":\"success\",\"type\":\"show_toast\"}],\"type\":\"sequence\"},\"remove_announcement\":{\"host_only\":true,\"match_key\":\"id\",\"match_value\":\"$action_payload\",\"target\":\"announcements\",\"type\":\"array_remove\"},\"save_my_goal\":{\"open_to\":\"everyone\",\"steps\":[{\"collection\":\"goals\",\"match_key\":\"user_id\",\"match_value\":\"$context.caller_id\",\"type\":\"collection_upsert\",\"value_source\":{\"user_id\":\"$context.caller_id\",\"user_name\":\"$context.caller_name\",\"weekly_goal\":\"$local.goal_draft\"}},{\"message\":\"Saved your weekly goal 🎯\",\"tone\":\"success\",\"type\":\"show_toast\"}],\"type\":\"sequence\"},\"schedule_run\":{\"host_only\":true,\"steps\":[{\"fields\":{\"d\":\"$action_payload.run_date\",\"t\":\"$action_payload.meet_time\"},\"target\":\"$local.run_starts_at\",\"template\":\"{d}T{t}:00\",\"type\":\"format_string\"},{\"clear_bind\":[\"$local.run_point\"],\"defaults\":{\"lat\":\"$local.run_point.lat\",\"lon\":\"$local.run_point.lon\",\"notes\":\"\",\"starts_at\":\"$local.run_starts_at\"},\"target\":\"runs\",\"then\":\"runs\",\"toast\":\"Run scheduled 🏃\",\"type\":\"array_add\",\"value_source\":\"$action_payload\"}],\"type\":\"sequence\"},\"set_club_goal\":{\"host_only\":true,\"plan\":true,\"target\":\"club_weekly_goal\",\"type\":\"update_state\",\"value_source\":\"$action_payload.value\"}},\"agenda\":{\"at\":\"starts_at\",\"detail\":\"address\",\"source\":\"runs_sorted\",\"title\":\"title\"},\"derived_keys\":{\"announcements_newest\":{\"from\":\"array_sort\",\"key\":\"at\",\"order\":\"desc\",\"source\":\"announcements\"},\"club_week_miles\":{\"field\":\"distance\",\"from\":\"array_sum\",\"source\":\"week_logs\"},\"my_best_streak\":{\"date_field\":\"at\",\"from\":\"array_streak\",\"mode\":\"longest\",\"source\":\"my_logs\"},\"my_goal\":{\"default\":15,\"field\":\"weekly_goal\",\"from\":\"array_nth\",\"index\":0,\"source\":\"my_goal_rows\"},\"my_goal_rows\":{\"from\":\"mine\",\"source\":\"goals\"},\"my_logs\":{\"from\":\"mine\",\"source\":\"logs\"},\"my_sessions\":{\"from\":\"array_count\",\"source\":\"my_logs\"},\"my_streak\":{\"date_field\":\"at\",\"from\":\"array_streak\",\"source\":\"my_logs\"},\"my_total_miles\":{\"field\":\"distance\",\"from\":\"array_sum\",\"source\":\"my_logs\"},\"my_week_miles\":{\"field\":\"distance\",\"from\":\"array_sum\",\"source\":\"my_logs\",\"where\":[{\"field\":\"at\",\"window\":\"this_week\"}]},\"next_run\":{\"from\":\"array_first\",\"source\":\"runs_sorted\"},\"runs_filtered\":{\"from\":\"array_filter\",\"match_key\":\"pace_group\",\"match_value\":\"$local.pace_filter\",\"source\":\"runs_sorted\"},\"runs_past\":{\"field\":\"starts_at\",\"from\":\"array_date_filter\",\"source\":\"runs\",\"window\":\"past\"},\"runs_sorted\":{\"from\":\"array_sort\",\"key\":\"starts_at\",\"order\":\"asc\",\"source\":\"runs_upcoming\"},\"runs_upcoming\":{\"field\":\"starts_at\",\"from\":\"array_date_filter\",\"source\":\"runs\",\"window\":\"upcoming\"},\"week_logs\":{\"field\":\"at\",\"from\":\"array_date_filter\",\"source\":\"logs\",\"window\":\"this_week\"}},\"epochs\":{\"collections\":[],\"label\":\"week\",\"state\":[]},\"initial_screen\":\"home\",\"local\":{\"announcement_draft\":\"\",\"goal_draft\":15,\"log_distance\":\"\",\"log_minutes\":\"\",\"log_notes\":\"\",\"log_title\":\"\",\"memory_url\":\"\",\"pace_filter\":\"all\",\"run_address\":\"\",\"run_date\":\"\",\"run_distance\":\"\",\"run_notes\":\"\",\"run_pace\":\"Easy\",\"run_point\":{},\"run_starts_at\":\"\",\"run_time\":\"06:30\",\"run_title\":\"\"},\"memories\":{\"at\":\"created_at\",\"media\":\"image_url\",\"source\":\"memories\"},\"on_mount\":[\"load_logs\",\"load_goals\",\"load_weather\",\"load_memories\"],\"pulse\":\"$state.club_week_miles mi this week · $state.week_logs runs logged\",\"schemas\":{\"goals\":{\"fields\":{\"user_id\":\"text\",\"user_name\":\"text\",\"weekly_goal\":\"number\"}},\"logs\":{\"fields\":{\"at\":\"datetime\",\"distance\":\"number\",\"minutes\":\"number\",\"notes\":\"text\",\"title\":\"text\",\"user_name\":\"text\"}},\"memories\":{\"fields\":{\"image_url\":\"image\",\"posted_by\":\"text\"}}},\"scopes\":{\"goals\":{\"author_field\":\"created_by\",\"row_scope\":\"author\"}},\"screens\":{\"after\":{\"children\":[{\"background\":\"accent-soft\",\"children\":[{\"align\":\"center\",\"children\":[{\"align\":\"center\",\"content\":\"$state._c0\",\"nid\":\"nid121\",\"type\":\"Overline\"},{\"align\":\"center\",\"content\":\"$context.event.title\",\"display\":true,\"level\":1,\"nid\":\"nid122\",\"type\":\"Heading\"},{\"align\":\"center\",\"content\":\"$context.event.when\",\"nid\":\"nid123\",\"size\":\"md\",\"type\":\"Text\",\"visible_when\":\"$context.event.when\"}],\"direction\":\"column\",\"gap\":\"snug\",\"nid\":\"nid124\",\"type\":\"Flex\"}],\"nid\":\"nid125\",\"pad_y\":\"loose\",\"type\":\"Band\"},{\"children\":[{\"content\":\"$state._c2\",\"nid\":\"nid126\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"},{\"empty\":{\"icon\":\"trending_up\",\"subtitle\":\"The board fills as people log them.\",\"title\":\"No runs logged yet\"},\"group_by\":\"created_by\",\"label_by\":\"user_name\",\"labels\":{\"value\":\"Runs\"},\"nid\":\"nid127\",\"sort\":\"value_desc\",\"source\":\"$state.logs\",\"type\":\"Leaderboard\"},{\"nid\":\"nid128\",\"type\":\"Divider\"},{\"content\":\"$state._c3\",\"nid\":\"nid129\",\"tone\":\"muted\",\"type\":\"Text\"},{\"columns\":3,\"data_source\":\"$state.memories\",\"nid\":\"nid130\",\"placeholder\":\"No pictures yet - add the first one.\",\"type\":\"PhotoGallery\"},{\"accept\":\"image\",\"bind\":\"$local.memory_url\",\"label\":\"Add a photo\",\"nid\":\"nid131\",\"type\":\"FileInput\"},{\"action_id\":\"add_memory\",\"label\":\"$state._c4\",\"nid\":\"nid132\",\"type\":\"Button\",\"variant\":\"primary\",\"visible_when\":\"$local.memory_url\"}],\"nid\":\"nid133\",\"role\":\"memories\",\"title\":\"$state._c1\",\"type\":\"Section\"},{\"children\":[{\"content\":\"$state._c6\",\"nid\":\"nid134\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"},{\"children\":[{\"action_id\":\"nav_to_progress\",\"icon\":\"trending_up\",\"label\":\"$state._c7\",\"nid\":\"nid135\",\"size\":\"sm\",\"type\":\"Button\",\"variant\":\"secondary\"},{\"action_id\":\"__epoch_history__\",\"icon\":\"calendar\",\"label\":\"$state._c8\",\"nid\":\"nid136\",\"size\":\"sm\",\"type\":\"Button\",\"variant\":\"ghost\"}],\"direction\":\"row\",\"gap\":\"snug\",\"nid\":\"nid137\",\"type\":\"Flex\",\"wrap\":true}],\"nid\":\"nid138\",\"title\":\"$state._c5\",\"type\":\"Section\"}],\"nid\":\"nid139\",\"type\":\"Page\"},\"home\":{\"children\":[{\"background\":\"accent-soft\",\"children\":[{\"content\":\"$state._c9\",\"nid\":\"nid140\",\"type\":\"Overline\"},{\"content\":\"$state.club_name\",\"display\":true,\"level\":1,\"nid\":\"nid141\",\"type\":\"Heading\"},{\"content\":\"$state.club_tagline\",\"nid\":\"nid142\",\"size\":\"lg\",\"tone\":\"muted\",\"type\":\"Text\"}],\"nid\":\"nid143\",\"pad_y\":\"relaxed\",\"type\":\"Band\"},{\"children\":[{\"action_id\":\"nav_to_runs\",\"icon\":\"calendar\",\"label\":\"$state._c10\",\"nid\":\"nid144\",\"size\":\"sm\",\"type\":\"Button\",\"variant\":\"ghost\"},{\"action_id\":\"nav_to_progress\",\"icon\":\"chart\",\"label\":\"$state._c11\",\"nid\":\"nid145\",\"size\":\"sm\",\"type\":\"Button\",\"variant\":\"ghost\"},{\"action_id\":\"nav_to_manage\",\"icon\":\"settings\",\"label\":\"$state._c12\",\"nid\":\"nid146\",\"size\":\"sm\",\"type\":\"Button\",\"variant\":\"ghost\",\"visible_when\":\"$context.is_host\"}],\"direction\":\"row\",\"gap\":\"snug\",\"nid\":\"nid147\",\"type\":\"Flex\",\"wrap\":true},{\"empty\":\"Set the next one and it lands here.\",\"nid\":\"nid148\",\"note\":\"$state.club_tagline\",\"title\":\"Next run\",\"type\":\"NextUp\"},{\"children\":[{\"children\":[{\"align\":\"center\",\"children\":[{\"children\":[{\"content\":\"$state.next_run.title\",\"nid\":\"nid149\",\"size\":\"lg\",\"type\":\"Text\",\"weight\":\"bold\"},{\"content\":\"$state.next_run.starts_at | date:medium · $state.next_run.pace_group · $state.next_run.distance_miles mi\",\"nid\":\"nid150\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"},{\"content\":\"📍 $state.next_run.address\",\"nid\":\"nid151\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"}],\"direction\":\"column\",\"expanded\":true,\"gap\":\"xtight\",\"nid\":\"nid152\",\"type\":\"Flex\"},{\"label\":\"$state._c15\",\"nid\":\"nid153\",\"to\":\"$state.next_run.starts_at\",\"tone\":\"accent\",\"type\":\"Countdown\"}],\"direction\":\"row\",\"gap\":\"normal\",\"justify\":\"between\",\"nid\":\"nid154\",\"stack_mobile\":true,\"type\":\"Flex\"},{\"nid\":\"nid155\",\"spacing\":\"snug\",\"type\":\"Divider\"},{\"empty\":\"Nobody's in yet – be first.\",\"for\":\"$state.next_run.id\",\"needs\":false,\"nid\":\"nid156\",\"options\":[\"going\",\"no\"],\"plus_ones\":false,\"show_list\":true,\"title\":\"Running this one?\",\"type\":\"Rsvp\"}],\"nid\":\"nid157\",\"type\":\"Card\",\"variant\":\"elevated\",\"visible_when\":\"$state.next_run\"},{\"content\":\"$state._c16\",\"hidden_when\":\"$state.next_run\",\"icon\":\"calendar\",\"nid\":\"nid158\",\"title\":\"$state._c17\",\"type\":\"Callout\"}],\"eyebrow\":\"$state._c14\",\"nid\":\"nid159\",\"role\":\"people\",\"title\":\"$state._c13\",\"type\":\"Section\"},{\"nid\":\"nid160\",\"stats\":[{\"icon\":\"calendar\",\"label\":\"Runs on\",\"source\":\"$state.runs\",\"where\":[{\"field\":\"starts_at\",\"window\":\"this_week\"}]},{\"caption\":\"mi logged\",\"icon\":\"trending_up\",\"label\":\"Club miles\",\"value\":\"$state.club_week_miles | number\"},{\"caption\":\"of $state.my_goal mi goal\",\"icon\":\"check_circle\",\"label\":\"My miles\",\"value\":\"$state.my_week_miles | number\"},{\"caption\":\"days in a row\",\"icon\":\"star\",\"label\":\"My streak\",\"value\":\"$state.my_streak\"}],\"title\":\"This week\",\"type\":\"StatCluster\"},{\"children\":[{\"data_source\":\"$state.weather\",\"nid\":\"nid161\",\"type\":\"WeatherCard\"}],\"eyebrow\":\"$state._c19\",\"nid\":\"nid162\",\"title\":\"$state._c18\",\"type\":\"Section\"},{\"children\":[{\"data_source\":\"$state.announcements_newest\",\"empty\":{\"icon\":\"bell\",\"subtitle\":\"Route changes and club news land here.\",\"title\":\"No announcements yet\"},\"gap\":\"snug\",\"iterator\":\"a\",\"nid\":\"nid163\",\"template\":{\"children\":[{\"content\":\"$a.text\",\"nid\":\"nid164\",\"type\":\"Text\"},{\"content\":\"$a.author · $a.at | relative_time\",\"nid\":\"nid165\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"}],\"nid\":\"nid166\",\"type\":\"Card\",\"variant\":\"surface\"},\"type\":\"List\"}],\"eyebrow\":\"$state._c21\",\"nid\":\"nid167\",\"role\":\"updates\",\"title\":\"$state._c20\",\"type\":\"Section\"},{\"children\":[{\"empty\":{\"icon\":\"trophy\",\"subtitle\":\"Log a run under Progress to get on the board.\",\"title\":\"No miles logged this week\"},\"group_by\":\"created_by\",\"label_by\":\"user_name\",\"me\":\"$context.caller_id\",\"nid\":\"nid168\",\"source\":\"$state.week_logs\",\"sum\":\"distance\",\"type\":\"Leaderboard\"}],\"eyebrow\":\"$state._c23\",\"nid\":\"nid169\",\"title\":\"$state._c22\",\"type\":\"Section\"}],\"nid\":\"nid170\",\"type\":\"Page\"},\"manage\":{\"children\":[{\"nid\":\"nid171\",\"overline\":\"$state._c24\",\"subtitle\":\"$state._c26\",\"title\":\"$state._c25\",\"type\":\"PageHeader\"},{\"children\":[{\"content\":\"$state._c29\",\"nid\":\"nid172\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"},{\"bind\":\"$local.run_point\",\"height\":220,\"nid\":\"nid173\",\"type\":\"MapPicker\"},{\"fields\":[{\"bind\":\"$local.run_title\",\"key\":\"title\",\"label\":\"Run name\",\"nid\":\"nid174\",\"placeholder\":\"e.g. Sunday Long Run\",\"required\":true,\"type\":\"text\"},{\"bind\":\"$local.run_date\",\"key\":\"run_date\",\"label\":\"Date\",\"nid\":\"nid175\",\"required\":true,\"type\":\"date\"},{\"bind\":\"$local.run_time\",\"key\":\"meet_time\",\"label\":\"Meet time\",\"nid\":\"nid176\",\"options\":[{\"label\":\"5:30 AM\",\"value\":\"05:30\"},{\"label\":\"6:00 AM\",\"value\":\"06:00\"},{\"label\":\"6:30 AM\",\"value\":\"06:30\"},{\"label\":\"7:00 AM\",\"value\":\"07:00\"},{\"label\":\"8:00 AM\",\"value\":\"08:00\"},{\"label\":\"5:30 PM\",\"value\":\"17:30\"},{\"label\":\"6:00 PM\",\"value\":\"18:00\"},{\"label\":\"6:30 PM\",\"value\":\"18:30\"},{\"label\":\"7:00 PM\",\"value\":\"19:00\"}],\"type\":\"select\"},{\"bind\":\"$local.run_pace\",\"key\":\"pace_group\",\"label\":\"Pace group\",\"nid\":\"nid177\",\"options\":[{\"label\":\"Easy\",\"value\":\"Easy\"},{\"label\":\"Steady\",\"value\":\"Steady\"},{\"label\":\"Tempo\",\"value\":\"Tempo\"},{\"label\":\"Long run\",\"value\":\"Long run\"}],\"type\":\"select\"},{\"bind\":\"$local.run_distance\",\"key\":\"distance_miles\",\"label\":\"Distance (mi)\",\"min\":0,\"nid\":\"nid178\",\"type\":\"number\"},{\"bind\":\"$local.run_address\",\"key\":\"address\",\"label\":\"Meeting point\",\"nid\":\"nid179\",\"placeholder\":\"e.g. Riverfront Park\",\"required\":true,\"type\":\"text\"},{\"bind\":\"$local.run_notes\",\"key\":\"notes\",\"label\":\"Notes\",\"nid\":\"nid180\",\"type\":\"textarea\"}],\"nid\":\"nid181\",\"submit\":\"schedule_run\",\"submit_label\":\"Schedule run\",\"type\":\"FormCard\"}],\"eyebrow\":\"$state._c28\",\"nid\":\"nid182\",\"title\":\"$state._c27\",\"type\":\"Section\"},{\"children\":[{\"data_source\":\"$state.runs_sorted\",\"empty\":{\"icon\":\"calendar\",\"subtitle\":\"Schedule your first one above.\",\"title\":\"No upcoming runs\"},\"gap\":\"tight\",\"iterator\":\"run\",\"nid\":\"nid183\",\"template\":{\"actions\":[{\"action_id\":\"delete_run\",\"action_payload\":\"$run.id\",\"confirm\":{\"message\":\"Delete this run? RSVPs stay in the record.\",\"tone\":\"danger\"},\"icon\":\"trash\",\"label\":\"Delete\",\"tone\":\"danger\"}],\"nid\":\"nid184\",\"subtitle\":\"$run.starts_at | date:medium · $run.address\",\"title\":\"$run.title\",\"trailing\":\"$run.distance_miles mi\",\"type\":\"ListRow\"},\"type\":\"List\"}],\"eyebrow\":\"$state._c31\",\"nid\":\"nid185\",\"title\":\"$state._c30\",\"type\":\"Section\"},{\"children\":[{\"children\":[{\"bind\":\"$local.announcement_draft\",\"nid\":\"nid186\",\"placeholder\":\"e.g. Route change this week – meeting at the north trailhead.\",\"rows\":3,\"type\":\"TextArea\"},{\"action_id\":\"post_announcement\",\"icon\":\"plus\",\"label\":\"$state._c35\",\"nid\":\"nid187\",\"requires\":[\"$local.announcement_draft\"],\"show\":\"$context.is_host\",\"type\":\"Button\",\"variant\":\"primary\"}],\"nid\":\"nid188\",\"title\":\"$state._c34\",\"type\":\"Accordion\"},{\"data_source\":\"$state.announcements_newest\",\"empty\":{\"icon\":\"bell\",\"title\":\"Nothing posted yet\"},\"gap\":\"tight\",\"iterator\":\"an\",\"nid\":\"nid189\",\"template\":{\"actions\":[{\"action_id\":\"remove_announcement\",\"action_payload\":\"$an.id\",\"confirm\":{\"message\":\"Remove this announcement?\",\"tone\":\"danger\"},\"icon\":\"trash\",\"label\":\"Delete\",\"tone\":\"danger\"}],\"nid\":\"nid190\",\"subtitle\":\"$an.author · $an.at | relative_time\",\"title\":\"$an.text\",\"type\":\"ListRow\"},\"type\":\"List\"}],\"eyebrow\":\"$state._c33\",\"nid\":\"nid191\",\"title\":\"$state._c32\",\"type\":\"Section\"},{\"children\":[{\"children\":[{\"content\":\"$state._c38\",\"nid\":\"nid192\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"},{\"action_id\":\"edit_club_name\",\"field\":\"Club name\",\"nid\":\"nid193\",\"placeholder\":\"Name your club\",\"type\":\"EditInline\",\"value\":\"$state.club_name\"}],\"nid\":\"nid194\",\"type\":\"Card\",\"variant\":\"outlined\"},{\"children\":[{\"align\":\"center\",\"children\":[{\"content\":\"$state._c39\",\"nid\":\"nid195\",\"type\":\"Text\",\"weight\":\"bold\"},{\"bind\":\"$state.club_weekly_goal\",\"max\":500,\"min\":10,\"nid\":\"nid196\",\"step\":10,\"tone\":\"accent\",\"type\":\"Stepper\",\"write_action\":\"set_club_goal\"}],\"direction\":\"row\",\"justify\":\"between\",\"nid\":\"nid197\",\"type\":\"Flex\"},{\"content\":\"$state._c40\",\"nid\":\"nid198\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"}],\"nid\":\"nid199\",\"type\":\"Card\",\"variant\":\"outlined\"}],\"eyebrow\":\"$state._c37\",\"nid\":\"nid200\",\"title\":\"$state._c36\",\"type\":\"Section\"}],\"nid\":\"nid201\",\"type\":\"Page\"},\"progress\":{\"children\":[{\"nid\":\"nid202\",\"overline\":\"$state._c41\",\"subtitle\":\"$state._c43\",\"title\":\"$state._c42\",\"type\":\"PageHeader\"},{\"nid\":\"nid203\",\"stats\":[{\"caption\":\"mi\",\"label\":\"This week\",\"value\":\"$state.my_week_miles | number\"},{\"caption\":\"mi total\",\"label\":\"All time\",\"value\":\"$state.my_total_miles | number\"},{\"label\":\"Sessions\",\"value\":\"$state.my_sessions\"},{\"caption\":\"days\",\"label\":\"Best streak\",\"value\":\"$state.my_best_streak\"}],\"type\":\"StatCluster\"},{\"children\":[{\"align\":\"center\",\"children\":[{\"content\":\"$state._c44\",\"nid\":\"nid204\",\"type\":\"Text\",\"weight\":\"bold\"},{\"icon\":\"edit\",\"label\":\"$state.my_goal mi/week\",\"nid\":\"nid205\",\"opens_modal\":\"goal_modal\",\"size\":\"sm\",\"type\":\"Button\",\"variant\":\"ghost\"}],\"direction\":\"row\",\"justify\":\"between\",\"nid\":\"nid206\",\"type\":\"Flex\"},{\"max\":\"$state.my_goal\",\"nid\":\"nid207\",\"tone\":\"accent\",\"type\":\"ProgressBar\",\"value\":\"$state.my_week_miles\"},{\"content\":\"Club goal: $state.club_week_miles of $state.club_weekly_goal mi this week\",\"nid\":\"nid208\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"},{\"max\":\"$state.club_weekly_goal\",\"nid\":\"nid209\",\"tone\":\"accent2\",\"type\":\"ProgressBar\",\"value\":\"$state.club_week_miles\"}],\"nid\":\"nid210\",\"type\":\"Card\",\"variant\":\"outlined\"},{\"children\":[{\"fields\":[{\"bind\":\"$local.log_title\",\"key\":\"title\",\"label\":\"Run\",\"nid\":\"nid211\",\"placeholder\":\"e.g. Sunday long run\",\"required\":true,\"type\":\"text\"},{\"bind\":\"$local.log_distance\",\"key\":\"distance\",\"label\":\"Distance (mi)\",\"min\":0,\"nid\":\"nid212\",\"required\":true,\"type\":\"number\"},{\"bind\":\"$local.log_minutes\",\"key\":\"minutes\",\"label\":\"Time (min)\",\"min\":0,\"nid\":\"nid213\",\"type\":\"number\"},{\"bind\":\"$local.log_notes\",\"key\":\"notes\",\"label\":\"How'd it feel?\",\"nid\":\"nid214\",\"type\":\"textarea\"}],\"nid\":\"nid215\",\"submit_action\":\"log_run\",\"submit_label\":\"Save run\",\"type\":\"CollectionForm\"}],\"eyebrow\":\"$state._c46\",\"nid\":\"nid216\",\"title\":\"$state._c45\",\"type\":\"Section\"},{\"children\":[{\"data_source\":\"$state.my_logs\",\"empty\":{\"icon\":\"note\",\"subtitle\":\"Log your first one above – it takes five seconds.\",\"title\":\"No runs logged yet\"},\"gap\":\"tight\",\"iterator\":\"l\",\"nid\":\"nid217\",\"sort\":{\"by\":\"at\",\"order\":\"desc\"},\"template\":{\"actions\":[{\"action_id\":\"delete_log\",\"action_payload\":\"$l.id\",\"confirm\":{\"message\":\"Remove this run from your log?\",\"tone\":\"danger\"},\"icon\":\"trash\",\"label\":\"Delete\",\"own_only\":true,\"tone\":\"danger\"}],\"icon\":\"check_circle\",\"nid\":\"nid218\",\"subtitle\":\"$l.distance mi · $l.minutes min · $l.at | relative_time\",\"title\":\"$l.title\",\"type\":\"ListRow\"},\"type\":\"List\"}],\"eyebrow\":\"$state._c48\",\"nid\":\"nid219\",\"title\":\"$state._c47\",\"type\":\"Section\"},{\"children\":[{\"bucket\":\"week\",\"date_field\":\"at\",\"empty\":{\"icon\":\"chart\",\"subtitle\":\"Miles logged by the crew show up here.\",\"title\":\"No volume yet\"},\"height\":240,\"nid\":\"nid220\",\"source\":\"$state.logs\",\"sum\":\"distance\",\"target\":\"$state.club_weekly_goal\",\"target_label\":\"Club goal\",\"tone\":\"accent\",\"type\":\"Chart\",\"variant\":\"bar\"}],\"eyebrow\":\"$state._c50\",\"nid\":\"nid221\",\"title\":\"$state._c49\",\"type\":\"Section\"},{\"children\":[{\"content\":\"$state._c51\",\"nid\":\"nid222\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"},{\"bind\":\"$local.goal_draft\",\"label\":\"$state._c52\",\"max\":100,\"min\":5,\"nid\":\"nid223\",\"step\":5,\"tone\":\"accent\",\"type\":\"Stepper\"},{\"action_id\":\"save_my_goal\",\"closes_modal\":\"goal_modal\",\"full_width\":true,\"icon\":\"check\",\"label\":\"$state._c53\",\"nid\":\"nid224\",\"type\":\"Button\",\"variant\":\"primary\"}],\"id\":\"goal_modal\",\"nid\":\"nid225\",\"title\":\"Your weekly goal\",\"type\":\"Modal\"}],\"nid\":\"nid226\",\"type\":\"Page\"},\"runs\":{\"children\":[{\"nid\":\"nid227\",\"overline\":\"$state._c54\",\"subtitle\":\"$state._c56\",\"title\":\"$state._c55\",\"type\":\"PageHeader\"},{\"bind\":\"$local.pace_filter\",\"nid\":\"nid228\",\"options\":[{\"label\":\"All paces\",\"value\":\"all\"},{\"label\":\"Easy\",\"value\":\"Easy\"},{\"label\":\"Steady\",\"value\":\"Steady\"},{\"label\":\"Tempo\",\"value\":\"Tempo\"},{\"label\":\"Long run\",\"value\":\"Long run\"}],\"type\":\"SegmentedControl\"},{\"height\":260,\"markers\":\"$state.runs_filtered\",\"nid\":\"nid229\",\"type\":\"Map\"},{\"data_source\":\"$state.runs_filtered\",\"empty\":{\"icon\":\"calendar\",\"subtitle\":\"Switch to All paces, or ask the organizer to add one.\",\"title\":\"Nothing scheduled in that pace group\"},\"gap\":\"normal\",\"iterator\":\"r\",\"nid\":\"nid230\",\"template\":{\"children\":[{\"content\":\"$r.title\",\"level\":3,\"nid\":\"nid231\",\"type\":\"Heading\"},{\"content\":\"$r.starts_at | date:weekday_date · $r.starts_at | date:time\",\"nid\":\"nid232\",\"type\":\"Text\",\"weight\":\"semibold\"},{\"content\":\"$r.address\",\"hidden_when\":\"!$r.address\",\"nid\":\"nid233\",\"size\":\"sm\",\"type\":\"Text\"},{\"content\":\"$r.pace_group · $r.distance_miles mi\",\"nid\":\"nid234\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"},{\"content\":\"$r.notes\",\"hidden_when\":\"!$r.notes\",\"nid\":\"nid235\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"},{\"empty\":\"Nobody's in yet – be first.\",\"for\":\"$r.id\",\"needs\":false,\"nid\":\"nid236\",\"options\":[\"going\",\"no\"],\"plus_ones\":false,\"show_list\":true,\"title\":\"Running this one?\",\"type\":\"Rsvp\"}],\"nid\":\"nid237\",\"type\":\"Card\",\"variant\":\"surface\"},\"type\":\"List\"},{\"children\":[{\"data_source\":\"$state.runs_past\",\"empty\":{\"icon\":\"history\",\"title\":\"No past runs yet\"},\"gap\":\"tight\",\"iterator\":\"p\",\"nid\":\"nid238\",\"sort\":{\"by\":\"starts_at\",\"order\":\"desc\"},\"template\":{\"icon\":\"check_circle\",\"nid\":\"nid239\",\"subtitle\":\"$p.starts_at | date:medium · $p.address\",\"title\":\"$p.title\",\"trailing\":\"$p.distance_miles mi\",\"type\":\"ListRow\"},\"type\":\"List\"}],\"eyebrow\":\"$state._c58\",\"nid\":\"nid240\",\"title\":\"$state._c57\",\"type\":\"Section\"},{\"children\":[{\"empty\":{\"icon\":\"people\",\"subtitle\":\"Log a run – the club's most consistent runners rise here.\",\"title\":\"No runs logged yet\"},\"group_by\":\"created_by\",\"label_by\":\"user_name\",\"me\":\"$context.caller_id\",\"nid\":\"nid241\",\"source\":\"$state.logs\",\"type\":\"Leaderboard\"}],\"eyebrow\":\"$state._c60\",\"nid\":\"nid242\",\"title\":\"$state._c59\",\"type\":\"Section\"}],\"nid\":\"nid243\",\"type\":\"Page\"}},\"state\":{\"_c37\":\"Settings\",\"_c50\":\"Trend\",\"_c31\":\"Schedule\",\"_c54\":\"Schedule\",\"_c41\":\"Progress\",\"_c2\":\"Everyone who has put a run in.\",\"_c20\":\"Announcements\",\"_c35\":\"Post\",\"_c60\":\"🏅 All time\",\"club_name\":\"Riverside Run Club\",\"_c1\":\"The club, running\",\"_c24\":\"Organizer tools\",\"_c38\":\"Club name\",\"_c30\":\"All runs\",\"_c59\":\"Most runs logged\",\"_c16\":\"The organizer posts the week's runs here – check back soon.\",\"_c32\":\"Post an update\",\"_c4\":\"Put it up\",\"memories\":[],\"_c45\":\"Add a run\",\"runs\":[],\"_c56\":\"RSVP so the group knows who's coming.\",\"_c53\":\"Save my goal\",\"_c42\":\"Your running log\",\"_c12\":\"Manage\",\"_c58\":\"History\",\"_c57\":\"Recent runs\",\"_c49\":\"Club weekly mileage\",\"_c36\":\"Club settings\",\"_c17\":\"No runs on the calendar yet\",\"_c26\":\"Schedule runs, post updates, set the club's weekly target.\",\"_c25\":\"Manage the club\",\"_c44\":\"Your weekly goal\",\"_c33\":\"📣 Announce\",\"_c34\":\"Write an announcement\",\"_c55\":\"Runs\",\"_c8\":\"Past weeks\",\"_c29\":\"Tap the map to drop the meeting point – that's what puts the run on the Runs map.\",\"_c7\":\"My progress\",\"_c3\":\"The group, the route, the state of everyone afterwards.\",\"_c18\":\"Good day for a run?\",\"_c46\":\"Log it\",\"announcements\":[],\"_c39\":\"Club weekly mileage goal\",\"_c51\":\"Everyone sets their own. Other runners never see yours – only you and the club's organizers.\",\"club_tagline\":\"Same streets, same crew, every week.\",\"_c0\":\"Thanks for coming\",\"_c19\":\"Conditions\",\"_c22\":\"Miles leaderboard\",\"_c13\":\"Next run\",\"goals\":[],\"_c43\":\"Log every run – the club's totals climb with yours.\",\"club_weekly_goal\":60,\"_c9\":\"🏃 Community run club\",\"_c15\":\"until start\",\"_c11\":\"Progress\",\"_c52\":\"Miles per week\",\"_c6\":\"Your own miles and goal, and each week's runs and who came.\",\"_c48\":\"History\",\"_c14\":\"Up next\",\"weather\":{},\"_c10\":\"Runs\",\"_c27\":\"Add a run\",\"_c5\":\"Every week we ran\",\"_c23\":\"🏆 This week\",\"logs\":[],\"_c28\":\"Schedule\",\"_c21\":\"📣 From the organizer\",\"_c40\":\"The bar the whole crew is chasing together each week.\",\"_c47\":\"Your recent runs\"},\"theme\":{\"accent\":\"#1D4ED8\",\"accent2\":\"#F97316\",\"body_font\":\"Barlow\",\"density\":\"comfortable\",\"font\":\"bold\",\"heading_font\":\"Barlow Condensed\",\"mode\":\"light\",\"radius\":\"rounded\",\"style\":\"clean\",\"surface\":\"slate\"}}",
+      "retro": false,
+      "revision": 2,
+      "round": 1,
+      "round_day": null,
+      "round_ends": null,
+      "round_label": "Week",
+      "round_starts": null,
+      "rsvp_counts": {
+        "going": 0,
+        "headcount": 0,
+        "maybe": 0,
+        "no": 0,
+        "responded": 0
+      },
+      "section_roles": {
+        "nid133": "memories",
+        "nid148": "schedule",
+        "nid159": "people",
+        "nid167": "updates",
+        "nid229": "location",
+        "nid230": "people"
+      },
+      "share_text": "Join Run Club 🏃, every Thursday. Tap in to see what's next. – host",
+      "share_text_custom": false,
+      "share_token": "share-series",
+      "shareables": {
+        "card": "http://localhost:4000/share/email/synthetic-fixture-token.png",
+        "flyer_a4": "http://localhost:4000/share/flyer/synthetic-fixture-token.png",
+        "flyer_a4_filename": "run-club-flyer-a4.png",
+        "flyer_letter": "http://localhost:4000/share/flyer/synthetic-fixture-token.png",
+        "flyer_letter_filename": "run-club-flyer-letter.png",
+        "link": "http://localhost:3000/host/run-club",
+        "poster": "http://localhost:4000/share/poster/synthetic-fixture-token.png",
+        "poster_filename": "run-club-poster.png"
+      },
+      "skipped_dates": [],
+      "slug": null,
+      "span_day": null,
+      "subject_model": null,
+      "suggestions": [
+        "Vote on what's next",
+        "Remind me before anything here is due"
+      ],
+      "suggestions_by_phase": {
+        "after": [],
+        "before": [
+          "Vote on what's next",
+          "Remind me before anything here is due"
+        ],
+        "during": []
+      },
+      "surprise": null,
+      "team_id": null,
+      "title": "Run Club",
+      "title_font": null,
+      "updated_at": "2026-12-03T04:20:55Z",
+      "visibility": "link"
+    },
+    "caller_avatar": null,
+    "caller_currency": "USD",
+    "caller_date_format": "M/D/YYYY",
+    "caller_email": "host@example.com",
+    "caller_first_day_of_week": "sunday",
+    "caller_id": 7001,
+    "caller_language": "en",
+    "caller_locale": "en-US",
+    "caller_measurement_system": "imperial",
+    "caller_name": "host",
+    "caller_pronouns": "",
+    "caller_signature_font": null,
+    "caller_socials": {},
+    "caller_time_format": "12h",
+    "caller_timezone": "America/New_York",
+    "caller_tz_offset": -240,
+    "connected_spotify": false,
+    "contact_bounced": null,
+    "draft": {
+      "active": false,
+      "added_on_mount": [],
+      "can_redo": false,
+      "can_undo": false,
+      "fact_lines": [],
+      "has_changes": false,
+      "rewriting": false,
+      "touched_at": null,
+      "waiting": []
+    },
+    "effects": [],
+    "guest_lines": {
+      "waiting": 0
+    },
+    "guest_token": null,
+    "host_chat": null,
+    "host_offer": null,
+    "initial_local": {
+      "announcement_draft": "",
+      "goal_draft": 15,
+      "log_distance": "",
+      "log_minutes": "",
+      "log_notes": "",
+      "log_title": "",
+      "memory_url": "",
+      "pace_filter": "all",
+      "run_address": "",
+      "run_date": "",
+      "run_distance": "",
+      "run_notes": "",
+      "run_pace": "Easy",
+      "run_point": {},
+      "run_starts_at": "",
+      "run_time": "06:30",
+      "run_title": ""
+    },
+    "invite": null,
+    "is_connection": false,
+    "is_host": true,
+    "is_member": true,
+    "is_owner": true,
+    "latest_index": 0,
+    "may_invite": true,
+    "names_seen_by": {
+      "actions": {
+        "add_memory": "everyone",
+        "log_run": "everyone",
+        "post_announcement": "everyone",
+        "save_my_goal": "everyone"
+      },
+      "guest_list": "everyone",
+      "lists": {
+        "announcements": "everyone",
+        "announcements_newest": "everyone",
+        "club_week_miles": "everyone",
+        "goals": "everyone",
+        "logs": "everyone",
+        "memories": "everyone",
+        "my_best_streak": "everyone",
+        "my_goal": "everyone",
+        "my_goal_rows": "everyone",
+        "my_logs": "everyone",
+        "my_sessions": "everyone",
+        "my_streak": "everyone",
+        "my_total_miles": "everyone",
+        "my_week_miles": "everyone",
+        "week_logs": "everyone"
+      }
+    },
+    "owner_avatar": null,
+    "owner_icon": null,
+    "owner_signature_font": null,
+    "owner_signature_name": "host",
+    "owner_socials": {
+      "currency": "USD",
+      "date_format": "M/D/YYYY",
+      "first_day_of_week": "sunday",
+      "language": "en",
+      "locale": "en-US",
+      "logo": "",
+      "logo_dark": "",
+      "measurement_system": "imperial",
+      "pronouns": "",
+      "time_format": "12h",
+      "timezone": "America/New_York"
+    },
+    "public_url": "http://localhost:3000/host/run-club",
+    "role": "owner",
+    "roles": [
+      "owner"
+    ],
+    "rsvp": {
+      "asks": {
+        "asked": false,
+        "counts": {
+          "answered": 0,
+          "of": 0
+        },
+        "lines": {},
+        "mine": {},
+        "missing": [],
+        "people": [],
+        "questions": [],
+        "tally": {},
+        "yours": []
+      },
+      "capacity": null,
+      "check_in": null,
+      "closed_by_host": false,
+      "closed_reason": null,
+      "cohort": {
+        "answered": 0,
+        "asked": false,
+        "headcount": 0,
+        "in_person": 0,
+        "line": null,
+        "mine": null,
+        "online": 0,
+        "people": [],
+        "split": false,
+        "unsaid": 0,
+        "vocabulary": [
+          {
+            "key": "in_person",
+            "label": "In person"
+          },
+          {
+            "key": "online",
+            "label": "Online"
+          }
+        ]
+      },
+      "counts": {
+        "came": 0,
+        "came_total": 0,
+        "going": 0,
+        "headcount": 0,
+        "maybe": 0,
+        "no": 0,
+        "not_responded": 0,
+        "not_voted": null,
+        "pending": 0,
+        "responded": 0,
+        "spots_left": null,
+        "waiting": 0
+      },
+      "days": {
+        "asked": false,
+        "days": [],
+        "label": "Which days?",
+        "line": null,
+        "mine": null,
+        "people": []
+      },
+      "deadline": null,
+      "every": false,
+      "every_dormant": false,
+      "every_offered": true,
+      "going": [],
+      "guests": {
+        "asked": false,
+        "counts": {
+          "expected": 0,
+          "named": 0,
+          "owing": 0,
+          "parties": 0
+        },
+        "line": null,
+        "mine": [],
+        "mode": "off",
+        "name_max": 60,
+        "owing": [],
+        "people": [],
+        "required": false
+      },
+      "host_thread": null,
+      "items": {},
+      "items_closed": {},
+      "list_cap": 50,
+      "list_level": "open",
+      "list_reveal_at": null,
+      "maybe": [],
+      "mine": null,
+      "moved": null,
+      "needs": {
+        "counts": {},
+        "mine": null,
+        "mode": "none",
+        "people": [],
+        "summary": null,
+        "vocabulary": []
+      },
+      "no": [],
+      "not_responded": [],
+      "open": true,
+      "paid": null,
+      "pending": [],
+      "plus_ones_max": null,
+      "privacy": "open",
+      "roster": "tally",
+      "transport": {
+        "answered": 0,
+        "asked": false,
+        "driving": 0,
+        "line": null,
+        "mine": null,
+        "need": 0,
+        "peers": [],
+        "people": [],
+        "seats": 0,
+        "seats_max": 8,
+        "short": 0,
+        "vocabulary": [
+          {
+            "key": "driving",
+            "label": "I'm driving"
+          },
+          {
+            "key": "need_ride",
+            "label": "I need a ride"
+          },
+          {
+            "key": "own_way",
+            "label": "Making my own way"
+          }
+        ]
+      },
+      "waitlist": {
+        "collection": "__rsvp_waitlist__",
+        "count": 0,
+        "mine": null,
+        "platform": true,
+        "rows": []
+      }
+    },
+    "server_now_ms": 1796271655906,
+    "shares_build": true,
+    "show_my_activity": true,
+    "state": {
+      "_c0": "Thanks for coming",
+      "_c1": "The club, running",
+      "_c10": "Runs",
+      "_c11": "Progress",
+      "_c12": "Manage",
+      "_c13": "Next run",
+      "_c14": "Up next",
+      "_c15": "until start",
+      "_c16": "The organizer posts the week's runs here – check back soon.",
+      "_c17": "No runs on the calendar yet",
+      "_c18": "Good day for a run?",
+      "_c19": "Conditions",
+      "_c2": "Everyone who has put a run in.",
+      "_c20": "Announcements",
+      "_c21": "📣 From the organizer",
+      "_c22": "Miles leaderboard",
+      "_c23": "🏆 This week",
+      "_c24": "Organizer tools",
+      "_c25": "Manage the club",
+      "_c26": "Schedule runs, post updates, set the club's weekly target.",
+      "_c27": "Add a run",
+      "_c28": "Schedule",
+      "_c29": "Tap the map to drop the meeting point – that's what puts the run on the Runs map.",
+      "_c3": "The group, the route, the state of everyone afterwards.",
+      "_c30": "All runs",
+      "_c31": "Schedule",
+      "_c32": "Post an update",
+      "_c33": "📣 Announce",
+      "_c34": "Write an announcement",
+      "_c35": "Post",
+      "_c36": "Club settings",
+      "_c37": "Settings",
+      "_c38": "Club name",
+      "_c39": "Club weekly mileage goal",
+      "_c4": "Put it up",
+      "_c40": "The bar the whole crew is chasing together each week.",
+      "_c41": "Progress",
+      "_c42": "Your running log",
+      "_c43": "Log every run – the club's totals climb with yours.",
+      "_c44": "Your weekly goal",
+      "_c45": "Add a run",
+      "_c46": "Log it",
+      "_c47": "Your recent runs",
+      "_c48": "History",
+      "_c49": "Club weekly mileage",
+      "_c5": "Every week we ran",
+      "_c50": "Trend",
+      "_c51": "Everyone sets their own. Other runners never see yours – only you and the club's organizers.",
+      "_c52": "Miles per week",
+      "_c53": "Save my goal",
+      "_c54": "Schedule",
+      "_c55": "Runs",
+      "_c56": "RSVP so the group knows who's coming.",
+      "_c57": "Recent runs",
+      "_c58": "History",
+      "_c59": "Most runs logged",
+      "_c6": "Your own miles and goal, and each week's runs and who came.",
+      "_c60": "🏅 All time",
+      "_c7": "My progress",
+      "_c8": "Past weeks",
+      "_c9": "🏃 Community run club",
+      "announcements": [],
+      "announcements_newest": [],
+      "club_name": "Riverside Run Club",
+      "club_tagline": "Same streets, same crew, every week.",
+      "club_week_miles": 0,
+      "club_weekly_goal": 60,
+      "goals": [],
+      "logs": [],
+      "memories": [],
+      "my_best_streak": 0,
+      "my_goal": 15,
+      "my_goal_rows": [],
+      "my_logs": [],
+      "my_sessions": 0,
+      "my_streak": 0,
+      "my_total_miles": 0,
+      "my_week_miles": 0,
+      "next_run": null,
+      "runs": [],
+      "runs_filtered": [],
+      "runs_past": [],
+      "runs_sorted": [],
+      "runs_upcoming": [],
+      "weather": {
+        "as_of": "2026-12-03T04:20:55.865421Z",
+        "city": "",
+        "condition": "Loading…",
+        "feels_like": "--",
+        "forecast": [],
+        "humidity": "--",
+        "icon": "🌡️",
+        "is_day": true,
+        "stale": true,
+        "temperature": "--",
+        "wind_direction": "--",
+        "wind_speed": "--"
+      },
+      "week_logs": []
+    },
+    "surface": "internal",
+    "team": null,
+    "versions": [],
+    "viewer_tier": "private"
+  }
+}

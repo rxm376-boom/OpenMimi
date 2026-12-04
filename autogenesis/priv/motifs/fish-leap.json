@@ -1,0 +1,74 @@
+{
+  "id": "fish-leap",
+  "motion": {
+    "effect": "float",
+    "seconds": 30,
+    "count": 4
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "trip",
+      "series",
+      "day_of"
+    ],
+    "keywords": [
+      "fishing",
+      "angling",
+      "bait",
+      "rod",
+      "pier",
+      "trout"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><path d=\"M0 26 C 16 20, 28 32, 44 26\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.22\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><path d=\"M62 62 C 78 56, 90 68, 106 62\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.24\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><path d=\"M14 92 C 30 86, 42 98, 58 92\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.13\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><g transform=\"translate(86,24) scale(0.34)\"><path d=\"M-18 0 C -10 -10, 10 -10, 18 0 C 10 10, -10 10, -18 0 Z\" fill=\"accent\" fill-opacity=\"0.26\"/><path d=\"M18 0 L28 -7 L28 7 Z\" fill=\"accent\" fill-opacity=\"0.26\"/></g><g transform=\"translate(30,62) scale(0.28)\"><path d=\"M-18 0 C -10 -10, 10 -10, 18 0 C 10 10, -10 10, -18 0 Z\" fill=\"accent2\" fill-opacity=\"0.24\"/><path d=\"M18 0 L28 -7 L28 7 Z\" fill=\"accent2\" fill-opacity=\"0.24\"/></g></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"translate(50,50) rotate(-16)\"><path d=\"M-24 0 C -13 -17, 13 -17, 25 0 C 13 17, -13 17, -24 0 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M-24 0 L-38 -12 L-38 12 Z\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M-6 -11 L1 -20 L9 -9 Z\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M-4 9 L-10 19 L6 13 Z\" fill=\"accent2\" fill-opacity=\"0.8\"/><circle cx=\"15\" cy=\"-2\" r=\"3.2\" fill=\"surface\"/></g>",
+      "fit": {
+        "x": 7.96,
+        "y": 23.88,
+        "w": 71.31,
+        "h": 54.85
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(152,48) rotate(-16) scale(0.84)\"><path d=\"M-24 0 C -13 -17, 13 -17, 25 0 C 13 17, -13 17, -24 0 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M-24 0 L-38 -12 L-38 12 Z\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M-6 -11 L1 -20 L9 -9 Z\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M-4 9 L-10 19 L6 13 Z\" fill=\"accent2\" fill-opacity=\"0.8\"/><circle cx=\"15\" cy=\"-2\" r=\"3.2\" fill=\"surface\"/></g><g transform=\"translate(92,62) scale(0.52)\"><path d=\"M-24 0 C -13 -17, 13 -17, 25 0 C 13 17, -13 17, -24 0 Z\" fill=\"accent\" fill-opacity=\"0.42\"/><path d=\"M-24 0 L-38 -12 L-38 12 Z\" fill=\"accent\" fill-opacity=\"0.42\"/><path d=\"M-6 -11 L1 -20 L9 -9 Z\" fill=\"accent\" fill-opacity=\"0.42\"/><path d=\"M-4 9 L-10 19 L6 13 Z\" fill=\"accent\" fill-opacity=\"0.42\"/><circle cx=\"15\" cy=\"-2\" r=\"3.2\" fill=\"accent\" fill-opacity=\"0.42\"/></g><g transform=\"translate(216,60) scale(0.44)\"><path d=\"M-24 0 C -13 -17, 13 -17, 25 0 C 13 17, -13 17, -24 0 Z\" fill=\"accent\" fill-opacity=\"0.38\"/><path d=\"M-24 0 L-38 -12 L-38 12 Z\" fill=\"accent2\" fill-opacity=\"0.38\"/><path d=\"M-6 -11 L1 -20 L9 -9 Z\" fill=\"accent2\" fill-opacity=\"0.38\"/><path d=\"M-4 9 L-10 19 L6 13 Z\" fill=\"accent2\" fill-opacity=\"0.38\"/><circle cx=\"15\" cy=\"-2\" r=\"3.2\" fill=\"accent2\" fill-opacity=\"0.38\"/></g><path d=\"M60 78 C 96 70, 128 86, 164 78\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.3\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M170 84 C 200 77, 226 90, 256 83\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.34\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g>",
+      "fit": {
+        "x": 60.0,
+        "y": 26.06,
+        "w": 196.0,
+        "h": 59.08
+      }
+    }
+  ]
+}

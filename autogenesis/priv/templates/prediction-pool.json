@@ -1,0 +1,1396 @@
+{
+  "slug": "prediction-pool",
+  "subject_model": "own_devices",
+  "title": "Prediction Pool",
+  "icon": "🏆",
+  "category": "series",
+  "description": "The pool everyone argues about all season. Each round the host posts the fixtures, everybody calls them from their own phone – one pick per person per fixture, changeable until the round locks – and the host enters the results to score the whole room at once. A season leaderboard keeps the running total, each round gets its own table, and the board shows your calls against how the rest of the room leaned.",
+  "tags": [
+    "predictions",
+    "pickem",
+    "pick em",
+    "pool",
+    "picks",
+    "calls",
+    "sports",
+    "season",
+    "rounds",
+    "fixtures",
+    "leaderboard",
+    "standings",
+    "superbru",
+    "tipping",
+    "office pool",
+    "fantasy",
+    "bracket",
+    "winners",
+    "friends",
+    "oscars"
+  ],
+  "ast": {
+    "vibe": "neon-arcade",
+    "theme": {"heading_font": "Staatliches", "body_font": "Roboto"},
+    "state": {
+      "event_name": "Our prediction pool",
+      "pitch": "Call every fixture before the round locks. Results score themselves; the table never sleeps.",
+      "current_round_id": "r1",
+      "rounds": [
+        {
+          "id": "r1",
+          "name": "Round 1",
+          "status": "open"
+        }
+      ],
+      "questions": [],
+      "picks": [],
+      "memories": [],
+      "next_round_name": "",
+      "next_round_id": ""
+    },
+    "epochs": {
+      "on_rollover": "open_next_round",
+      "label": "round"
+    },
+    "local": {
+      "view_round_id": "r1",
+      "new_round_name": "",
+      "new_q_text": "",
+      "new_q_options": []
+    },
+    "derived_keys": {
+      "current_round": {
+        "from": "array_find",
+        "source": "rounds",
+        "match_key": "id",
+        "match_value": "$state.current_round_id"
+      },
+      "round_is_open": {
+        "from": "compute",
+        "expression": "$state.current_round.status == 'open'"
+      },
+      "round_is_locked": {
+        "from": "compute",
+        "expression": "$state.current_round.status == 'locked'"
+      },
+      "round_is_scored": {
+        "from": "compute",
+        "expression": "$state.current_round.status == 'scored'"
+      },
+      "current_questions": {
+        "from": "array_filter",
+        "source": "questions",
+        "match_key": "round_id",
+        "match_value": "$state.current_round_id"
+      },
+      "current_question_count": {
+        "from": "array_count",
+        "source": "current_questions"
+      },
+      "round_count": {
+        "from": "array_count",
+        "source": "rounds"
+      },
+      "next_round_number": {
+        "from": "compute",
+        "expression": "$state.round_count + 1"
+      },
+      "unanswered_count": {
+        "from": "array_count_where",
+        "source": "current_questions",
+        "match_key": "answer",
+        "match_value": ""
+      },
+      "questions_with_round": {
+        "from": "array_lookup_field",
+        "source": "questions",
+        "lookup_source": "rounds",
+        "source_key": "round_id",
+        "lookup_key": "id",
+        "bring": "status",
+        "as": "round_status"
+      },
+      "settled_questions": {
+        "from": "array_filter",
+        "source": "questions_with_round",
+        "match_key": "round_status",
+        "match_value": "scored"
+      },
+      "my_picks": {
+        "from": "mine",
+        "source": "picks",
+        "field": "player_id"
+      },
+      "ballot": {
+        "from": "array_lookup_field",
+        "source": "current_questions",
+        "lookup_source": "my_picks",
+        "source_key": "id",
+        "lookup_key": "question_id",
+        "bring": "choice",
+        "as": "my_choice"
+      },
+      "ballot_graded": {
+        "from": "row_compute",
+        "source": "ballot",
+        "fields": {
+          "my_hit": "$item.my_choice == $item.answer"
+        }
+      },
+      "my_round_pick_count": {
+        "from": "array_count_where",
+        "source": "my_picks",
+        "match_key": "round_id",
+        "match_value": "$state.current_round_id"
+      },
+      "player_count": {
+        "from": "array_distinct_count",
+        "source": "picks",
+        "key": "player_id"
+      },
+      "season_standings": {
+        "from": "score_picks",
+        "source": "picks",
+        "answer_source": "settled_questions",
+        "pick_question_key": "question_id",
+        "question_id_key": "id",
+        "pick_choice_key": "choice",
+        "answer_field": "answer",
+        "group_key": "player_id",
+        "name_key": "player_name"
+      },
+      "my_standing": {
+        "from": "array_find",
+        "source": "season_standings",
+        "match_key": "key",
+        "match_value": "$context.caller_id"
+      },
+      "view_round": {
+        "from": "array_find",
+        "source": "rounds",
+        "match_key": "id",
+        "match_value": "$local.view_round_id"
+      },
+      "round_standings": {
+        "from": "score_picks",
+        "source": "picks",
+        "answer_source": "settled_questions",
+        "pick_question_key": "question_id",
+        "question_id_key": "id",
+        "pick_choice_key": "choice",
+        "answer_field": "answer",
+        "group_key": "player_id",
+        "name_key": "player_name",
+        "where": [
+          {
+            "field": "round_id",
+            "op": "eq",
+            "value": "$local.view_round_id"
+          }
+        ]
+      },
+      "view_round_picks": {
+        "from": "array_filter",
+        "source": "picks",
+        "match_key": "round_id",
+        "match_value": "$local.view_round_id"
+      },
+      "board_rows": {
+        "from": "array_lookup_field",
+        "source": "view_round_picks",
+        "lookup_source": "questions",
+        "source_key": "question_id",
+        "lookup_key": "id",
+        "bring": "text",
+        "as": "question_text"
+      }
+    },
+    "schemas": {
+      "picks": {
+        "fields": {
+          "round_id": "text",
+          "question_id": "text",
+          "choice": "text",
+          "player_id": "text",
+          "player_name": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_picks": {
+        "type": "collection_query",
+        "collection": "picks",
+        "target": "picks"
+      },
+      "make_pick": {
+        "type": "conditional",
+        "condition": "$state.current_round.status == \"open\"",
+        "on_true": [
+          {
+            "type": "conditional",
+            "condition": "$action_payload.choice",
+            "on_true": [
+              {
+                "type": "collection_upsert",
+                "collection": "picks",
+                "match": {
+                  "question_id": "$action_payload.question_id",
+                  "player_id": "$context.caller_id"
+                },
+                "value_source": {
+                  "round_id": "$state.current_round_id",
+                  "question_id": "$action_payload.question_id",
+                  "choice": "$action_payload.choice",
+                  "player_id": "$context.caller_id",
+                  "player_name": "$context.caller_name"
+                }
+              },
+              {
+                "type": "trigger_haptic",
+                "pattern": "light"
+              },
+              {
+                "type": "show_toast",
+                "message": "Pick saved. Change it until the round locks.",
+                "tone": "success"
+              }
+            ],
+            "on_false": [
+              {
+                "type": "show_toast",
+                "message": "Tap one of the choices to pick it.",
+                "tone": "warning"
+              }
+            ]
+          }
+        ],
+        "on_false": [
+          {
+            "type": "show_toast",
+            "message": "This round is locked – no more changes.",
+            "tone": "warning"
+          }
+        ]
+      },
+      "clear_my_round": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "picks",
+            "match": {
+              "round_id": "$state.current_round_id",
+              "player_id": "$context.caller_id"
+            },
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Your picks for this round are cleared.",
+            "tone": "info"
+          }
+        ]
+      },
+      "lock_round": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "rounds",
+            "match_key": "id",
+            "match_value": "$state.current_round_id",
+            "update_payload": {
+              "status": "locked"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Round locked. Enter the results when they land.",
+            "tone": "warning"
+          }
+        ]
+      },
+      "unlock_round": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "rounds",
+            "match_key": "id",
+            "match_value": "$state.current_round_id",
+            "update_payload": {
+              "status": "open"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Reopened – picks are live again.",
+            "tone": "info"
+          }
+        ]
+      },
+      "score_round": {
+        "type": "conditional",
+        "host_only": true,
+        "condition": "$state.current_question_count > 0",
+        "on_true": [
+          {
+            "type": "conditional",
+            "condition": "$state.unanswered_count == 0",
+            "on_true": [
+              {
+                "type": "array_update",
+                "target": "rounds",
+                "match_key": "id",
+                "match_value": "$state.current_round_id",
+                "update_payload": {
+                  "status": "scored"
+                }
+              },
+              {
+                "type": "celebrate"
+              },
+              {
+                "type": "show_toast",
+                "message": "Round scored – the table just moved.",
+                "tone": "success"
+              }
+            ],
+            "on_false": [
+              {
+                "type": "show_toast",
+                "message": "Enter every result first – $state.unanswered_count still to go.",
+                "tone": "warning"
+              }
+            ]
+          }
+        ],
+        "on_false": [
+          {
+            "type": "show_toast",
+            "message": "Add this round's fixtures first.",
+            "tone": "warning"
+          }
+        ]
+      },
+      "reset_round": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "picks",
+            "match_key": "round_id",
+            "match_value": "$state.current_round_id"
+          },
+          {
+            "type": "array_update",
+            "target": "rounds",
+            "match_key": "id",
+            "match_value": "$state.current_round_id",
+            "update_payload": {
+              "status": "open"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Round reset – every pick cleared, the ballot is open again.",
+            "tone": "warning"
+          }
+        ]
+      },
+      "set_result": {
+        "type": "conditional",
+        "host_only": true,
+        "condition": "$action_payload.choice",
+        "on_true": [
+          {
+            "type": "array_update",
+            "target": "questions",
+            "match_key": "id",
+            "match_value": "$action_payload.question_id",
+            "update_payload": {
+              "answer": "$action_payload.choice"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Result saved.",
+            "tone": "success"
+          }
+        ],
+        "on_false": [
+          {
+            "type": "show_toast",
+            "message": "Tap one of the choices to set the result.",
+            "tone": "warning"
+          }
+        ]
+      },
+      "open_next_round": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "conditional",
+            "condition": "$state.round_is_open",
+            "on_true": [
+              {
+                "type": "array_update",
+                "target": "rounds",
+                "match_key": "id",
+                "match_value": "$state.current_round_id",
+                "update_payload": {
+                  "status": "locked"
+                }
+              }
+            ],
+            "on_false": []
+          },
+          {
+            "type": "format_string",
+            "target": "next_round_name",
+            "template": "Round {n}",
+            "fields": {
+              "n": "$state.next_round_number"
+            }
+          },
+          {
+            "type": "format_string",
+            "target": "next_round_id",
+            "template": "r{n}-{d}",
+            "fields": {
+              "n": "$state.next_round_number",
+              "d": "$action_payload.date"
+            }
+          },
+          {
+            "type": "array_push",
+            "target": "rounds",
+            "value_source": {
+              "id": "$state.next_round_id",
+              "name": "$state.next_round_name",
+              "status": "open"
+            }
+          },
+          {
+            "type": "update_state",
+            "target": "current_round_id",
+            "value_source": "$state.next_round_id"
+          },
+          {
+            "type": "show_toast",
+            "message": "The next round is open – add its fixtures under Manage.",
+            "tone": "success"
+          }
+        ]
+      },
+      "view_live_round": {
+        "type": "update_state",
+        "target": "$local.view_round_id",
+        "value_source": "$state.current_round_id",
+        "open_to": "everyone"
+      },
+      "add_round": {
+        "type": "array_add",
+        "target": "rounds",
+        "host_only": true,
+        "clear_bind": "$local.new_round_name",
+        "value_source": {
+          "name": "$local.new_round_name",
+          "status": "open"
+        },
+        "toast": "Round added – make it live when it starts."
+      },
+      "set_current_round": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "current_round_id",
+            "value_source": "$action_payload"
+          },
+          {
+            "type": "show_toast",
+            "message": "That's the live round now.",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_question": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "questions",
+            "value_source": {
+              "id": "$generate_id",
+              "round_id": "$state.current_round_id",
+              "text": "$local.new_q_text",
+              "options": "$local.new_q_options",
+              "answer": "",
+              "points": 1
+            },
+            "clear_bind": "$local.new_q_text"
+          },
+          {
+            "type": "show_toast",
+            "message": "Fixture added to the live round.",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_question": {
+        "type": "array_remove",
+        "target": "questions",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "set_view_round": {
+        "type": "update_state",
+        "target": "$local.view_round_id",
+        "value_source": "$action_payload"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_board": {
+        "type": "navigate",
+        "screen": "board",
+        "open_to": "everyone"
+      },
+      "nav_to_manage": {
+        "type": "navigate",
+        "screen": "manage",
+        "open_to": "everyone"
+      }
+    },
+    "on_mount": [
+      "load_picks",
+      "load_memories",
+      "view_live_round"
+    ],
+    "initial_screen": "ballot",
+    "pulse": "$state.player_count in the pool · $state.picks picks made",
+    "screens": {
+      "ballot": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Pick 'em",
+                "tone": "neutral"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.event_name",
+                "bind": "$state.event_name",
+                "variant": "display",
+                "placeholder": "Name this pool"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.pitch",
+                "bind": "$state.pitch",
+                "multiline": true,
+                "placeholder": "A line about the pool…"
+              },
+              {
+                "type": "Chip",
+                "label": "$state.current_round.name · $state.current_round.status",
+                "tone_source": "$state.current_round.status",
+                "tone_map": {
+                  "open": "success",
+                  "locked": "warning",
+                  "scored": "info",
+                  "_default": "neutral"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Board",
+                "icon": "grid",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_board"
+              },
+              {
+                "type": "Button",
+                "label": "Manage",
+                "icon": "settings",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_manage",
+                "visible_when": "$context.is_host"
+              }
+            ]
+          },
+          {
+            "type": "Banner",
+            "tone": "warning",
+            "icon": "lock",
+            "title": "$state.current_round.name is locked",
+            "content": "Picks are frozen until results come in. The Board shows how the room called it.",
+            "show": "$state.round_is_locked"
+          },
+          {
+            "type": "Banner",
+            "tone": "success",
+            "icon": "trophy",
+            "title": "$state.current_round.name is scored",
+            "content": "Results are in – Standings has the damage.",
+            "show": "$state.round_is_scored"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "$state.current_round.name",
+            "title": "Make your calls",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.ballot_graded",
+                "iterator": "q",
+                "gap": "snug",
+                "empty": {
+                  "icon": "list",
+                  "title": "No fixtures yet",
+                  "subtitle": "The host adds this round's fixtures under Manage."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "elevated",
+                  "padding": "relaxed",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "wrap": true,
+                      "children": [
+                        {
+                          "type": "Text",
+                          "content": "$q.text",
+                          "weight": "semibold",
+                          "size": "lg"
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "Picked: $q.my_choice",
+                          "tone": "accent",
+                          "show": "$q.my_choice"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "List",
+                      "data_source": "$q.options",
+                      "iterator": "opt",
+                      "direction": "horizontal",
+                      "fill": true,
+                      "gap": "tight",
+                      "show": "$state.round_is_open",
+                      "template": {
+                        "type": "Button",
+                        "label": "$opt",
+                        "variant": "secondary",
+                        "full_width": true,
+                        "action_id": "make_pick",
+                        "action_payload": {
+                          "question_id": "$q.id",
+                          "choice": "$opt"
+                        }
+                      }
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "gap": "snug",
+                      "wrap": true,
+                      "show": "$state.round_is_scored",
+                      "children": [
+                        {
+                          "type": "Chip",
+                          "label": "Result: $q.answer",
+                          "tone": "success"
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "You called it +$q.points",
+                          "tone": "accent",
+                          "show": "$q.my_hit"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Button",
+                "label": "Clear my picks for this round",
+                "action_id": "clear_my_round",
+                "variant": "ghost",
+                "size": "sm",
+                "tone": "danger",
+                "show": "$state.round_is_open",
+                "confirm": "Clear every pick you've made in this round?"
+              }
+            ]
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "Season points",
+                "value": "$state.my_standing.score",
+                "caption": "your running total",
+                "icon": "trophy"
+              },
+              {
+                "label": "This round",
+                "value": "$state.my_round_pick_count",
+                "caption": "of $state.current_question_count picks made",
+                "icon": "check_circle"
+              },
+              {
+                "label": "Players",
+                "value": "$state.player_count",
+                "caption": "in the pool",
+                "icon": "users"
+              },
+              {
+                "label": "Picks",
+                "source": "$state.picks",
+                "caption": "all season",
+                "icon": "🗳️"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Thanks for playing"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Who called it",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Correct calls, across every round scored.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Leaderboard",
+                "data_source": "$state.season_standings",
+                "me": "$context.caller_id",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No rounds scored",
+                  "subtitle": "The board fills as rounds settle."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The room when it landed.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet – add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "board": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "The room",
+            "title": "Everyone's picks",
+            "subtitle": "Every ballot lands here live. Pick a round to look at."
+          },
+          {
+            "type": "SegmentedControl",
+            "bind": "$local.view_round_id",
+            "action_id": "set_view_round",
+            "options_source": "$state.rounds",
+            "option_value": "id",
+            "option_label": "name"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Consensus",
+            "title": "Which calls the room is making",
+            "children": [
+              {
+                "type": "Chart",
+                "variant": "hbar",
+                "source": "$state.view_round_picks",
+                "group_by": "choice",
+                "tone": "accent",
+                "empty": {
+                  "icon": "chart",
+                  "title": "No picks in this round yet",
+                  "subtitle": "Consensus shows up as picks land."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Pick counts across $state.view_round.name. Fade the crowd at your peril."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Pick by pick",
+            "title": "$state.view_round.name board",
+            "children": [
+              {
+                "type": "Table",
+                "data_source": "$state.board_rows",
+                "variant": "striped",
+                "searchable": true,
+                "sortable": true,
+                "columns": [
+                  {
+                    "key": "player_name",
+                    "header": "Player"
+                  },
+                  {
+                    "key": "question_text",
+                    "header": "Fixture"
+                  },
+                  {
+                    "key": "choice",
+                    "header": "Pick"
+                  }
+                ],
+                "empty": {
+                  "icon": "🗳️",
+                  "title": "No picks in this round",
+                  "subtitle": "Switch rounds above, or make yours on the ballot."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Season",
+            "title": "Overall",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "One point per correct call – season total and round by round."
+              },
+              {
+                "type": "Leaderboard",
+                "data_source": "$state.season_standings",
+                "me": "$context.caller_id",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No scores yet",
+                  "subtitle": "Standings fill in once the host scores a round."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Round by round",
+            "title": "$state.view_round.name",
+            "children": [
+              {
+                "type": "SegmentedControl",
+                "bind": "$local.view_round_id",
+                "action_id": "set_view_round",
+                "options_source": "$state.rounds",
+                "option_value": "id",
+                "option_label": "name"
+              },
+              {
+                "type": "Leaderboard",
+                "data_source": "$state.round_standings",
+                "me": "$context.caller_id",
+                "empty": {
+                  "icon": "inbox",
+                  "title": "Not scored yet",
+                  "subtitle": "This round's table appears once the host scores it."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "From the room",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The room when it landed.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet – add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Commissioner",
+            "title": "Run the pool",
+            "subtitle": "Live round: $state.current_round.name · $state.current_round.status"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The live round",
+            "title": "Lock, score, reset",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "wrap": true,
+                "children": [
+                  {
+                    "type": "Button",
+                    "label": "Lock picks",
+                    "icon": "lock",
+                    "variant": "secondary",
+                    "size": "sm",
+                    "show": "$state.round_is_open",
+                    "action_id": "lock_round",
+                    "confirm": "Lock this round? Nobody can change a pick after this."
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Reopen picks",
+                    "icon": "refresh",
+                    "variant": "ghost",
+                    "size": "sm",
+                    "show": "$state.round_is_locked",
+                    "action_id": "unlock_round"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Score the round",
+                    "icon": "trophy",
+                    "variant": "primary",
+                    "size": "sm",
+                    "show": "$state.round_is_locked",
+                    "action_id": "score_round",
+                    "confirm": "Publish the results and score the round for everyone?"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Reset round",
+                    "icon": "trash",
+                    "variant": "ghost",
+                    "size": "sm",
+                    "tone": "danger",
+                    "action_id": "reset_round",
+                    "confirm": "Clear EVERY pick in this round and reopen the ballot? This can't be undone."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Results",
+            "title": "Enter the outcomes",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Tap what actually happened in each fixture, then Score the round."
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "weight": "semibold",
+                "content": "$state.unanswered_count still to enter.",
+                "visible_when": "$state.unanswered_count > 0"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.current_questions",
+                "iterator": "rq",
+                "gap": "snug",
+                "empty": {
+                  "icon": "list",
+                  "title": "No fixtures in the live round",
+                  "subtitle": "Add the first one below."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "outlined",
+                  "padding": "snug",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "wrap": true,
+                      "children": [
+                        {
+                          "type": "Text",
+                          "content": "$rq.text",
+                          "weight": "semibold",
+                          "expanded": true
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "Result: $rq.answer",
+                          "tone": "success",
+                          "show": "$rq.answer"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Remove",
+                          "icon": "trash",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "action_id": "remove_question",
+                          "action_payload": "$rq.id",
+                          "confirm": "Remove this fixture? Its picks stop counting."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "List",
+                      "data_source": "$rq.options",
+                      "iterator": "ro",
+                      "direction": "horizontal",
+                      "fill": true,
+                      "gap": "tight",
+                      "template": {
+                        "type": "Button",
+                        "label": "$ro",
+                        "variant": "secondary",
+                        "full_width": true,
+                        "action_id": "set_result",
+                        "action_payload": {
+                          "question_id": "$rq.id",
+                          "choice": "$ro"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Build it out",
+            "title": "Fixtures and rounds",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "outlined",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_q_text",
+                    "placeholder": "New fixture, e.g. City FC vs Albion"
+                  },
+                  {
+                    "type": "TagInput",
+                    "bind": "$local.new_q_options",
+                    "placeholder": "Choices – type one and press enter"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add to the live round",
+                    "icon": "plus",
+                    "variant": "secondary",
+                    "size": "sm",
+                    "action_id": "add_question",
+                    "requires": [
+                      "$local.new_q_text",
+                      "$local.new_q_options"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Card",
+                "variant": "outlined",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "A new round opens by itself after each meeting, and the one before it locks. Add a round here only for an extra."
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "align": "center",
+                    "children": [
+                      {
+                        "type": "TextInput",
+                        "bind": "$local.new_round_name",
+                        "placeholder": "New round, e.g. Round 2",
+                        "expanded": true
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Add round",
+                        "icon": "plus",
+                        "variant": "secondary",
+                        "size": "sm",
+                        "action_id": "add_round",
+                        "requires": [
+                          "$local.new_round_name"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "List",
+                    "data_source": "$state.rounds",
+                    "iterator": "rd",
+                    "gap": "tight",
+                    "variant": "grouped",
+                    "empty": {
+                      "icon": "calendar",
+                      "title": "No rounds yet",
+                      "subtitle": "Add the first round above."
+                    },
+                    "template": {
+                      "type": "ListRow",
+                      "icon": "calendar",
+                      "title": "$rd.name",
+                      "subtitle": "$rd.status",
+                      "actions": [
+                        {
+                          "label": "Make live",
+                          "action_id": "set_current_round",
+                          "action_payload": "$rd.id"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "prediction-pool",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M30 20 L33 29 L42 32 L33 35 L30 44 L27 35 L18 32 L27 29 Z\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M90 80 L92 87 L99 89 L92 91 L90 98 L88 91 L81 89 L88 87 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"92\" cy=\"28\" r=\"1.8\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"26\" cy=\"92\" r=\"1.8\" fill=\"accent2\" fill-opacity=\"0.32\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"3.5\" y=\"62\" width=\"13\" height=\"24\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"23.5\" y=\"46\" width=\"13\" height=\"40\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"43.5\" y=\"30\" width=\"13\" height=\"56\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"63.5\" y=\"12\" width=\"13\" height=\"74\" rx=\"4.55\" fill=\"accent\" fill-opacity=\"0.75\"/><rect x=\"83.5\" y=\"40\" width=\"13\" height=\"46\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><path d=\"M0 86 h100\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"103.5\" y=\"62\" width=\"13\" height=\"24\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"123.5\" y=\"46\" width=\"13\" height=\"40\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"143.5\" y=\"30\" width=\"13\" height=\"56\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"163.5\" y=\"12\" width=\"13\" height=\"74\" rx=\"4.55\" fill=\"accent\" fill-opacity=\"0.75\"/><rect x=\"183.5\" y=\"40\" width=\"13\" height=\"46\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><path d=\"M0 86 h300\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "sports",
+      "reminders",
+      "celebrate"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Time to see who called it – {title} is {how_soon}",
+    "arc.d1": "⏰ Picks ready? {title} is {how_soon}",
+    "arc.d7": "📅 Study the form – {title} is {how_soon}.",
+    "arc.round_wrap": "Results are in. That's this {round_label} of {title} settled",
+    "arc.series_wrap.last": "{title} is over – thank you for every call, right or wrong.",
+    "arc.series_wrap.rounds": "The season's done – {rounds} {rounds_label} of {title}, and that's the lot. Thanks for every pick.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us run the pool.",
+    "invite.email.intro": "{host} wants your picks in {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} keep score in {event}."
+  }
+}

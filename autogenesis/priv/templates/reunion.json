@@ -1,0 +1,462 @@
+{
+  "slug": "reunion",
+  "title": "The Reunion",
+  "icon": "🥂",
+  "category": "decision",
+  "lifecycle": "tbd",
+  "description": "For the group that keeps saying it should meet up. Everyone votes on the dates they can do and where it should be, the host locks one in, and only then does it turn into a real invitation.",
+  "tags": [
+    "reunion",
+    "catch up",
+    "meet up",
+    "uni",
+    "old friends",
+    "date poll",
+    "where shall we go",
+    "group decision",
+    "autumn",
+    "get together",
+    "class reunion",
+    "when are we free"
+  ],
+  "subject_model": "own_devices",
+  "ast": {
+    "vibe": "sunset-social",
+    "theme": {
+      "heading_font": "Lobster Two",
+      "body_font": "Lato"
+    },
+    "state": {
+      "event_name": "Class Reunion",
+      "blurb": "Twelve of us, one autumn weekend, nothing booked yet. Vote on a weekend, throw somewhere into the ring, and we'll lock both in.",
+      "event_date": "",
+      "candidate_dates": [
+        "$today+12d/$today+14d",
+        "$today+26d/$today+28d",
+        "$today+40d/$today+42d",
+        "$today+54d/$today+56d"
+      ],
+      "date_votes": [],
+      "place_votes": [],
+      "headcount": 0,
+      "rides": {},
+      "memories": [],
+      "notes": []
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_place_votes": {
+        "type": "collection_query",
+        "collection": "place_votes",
+        "target": "place_votes"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_notes": {
+        "type": "collection_query",
+        "collection": "notes",
+        "target": "notes",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      }
+    },
+    "on_mount": [
+      "load_place_votes",
+      "load_memories",
+      "load_notes"
+    ],
+    "initial_screen": "home",
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "You're invited"
+                  },
+                  {
+                    "type": "EditInline",
+                    "variant": "display",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the reunion",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.date"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "tone": "neutral",
+                    "content": "$context.event.venue",
+                    "visible_when": "$context.event.venue"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "$context.event.arrival_note",
+                    "visible_when": "$context.event.arrival_note"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "tone": "neutral",
+                    "label": "to go",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "schedule",
+            "eyebrow": "First things first",
+            "title": "When are we doing this?",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.blurb",
+                "tone": "muted"
+              },
+              {
+                "type": "DatePoll",
+                "collection": "date_votes",
+                "options": "$state.candidate_dates",
+                "date_target": "event_date",
+                "title": "Which weekend works?",
+                "empty": {
+                  "icon": "calendar",
+                  "title": "No dates up yet",
+                  "subtitle": "The organiser can put a few autumn weekends on the board."
+                },
+                "ranges": true
+              }
+            ],
+            "hidden_when": "$state.event_date"
+          },
+          {
+            "type": "Section",
+            "role": "location",
+            "eyebrow": "Settled",
+            "title": "Where we're going",
+            "visible_when": "$context.event.venue",
+            "children": [
+              {
+                "type": "Callout",
+                "tone": "success",
+                "icon": "pin",
+                "title": "$context.event.venue",
+                "content": "Locked in. The organiser can reopen the vote if plans change."
+              },
+              {
+                "type": "Text",
+                "content": "$context.event.address",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 220,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "content": "The exact address unlocks once you've RSVP'd.",
+                "tone": "muted",
+                "visible_when": "$context.event.locked"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "location",
+            "eyebrow": "Still open",
+            "title": "Where should we go?",
+            "hidden_when": "$context.event.venue",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Anywhere goes – a city, a pub with a back room, someone's place. Pick one you'd actually travel to.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "PlaceVote",
+                "collection": "place_votes",
+                "title": "Where should we go?",
+                "empty": {
+                  "icon": "location",
+                  "title": "Nowhere on the list yet",
+                  "subtitle": "Put the first idea up and the rest of us can vote on it."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "people",
+            "title": "Who's in",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The RSVP opens the moment a date is locked in – get your votes in up top.",
+                "tone": "muted",
+                "hidden_when": "$state.event_date"
+              },
+              {
+                "type": "Rsvp",
+                "title": "Are you in?",
+                "headcount_target": "headcount",
+                "needs": true,
+                "transport": true,
+                "transport_target": "rides",
+                "visible_when": "$state.event_date"
+              },
+              {
+                "type": "Text",
+                "content": "$state.rides.short still need a lift – anyone with a spare seat?",
+                "tone": "warning",
+                "visible_when": "$state.rides.short"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The reunion",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Everyone, then and now.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - somebody start it off."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "And what people wanted to say, for whoever could not make it.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Guestbook",
+                "collection": "notes",
+                "data_source": "$state.notes",
+                "title": "Notes",
+                "placeholder": "Say who you found, and what you missed…",
+                "empty": {
+                  "icon": "people",
+                  "title": "Nothing written yet",
+                  "subtitle": "The people who missed it will read this."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "reunion",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><circle cx=\"30\" cy=\"30\" r=\"14\" fill=\"none\" stroke=\"accent\" stroke-width=\"0.7\" stroke-opacity=\"0.18\"/><circle cx=\"90\" cy=\"78\" r=\"20\" fill=\"none\" stroke=\"accent2\" stroke-width=\"0.7\" stroke-opacity=\"0.16\"/><circle cx=\"30\" cy=\"30\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.22\"/><circle cx=\"90\" cy=\"78\" r=\"3\" fill=\"accent\" fill-opacity=\"0.2\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><circle cx=\"50\" cy=\"50\" r=\"17\" fill=\"accent\" fill-opacity=\"0.3\" stroke=\"ink\" stroke-width=\"1.3\" stroke-opacity=\"0.35\"/><circle cx=\"50.0\" cy=\"20.0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"76.0\" cy=\"35.0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"76.0\" cy=\"65.0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"50.0\" cy=\"80.0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"24.0\" cy=\"65.0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"24.0\" cy=\"35.0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.5\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><circle cx=\"150\" cy=\"50\" r=\"17\" fill=\"accent\" fill-opacity=\"0.3\" stroke=\"ink\" stroke-width=\"1.3\" stroke-opacity=\"0.35\"/><circle cx=\"150.0\" cy=\"20.0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"176.0\" cy=\"35.0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"176.0\" cy=\"65.0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"150.0\" cy=\"80.0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"124.0\" cy=\"65.0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"124.0\" cy=\"35.0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.5\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "questions_box",
+      "day_of"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Together again – {title} is {how_soon}",
+    "arc.d1": "⏰ Nearly time to catch up – {title} is {how_soon}",
+    "arc.d7": "📅 Dig out the old photos – {title} is {how_soon}.",
+    "arc.wrap": "So good to see everyone. Thank you for coming to {title}",
+    "ask.early": "Will we see you at {title}? Tap Going, Maybe or Can't – it's been too long.",
+    "ask.halfway": "We'd love to catch up – are you coming to {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you be there?",
+    "ask.place.early": "Where should we reunite? We're choosing a place for {title} – put one up or vote.",
+    "ask.place.halfway": "The place for {title} is still open – add your vote so we can settle it.",
+    "ask.place.last": "Last call to vote on where we reunite for {title} – {closes}.",
+    "ask.vote.early": "It's finally happening – we're picking dates for {title}. Tap every day you can make.",
+    "ask.vote.halfway": "Still lining up diaries for {title} – add your days so we can settle it.",
+    "ask.vote.last": "Last call to pick the dates for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the catch-up.",
+    "guests.ask": "Who are you bringing to {title}? Add their names on the event so we know who to expect.",
+    "invite.email.intro": "{host} is getting the old crowd back together for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you let us know if you'll make {title}? We'd love a proper count.",
+    "roundup.plan": "Reunion plan: {when} {details} {schedule} {still_to_sort} {rides} Can't wait to catch up.",
+    "transport.ask": "{short} still need a lift to {title} – if you're driving with room for an old friend, say so on the event."
+  }
+}

@@ -1,0 +1,784 @@
+{
+  "seating": {
+    "keys": [
+      "tables",
+      "seats"
+    ],
+    "action_ids": [
+      "take_seat",
+      "leave_seat",
+      "load_seats"
+    ],
+    "node": {
+      "type": "SeatingChart",
+      "data_source": "$state.{{tables}}",
+      "fills_source": "$state.{{seats}}",
+      "key_field": "table_id",
+      "label_field": "name",
+      "capacity_field": "seats",
+      "who_field": "name",
+      "qty_field": "party",
+      "claim_action": "{{take_seat}}",
+      "release_action": "{{leave_seat}}",
+      "title": "Take a seat",
+      "empty": {
+        "icon": "users",
+        "title": "No {{tables}} yet",
+        "subtitle": "Add tables in the event editor."
+      }
+    },
+    "seeds": {
+      "{{tables}}": [
+        {
+          "id": "t1",
+          "name": "Table 1",
+          "seats": 4
+        },
+        {
+          "id": "t2",
+          "name": "Table 2",
+          "seats": 4
+        }
+      ],
+      "{{seats}}": []
+    },
+    "extras": {
+      "actions": {
+        "{{take_seat}}": {
+          "type": "sequence",
+          "open_to": "everyone",
+          "steps": [
+            {
+              "type": "collection_upsert",
+              "collection": "{{seats}}",
+              "match_key": "user_id",
+              "match_value": "$context.caller_id",
+              "conflict_message": "That table is full – pick another.",
+              "value_source": {
+                "table_id": "$action_payload.table_id",
+                "name": "$context.caller_name",
+                "user_id": "$context.caller_id",
+                "party": "$context.caller_party"
+              }
+            },
+            {
+              "type": "show_toast",
+              "message": "That's your seat.",
+              "tone": "success"
+            }
+          ]
+        },
+        "{{leave_seat}}": {
+          "type": "sequence",
+          "open_to": "everyone",
+          "steps": [
+            {
+              "type": "collection_delete",
+              "collection": "{{seats}}",
+              "match_key": "user_id",
+              "match_value": "$context.caller_id",
+              "own_only": true
+            },
+            {
+              "type": "show_toast",
+              "message": "Seat given up.",
+              "tone": "info"
+            }
+          ]
+        },
+        "{{load_seats}}": {
+          "type": "collection_query",
+          "collection": "{{seats}}",
+          "target": "{{seats}}",
+          "open_to": "everyone"
+        }
+      },
+      "on_mount": [
+        "{{load_seats}}"
+      ],
+      "schemas": {
+        "{{seats}}": {
+          "fields": {
+            "table_id": "text",
+            "name": "text",
+            "user_id": "text",
+            "party": "number"
+          }
+        }
+      },
+      "pointers": {
+        "claims": {
+          "source": "{{tables}}",
+          "item": "name",
+          "needed": "seats",
+          "via": {
+            "source": "{{seats}}",
+            "key": "table_id",
+            "who": "name",
+            "who_key": "user_id",
+            "qty": "party"
+          }
+        }
+      }
+    }
+  },
+  "bracket": {
+    "keys": [
+      "entrants",
+      "results"
+    ],
+    "action_ids": [
+      "advance",
+      "load_entrants",
+      "load_results"
+    ],
+    "node": {
+      "type": "Bracket",
+      "from_rsvp": true,
+      "entrants_source": "$state.{{entrants}}",
+      "results_source": "$state.{{results}}",
+      "advance_action": "{{advance}}",
+      "title": "The draw",
+      "empty": {
+        "icon": "trophy",
+        "title": "The bracket fills itself",
+        "subtitle": "Two people going and the first round appears."
+      }
+    },
+    "seeds": {
+      "{{entrants}}": [],
+      "{{results}}": []
+    },
+    "extras": {
+      "actions": {
+        "{{advance}}": {
+          "type": "collection_insert",
+          "collection": "{{results}}",
+          "unique_by": "pairing",
+          "open_to": "everyone",
+          "toast": "Through to the next round",
+          "value_source": {
+            "match_id": "$action_payload.match_id",
+            "winner": "$action_payload.winner",
+            "loser": "$action_payload.loser",
+            "pairing": "$action_payload.pairing",
+            "round": "$action_payload.round"
+          }
+        },
+        "{{load_entrants}}": {
+          "type": "collection_query",
+          "collection": "{{entrants}}",
+          "target": "{{entrants}}",
+          "open_to": "everyone"
+        },
+        "{{load_results}}": {
+          "type": "collection_query",
+          "collection": "{{results}}",
+          "target": "{{results}}",
+          "open_to": "everyone"
+        }
+      },
+      "on_mount": [
+        "{{load_entrants}}",
+        "{{load_results}}"
+      ],
+      "schemas": {
+        "{{entrants}}": {
+          "fields": {
+            "name": "text",
+            "user_id": "text"
+          }
+        },
+        "{{results}}": {
+          "fields": {
+            "match_id": "text",
+            "winner": "text",
+            "loser": "text",
+            "pairing": "text",
+            "round": "text"
+          }
+        }
+      }
+    }
+  },
+  "scores": {
+    "keys": [
+      "scores_rows"
+    ],
+    "action_ids": [
+      "save_scores",
+      "load_scores"
+    ],
+    "node": {
+      "type": "Section",
+      "title": "Match results",
+      "children": [
+        {
+          "type": "Scoreboard",
+          "data_source": "$state.{{scores_rows}}",
+          "empty": {
+            "title": "No results yet",
+            "subtitle": "The host can enter a match below."
+          }
+        },
+        {
+          "type": "Accordion",
+          "title": "Add an entry",
+          "children": [
+            {
+              "type": "Form",
+              "action_id": "{{save_scores}}",
+              "fields": [
+                {
+                  "key": "home",
+                  "label": "Home team",
+                  "type": "text",
+                  "required": true
+                },
+                {
+                  "key": "away",
+                  "label": "Away team",
+                  "type": "text",
+                  "required": true
+                },
+                {
+                  "key": "home_score",
+                  "label": "Home score",
+                  "type": "number",
+                  "required": true
+                },
+                {
+                  "key": "away_score",
+                  "label": "Away score",
+                  "type": "number",
+                  "required": true
+                }
+              ],
+              "submit_label": "Save",
+              "visible_when": "$context.is_host"
+            }
+          ],
+          "visible_when": "$context.is_host"
+        }
+      ]
+    },
+    "seeds": {
+      "{{scores_rows}}": []
+    },
+    "extras": {
+      "schemas": {
+        "{{scores_rows}}": {
+          "fields": {
+            "home": "text",
+            "away": "text",
+            "home_score": "number",
+            "away_score": "number"
+          }
+        }
+      },
+      "on_mount": [
+        "{{load_scores}}"
+      ],
+      "actions": {
+        "{{load_scores}}": {
+          "type": "collection_query",
+          "collection": "{{scores_rows}}",
+          "target": "{{scores_rows}}",
+          "open_to": "everyone"
+        },
+        "{{save_scores}}": {
+          "type": "collection_insert",
+          "collection": "{{scores_rows}}",
+          "value_source": {
+            "home": "$action_payload.home",
+            "away": "$action_payload.away",
+            "home_score": "$action_payload.home_score",
+            "away_score": "$action_payload.away_score"
+          },
+          "host_only": true
+        }
+      }
+    }
+  },
+  "list": {
+    "keys": [
+      "list_rows"
+    ],
+    "action_ids": [
+      "save_list",
+      "load_list"
+    ],
+    "node": {
+      "type": "Section",
+      "title": "Event notes",
+      "children": [
+        {
+          "type": "List",
+          "data_source": "$state.{{list_rows}}",
+          "template": {
+            "type": "Text",
+            "content": "$item.name"
+          },
+          "empty": {
+            "title": "No entries yet",
+            "subtitle": "Add the first note below."
+          }
+        },
+        {
+          "type": "Accordion",
+          "title": "Add an entry",
+          "children": [
+            {
+              "type": "Form",
+              "action_id": "{{save_list}}",
+              "fields": [
+                {
+                  "key": "name",
+                  "label": "Note",
+                  "type": "text",
+                  "required": true
+                }
+              ],
+              "submit_label": "Save",
+              "visible_when": "$context.is_host"
+            }
+          ],
+          "visible_when": "$context.is_host"
+        }
+      ]
+    },
+    "seeds": {
+      "{{list_rows}}": []
+    },
+    "extras": {
+      "schemas": {
+        "{{list_rows}}": {
+          "fields": {
+            "name": "text"
+          }
+        }
+      },
+      "on_mount": [
+        "{{load_list}}"
+      ],
+      "actions": {
+        "{{load_list}}": {
+          "type": "collection_query",
+          "collection": "{{list_rows}}",
+          "target": "{{list_rows}}",
+          "open_to": "everyone"
+        },
+        "{{save_list}}": {
+          "type": "collection_insert",
+          "collection": "{{list_rows}}",
+          "value_source": {
+            "name": "$action_payload.name"
+          },
+          "host_only": true
+        }
+      }
+    }
+  },
+  "table": {
+    "keys": [
+      "table_rows"
+    ],
+    "action_ids": [
+      "save_table",
+      "load_table"
+    ],
+    "node": {
+      "type": "Section",
+      "title": "Schedule notes",
+      "children": [
+        {
+          "type": "Table",
+          "data_source": "$state.{{table_rows}}",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Activity"
+            },
+            {
+              "key": "detail",
+              "header": "Details"
+            }
+          ],
+          "empty": {
+            "title": "No activities yet",
+            "subtitle": "The host can add an activity below."
+          }
+        },
+        {
+          "type": "Accordion",
+          "title": "Add an entry",
+          "children": [
+            {
+              "type": "Form",
+              "action_id": "{{save_table}}",
+              "fields": [
+                {
+                  "key": "name",
+                  "label": "Activity",
+                  "type": "text",
+                  "required": true
+                },
+                {
+                  "key": "detail",
+                  "label": "Details",
+                  "type": "text",
+                  "required": true
+                }
+              ],
+              "submit_label": "Save",
+              "visible_when": "$context.is_host"
+            }
+          ],
+          "visible_when": "$context.is_host"
+        }
+      ]
+    },
+    "seeds": {
+      "{{table_rows}}": []
+    },
+    "extras": {
+      "schemas": {
+        "{{table_rows}}": {
+          "fields": {
+            "name": "text",
+            "detail": "text"
+          }
+        }
+      },
+      "on_mount": [
+        "{{load_table}}"
+      ],
+      "actions": {
+        "{{load_table}}": {
+          "type": "collection_query",
+          "collection": "{{table_rows}}",
+          "target": "{{table_rows}}",
+          "open_to": "everyone"
+        },
+        "{{save_table}}": {
+          "type": "collection_insert",
+          "collection": "{{table_rows}}",
+          "value_source": {
+            "name": "$action_payload.name",
+            "detail": "$action_payload.detail"
+          },
+          "host_only": true
+        }
+      }
+    }
+  },
+  "chart": {
+    "keys": [
+      "chart_rows"
+    ],
+    "action_ids": [
+      "save_chart",
+      "load_chart"
+    ],
+    "node": {
+      "type": "Section",
+      "title": "Results",
+      "children": [
+        {
+          "type": "Chart",
+          "source": "$state.{{chart_rows}}",
+          "group_by": "name",
+          "sum": "value",
+          "variant": "hbar",
+          "empty": {
+            "title": "No results yet",
+            "subtitle": "The host can record an amount below."
+          }
+        },
+        {
+          "type": "Accordion",
+          "title": "Add an entry",
+          "children": [
+            {
+              "type": "Form",
+              "action_id": "{{save_chart}}",
+              "fields": [
+                {
+                  "key": "name",
+                  "label": "Category",
+                  "type": "text",
+                  "required": true
+                },
+                {
+                  "key": "value",
+                  "label": "Amount",
+                  "type": "number",
+                  "required": true
+                }
+              ],
+              "submit_label": "Save",
+              "visible_when": "$context.is_host"
+            }
+          ],
+          "visible_when": "$context.is_host"
+        }
+      ]
+    },
+    "seeds": {
+      "{{chart_rows}}": []
+    },
+    "extras": {
+      "schemas": {
+        "{{chart_rows}}": {
+          "fields": {
+            "name": "text",
+            "value": "number"
+          }
+        }
+      },
+      "on_mount": [
+        "{{load_chart}}"
+      ],
+      "actions": {
+        "{{load_chart}}": {
+          "type": "collection_query",
+          "collection": "{{chart_rows}}",
+          "target": "{{chart_rows}}",
+          "open_to": "everyone"
+        },
+        "{{save_chart}}": {
+          "type": "collection_insert",
+          "collection": "{{chart_rows}}",
+          "value_source": {
+            "name": "$action_payload.name",
+            "value": "$action_payload.value"
+          },
+          "host_only": true
+        }
+      }
+    }
+  },
+  "form": {
+    "keys": [
+      "form_rows"
+    ],
+    "action_ids": [
+      "save_form",
+      "load_form"
+    ],
+    "node": {
+      "type": "Section",
+      "title": "Suggestions",
+      "children": [
+        {
+          "type": "List",
+          "data_source": "$state.{{form_rows}}",
+          "template": {
+            "type": "Text",
+            "content": "$item.note"
+          },
+          "empty": {
+            "title": "No suggestions yet",
+            "subtitle": "Share one with the group."
+          }
+        },
+        {
+          "type": "Accordion",
+          "title": "Add an entry",
+          "children": [
+            {
+              "type": "Form",
+              "action_id": "{{save_form}}",
+              "fields": [
+                {
+                  "key": "note",
+                  "label": "Your suggestion",
+                  "type": "text",
+                  "required": true
+                }
+              ],
+              "submit_label": "Save"
+            }
+          ]
+        }
+      ]
+    },
+    "seeds": {
+      "{{form_rows}}": []
+    },
+    "extras": {
+      "schemas": {
+        "{{form_rows}}": {
+          "fields": {
+            "note": "text",
+            "person_id": "text"
+          }
+        }
+      },
+      "on_mount": [
+        "{{load_form}}"
+      ],
+      "actions": {
+        "{{load_form}}": {
+          "type": "collection_query",
+          "collection": "{{form_rows}}",
+          "target": "{{form_rows}}",
+          "open_to": "everyone"
+        },
+        "{{save_form}}": {
+          "type": "collection_insert",
+          "collection": "{{form_rows}}",
+          "value_source": {
+            "note": "$action_payload.note",
+            "person_id": "$context.caller_id"
+          },
+          "open_to": "everyone"
+        }
+      }
+    }
+  },
+  "button": {
+    "keys": [],
+    "action_ids": [
+      "copy_event_name"
+    ],
+    "node": {
+      "type": "Button",
+      "label": "Copy event name",
+      "action_id": "{{copy_event_name}}"
+    },
+    "seeds": {},
+    "extras": {
+      "actions": {
+        "{{copy_event_name}}": {
+          "type": "copy_to_clipboard",
+          "value_source": "$context.event.title"
+        }
+      }
+    }
+  },
+  "opensign": {
+    "keys": [
+      "taking_orders"
+    ],
+    "action_ids": [],
+    "node": {
+      "type": "OpenSign",
+      "bind": "{{taking_orders}}",
+      "title": "Availability",
+      "open_label": "Open",
+      "closed_label": "Closed",
+      "closed_message": "The host has closed this window."
+    },
+    "seeds": {
+      "{{taking_orders}}": true
+    },
+    "extras": {}
+  },
+  "statusflow": {
+    "keys": [
+      "statusflow_rows"
+    ],
+    "action_ids": [
+      "save_statusflow",
+      "load_statusflow",
+      "advance_status"
+    ],
+    "node": {
+      "type": "Section",
+      "title": "Event checklist",
+      "children": [
+        {
+          "type": "StatusFlow",
+          "data_source": "$state.{{statusflow_rows}}",
+          "status_field": "status",
+          "stages": [
+            {
+              "value": "upcoming",
+              "label": "Upcoming"
+            },
+            {
+              "value": "now",
+              "label": "In progress"
+            },
+            {
+              "value": "done",
+              "label": "Done"
+            }
+          ],
+          "advance_action": "{{advance_status}}",
+          "advance_visible_to": "owner",
+          "title_field": "title",
+          "empty": {
+            "title": "No items yet",
+            "subtitle": "The host can add the first item below."
+          }
+        },
+        {
+          "type": "Accordion",
+          "title": "Add an entry",
+          "children": [
+            {
+              "type": "Form",
+              "action_id": "{{save_statusflow}}",
+              "fields": [
+                {
+                  "key": "title",
+                  "label": "Item",
+                  "type": "text",
+                  "required": true
+                }
+              ],
+              "submit_label": "Save",
+              "visible_when": "$context.is_host"
+            }
+          ],
+          "visible_when": "$context.is_host"
+        }
+      ]
+    },
+    "seeds": {
+      "{{statusflow_rows}}": []
+    },
+    "extras": {
+      "schemas": {
+        "{{statusflow_rows}}": {
+          "fields": {
+            "title": "text",
+            "status": "text"
+          }
+        }
+      },
+      "on_mount": [
+        "{{load_statusflow}}"
+      ],
+      "actions": {
+        "{{load_statusflow}}": {
+          "type": "collection_query",
+          "collection": "{{statusflow_rows}}",
+          "target": "{{statusflow_rows}}",
+          "open_to": "everyone"
+        },
+        "{{save_statusflow}}": {
+          "type": "collection_insert",
+          "collection": "{{statusflow_rows}}",
+          "value_source": {
+            "title": "$action_payload.title",
+            "status": "upcoming"
+          },
+          "host_only": true
+        },
+        "{{advance_status}}": {
+          "type": "collection_update",
+          "collection": "{{statusflow_rows}}",
+          "match_key": "id",
+          "match_value": "$action_payload.id",
+          "update_payload": {
+            "status": "$action_payload.value"
+          },
+          "host_only": true
+        }
+      }
+    }
+  }
+}

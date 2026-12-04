@@ -1,0 +1,864 @@
+{
+  "slug": "birthday-party",
+  "title": "Birthday Party",
+  "icon": "🎂",
+  "category": "gathering",
+  "subject_model": "open_guests",
+  "description": "The ordinary one – a fortieth in the back room of a pub, a kid's party in the garden, drinks for someone who said not to make a fuss. Guests answer once and the platform keeps what they can't eat, so the cake is ordered for the room that's actually coming. The present list is claimed like a bring list, so nobody turns up with the second casserole dish. The card is a sticker wall everyone signs in one tap – and only the host can see who left what. If it's a surprise, one switch turns on the line about parking round the corner and being in by quarter past.",
+  "tags": [
+    "birthday",
+    "birthday party",
+    "bday",
+    "surprise party",
+    "surprise",
+    "18th",
+    "21st",
+    "30th",
+    "40th",
+    "50th",
+    "60th",
+    "kids party",
+    "kids birthday",
+    "cake",
+    "candles",
+    "presents",
+    "present list",
+    "gift list",
+    "wishlist",
+    "birthday card",
+    "stickers",
+    "party",
+    "celebration",
+    "drinks",
+    "rsvp",
+    "run of show"
+  ],
+  "ast": {
+    "vibe": "bubblegum-pop",
+    "theme": {"heading_font": "Fredoka", "body_font": "Nunito"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "Maya's 40th",
+      "pitch": "Back room, our music, and a cake far too big for the number of us.",
+      "place_line": "The back room at The Fox",
+      "door_note": "Come through the side door and turn left – the front bar is somebody else's night.",
+      "cake_note": "Chocolate, from the place on the corner, collected at five. Candles and matches are handled.",
+      "they_know": true,
+      "surprise_note": "It's a surprise. Park round the corner rather than outside, be in by quarter past, and don't tag the pub in anything until she's through the door.",
+      "run_of_show": [
+        {
+          "id": "r1",
+          "at": "$event_date@19:00",
+          "title": "Room's open",
+          "place": "Back room"
+        },
+        {
+          "id": "r2",
+          "at": "$event_date@19:30",
+          "title": "Everyone in",
+          "place": "Back room"
+        },
+        {
+          "id": "r3",
+          "at": "$event_date@20:15",
+          "title": "Food out",
+          "place": "The long table"
+        },
+        {
+          "id": "r4",
+          "at": "$event_date@21:00",
+          "title": "Cake and the singing",
+          "place": "Back room"
+        },
+        {
+          "id": "r5",
+          "at": "$event_date@21:30",
+          "title": "Music up, tables pushed back",
+          "place": "Back room"
+        }
+      ],
+      "gifts": [
+        {
+          "id": "g1",
+          "item": "The heavy casserole dish she keeps mentioning",
+          "note": "Any colour except orange"
+        },
+        {
+          "id": "g2",
+          "item": "A morning at the pottery place",
+          "note": "They do vouchers"
+        },
+        {
+          "id": "g3",
+          "item": "The cake",
+          "note": "Chocolate – ordered, just needs collecting at five"
+        },
+        {
+          "id": "g4",
+          "item": "Balloons and something on the wall",
+          "note": "Nothing with the number on it"
+        },
+        {
+          "id": "g5",
+          "item": "A speaker and a lead that reaches",
+          "note": ""
+        }
+      ],
+      "taken": [],
+      "stickers": [],
+      "headcount": 0,
+      "needs": {},
+      "memories": [],
+      "keepsake": []
+    },
+    "local": {
+      "gift_draft": ""
+    },
+    "schemas": {
+      "taken": {
+        "fields": {
+          "gift_id": "text",
+          "gift_item": "text",
+          "name": "text",
+          "user_id": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {
+      "gifts_flagged": {
+        "from": "array_annotate_exists",
+        "source": "gifts",
+        "lookup_source": "taken",
+        "lookup_key": "gift_id",
+        "source_key": "id",
+        "as": "is_taken"
+      }
+    },
+    "pulse": "$state.headcount coming · $state.taken presents sorted",
+    "agenda": {
+      "source": "run_of_show",
+      "at": "at",
+      "title": "title",
+      "detail": "place"
+    },
+    "claims": {
+      "source": "gifts",
+      "item": "item",
+      "via": {
+        "source": "taken",
+        "key": "gift_id",
+        "who": "name",
+        "who_key": "user_id"
+      }
+    },
+    "on_mount": [
+      "load_taken",
+      "load_stickers",
+      "load_memories"
+    ],
+    "actions": {
+      "load_taken": {
+        "type": "collection_query",
+        "collection": "taken",
+        "target": "taken",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "load_stickers": {
+        "type": "collection_query",
+        "collection": "stickers",
+        "target": "stickers",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "claim_gift": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "taken",
+            "unique_by": "gift_id",
+            "conflict_message": "Somebody just put their name to that one – take another.",
+            "value_source": {
+              "gift_id": "$action_payload.gift_id",
+              "gift_item": "$action_payload.gift_item",
+              "name": "$context.caller_name",
+              "user_id": "$context.caller_id"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "That one's yours.",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_gift": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "taken",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Back on the list.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_gift": {
+        "type": "array_push",
+        "target": "gifts",
+        "host_only": true,
+        "clear_bind": "$local.gift_draft",
+        "toast": "On the list",
+        "value_source": {
+          "id": "$generate_id",
+          "item": "$local.gift_draft",
+          "note": ""
+        }
+      },
+      "remove_gift": {
+        "type": "array_remove",
+        "target": "gifts",
+        "host_only": true,
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "set_they_know": {
+        "type": "update_state",
+        "target": "they_know",
+        "value_source": "$action_payload.value",
+        "host_only": true
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Match",
+                    "value": "$state.they_know",
+                    "cases": {
+                      "true": {
+                        "type": "Overline",
+                        "content": "It's their birthday",
+                        "align": "center",
+                        "tone": "neutral"
+                      }
+                    },
+                    "default": {
+                      "type": "Overline",
+                      "content": "Keep this one quiet",
+                      "align": "center",
+                      "tone": "neutral"
+                    }
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Whose birthday, and which one",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the night…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until the candles",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Are you coming?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Are you coming?",
+                "headcount_target": "headcount",
+                "needs_target": "needs",
+                "needs": true,
+                "note_label": "Anything we should know? (only the host sees it)",
+                "asks": [
+                  {
+                    "key": "arriving",
+                    "label": "When will you get here?",
+                    "kind": "choice",
+                    "options": [
+                      "Right at the start",
+                      "Within the first hour",
+                      "Later on"
+                    ],
+                    "required": true
+                  },
+                  {
+                    "key": "song",
+                    "label": "One song that has to be played",
+                    "kind": "text"
+                  }
+                ],
+                "empty": "Nobody's answered yet – be the first."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The cake",
+            "title": "What everyone's eating",
+            "role": "food",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.cake_note",
+                "tone": "muted",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.cake_note",
+                "value": "$state.cake_note",
+                "placeholder": "The cake, and who's collecting it…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "Text",
+                "content": "$state.needs.nut_allergy of them can't have nuts – tell the bakery before you collect it.",
+                "visible_when": "$state.needs.nut_allergy",
+                "tone": "warning",
+                "size": "sm"
+              },
+              {
+                "type": "Text",
+                "content": "$state.needs.gluten_free of them are gluten-free – worth a second, smaller cake.",
+                "visible_when": "$state.needs.gluten_free",
+                "tone": "muted",
+                "size": "sm"
+              },
+              {
+                "type": "Text",
+                "content": "Nobody types their allergies here – the RSVP asks once and keeps the answer, and the host sees who needs what.",
+                "tone": "muted",
+                "size": "sm"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where",
+            "title": "Finding it",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Where",
+                    "value": "$state.place_line",
+                    "visible_when": "!$context.is_owner"
+                  },
+                  {
+                    "label": "Doors",
+                    "value": "$context.event.start_time | date:time"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "content": "$state.door_note",
+                "tone": "muted",
+                "size": "sm",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.address",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "content": "The street address appears once you've answered.",
+                "tone": "muted",
+                "size": "sm",
+                "visible_when": "$context.event.locked"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.place_line",
+                "value": "$state.place_line",
+                "placeholder": "The room, not the street…",
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.door_note",
+                "value": "$state.door_note",
+                "placeholder": "Which door, which buzzer…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The night",
+            "title": "How it runs",
+            "role": "schedule",
+            "children": [
+              {
+                "type": "Callout",
+                "title": "It's a surprise",
+                "tone": "warning",
+                "icon": "lock",
+                "content": "$state.surprise_note",
+                "hidden_when": "$state.they_know"
+              },
+              {
+                "type": "Agenda",
+                "data_source": "$state.run_of_show",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "date_field": "at",
+                "time_field": "at",
+                "title": "title",
+                "subtitle": "place",
+                "empty": {
+                  "icon": "clock",
+                  "title": "Nothing on the night yet",
+                  "subtitle": "The host adds the beats of the evening here."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Presents",
+            "title": "What they'd actually like",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Put your name to one so two people don't turn up with the same thing. Greyed out means somebody already has.",
+                "tone": "muted",
+                "size": "sm"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.gifts_flagged",
+                "iterator": "g",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "gift",
+                  "title": "$g.item",
+                  "subtitle": "$g.note",
+                  "disabled_when": "$g.is_taken",
+                  "action_id": "claim_gift",
+                  "action_payload": {
+                    "gift_id": "$g.id",
+                    "gift_item": "$g.item"
+                  }
+                },
+                "empty": {
+                  "icon": "gift",
+                  "title": "No list yet",
+                  "subtitle": "The host puts the ideas up below – or just bring what you like."
+                }
+              },
+              {
+                "type": "List",
+                "data_source": "$state.taken",
+                "iterator": "t",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "check_circle",
+                  "title": "$t.gift_item",
+                  "subtitle": "$t.name has it",
+                  "actions": [
+                    {
+                      "label": "Not me after all",
+                      "action_id": "unclaim_gift",
+                      "action_payload": "$t.id",
+                      "tone": "danger",
+                      "own_only": true,
+                      "confirm": "Put this back on the list?"
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "gift",
+                  "title": "Nothing claimed yet",
+                  "subtitle": "Tap something above and your name goes against it."
+                }
+              },
+              {
+                "type": "Text",
+                "content": "Whoever's birthday it is: this is the one bit to scroll past.",
+                "tone": "muted",
+                "size": "sm"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The card",
+            "title": "Sign it",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "One tap, one sticker – the card everyone signs without a pen going missing. Only the host can see who left what, so leave three if you like.",
+                "tone": "muted"
+              },
+              {
+                "type": "StickerWall",
+                "collection": "stickers",
+                "data_source": "$state.stickers",
+                "empty": "Nobody's signed it yet – go on, you first."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Host",
+            "title": "Run the page",
+            "visible_when": "$context.is_host",
+            "children": [
+              {
+                "type": "Toggle",
+                "bind": "$state.they_know",
+                "label": "They know about the party",
+                "write_action": "set_they_know"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.surprise_note",
+                "value": "$state.surprise_note",
+                "placeholder": "What the others need to do to keep it quiet…",
+                "multiline": true
+              },
+              {
+                "type": "Callout",
+                "title": "A page can't keep a secret from someone who can open it",
+                "tone": "accent",
+                "icon": "info",
+                "content": "Turning that off changes what everyone else reads – it does not hide the page from one person. The only real lock is the invite: set this page to invite-only in Share and don't send them the link."
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.gift_draft",
+                    "placeholder": "Another present idea…"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "action_id": "add_gift",
+                    "variant": "secondary",
+                    "disabled_when_empty": "$local.gift_draft"
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.gifts",
+                "iterator": "gi",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "gift",
+                  "title": "$gi.item",
+                  "subtitle": "$gi.note",
+                  "actions": [
+                    {
+                      "label": "Remove",
+                      "action_id": "remove_gift",
+                      "action_payload": "$gi.id",
+                      "tone": "danger",
+                      "confirm": "Take this off the present list?"
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "gift",
+                  "title": "No present list yet",
+                  "subtitle": "Add the first idea above."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Whose birthday, and which one",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The night",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Whatever anybody caught.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The page owner can arrange the best of them here.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Collage",
+                "bind": "$state.keepsake",
+                "height": 320,
+                "empty": "Drag photos and stickers in to make the keepsake."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "birthday-party",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M14 18 l6 10 M46 34 l-6 10 M84 14 l5 11 M104 54 l-6 9 M28 70 l6 10 M70 88 l-6 10\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.3\" fill=\"none\"/><circle cx=\"62\" cy=\"22\" r=\"2.4\" fill=\"accent\" fill-opacity=\"0.3\"/><circle cx=\"22\" cy=\"98\" r=\"2.4\" fill=\"accent\" fill-opacity=\"0.24\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M22 86 h56 v-24 h-56 z\" fill=\"accent\" fill-opacity=\"0.32\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/><path d=\"M22 62 q14 -10 28 0 t28 0\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.5\" fill=\"none\"/><path d=\"M36 62 v-14 M50 62 v-18 M64 62 v-14\" stroke=\"ink\" stroke-width=\"2\" stroke-opacity=\"0.35\" fill=\"none\"/><circle cx=\"36\" cy=\"44\" r=\"3.4\" fill=\"accent2\" fill-opacity=\"0.7\"/><circle cx=\"50\" cy=\"40\" r=\"3.8\" fill=\"accent2\" fill-opacity=\"0.8\"/><circle cx=\"64\" cy=\"44\" r=\"3.4\" fill=\"accent2\" fill-opacity=\"0.7\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M122 86 h56 v-24 h-56 z\" fill=\"accent\" fill-opacity=\"0.32\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/><path d=\"M122 62 q14 -10 28 0 t28 0\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.5\" fill=\"none\"/><path d=\"M136 62 v-14 M150 62 v-18 M164 62 v-14\" stroke=\"ink\" stroke-width=\"2\" stroke-opacity=\"0.35\" fill=\"none\"/><circle cx=\"136\" cy=\"44\" r=\"3.4\" fill=\"accent2\" fill-opacity=\"0.7\"/><circle cx=\"150\" cy=\"40\" r=\"3.8\" fill=\"accent2\" fill-opacity=\"0.8\"/><circle cx=\"164\" cy=\"44\" r=\"3.4\" fill=\"accent2\" fill-opacity=\"0.7\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "event_playlist",
+      "voice_notes",
+      "questions_box"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.commitments": "One for the party – {commitments}.",
+    "arc.d0": "🎉 Party hats on – {title} is {how_soon}",
+    "arc.d1": "⏰ Candles counted – {title} is {how_soon}",
+    "arc.d7": "📅 Start thinking about the card – {title} is {how_soon}.",
+    "arc.wrap": "What a way to celebrate. Thank you for coming to {title}",
+    "ask.early": "Will you come and celebrate at {title}? Tap Going, Maybe or Can't so the cake's the right size.",
+    "ask.halfway": "We'd love to have you there – can you make {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you be there to sing?",
+    "ask.place.early": "Where should we celebrate? We're picking the spot for {title} – put one up or vote.",
+    "ask.place.halfway": "Still choosing the spot for {title} – add your vote so we can settle it.",
+    "ask.place.last": "Last call to vote on where we celebrate {title} – {closes}.",
+    "ask.vote.early": "We're finding the best day to celebrate – tap the ones that work for {title}.",
+    "ask.vote.halfway": "Still choosing a day for {title} – add yours so we can get the cake ordered.",
+    "ask.vote.last": "Last call to choose the party day for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us get the party right.",
+    "guests.ask": "Who's coming with you to {title}? Add their names on the event so there's a slice for everyone.",
+    "invite.email.intro": "{host} would love you to celebrate at {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you make it to {title}? Let us know when you can – it helps us order the right cake.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} throw {event}.",
+    "nudge.reminder": "Thanks for helping make the party – {commitments}. {when} {details}",
+    "roundup.plan": "Party plan: {when} {details} {schedule} {still_to_sort} {rides} Can't wait to celebrate with you.",
+    "transport.ask": "Got a spare seat? {short} still need a lift to {title} – if you're driving, say so on the event."
+  },
+  "samples": [
+    "place_line"
+  ]
+}

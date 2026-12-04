@@ -1,0 +1,1530 @@
+{
+  "slug": "run-club",
+  "subject_model": "own_devices",
+  "title": "Run Club",
+  "icon": "🏃",
+  "category": "series",
+  "lifecycle": "recurring",
+  "lifecycle_param": "weekly:sat",
+  "description": "A neighborhood run club that runs itself between meet-ups: the next run up top with a live countdown and one-tap attendance per run (the platform keeps one answer per person per run), the week's runs pinned on a map you can filter by pace group, and a shared mileage log where everyone's runs roll up into club totals, a weekly leaderboard and personal streaks. Runners log their own miles and set a private weekly goal; the organizer schedules runs, drops the meeting point on a map, posts announcements and sets the club's weekly target. The week's runs are the event's schedule, so the day-of reminder says which run is first and the calendar file carries every run.",
+  "tags": [
+    "run",
+    "running",
+    "runner",
+    "runners",
+    "run club",
+    "running club",
+    "jog",
+    "jogging",
+    "miles",
+    "mileage",
+    "pace",
+    "route",
+    "5k",
+    "10k",
+    "marathon",
+    "half marathon",
+    "training",
+    "workout",
+    "fitness",
+    "crew",
+    "meetup",
+    "group run",
+    "rsvp",
+    "leaderboard",
+    "streak",
+    "walking",
+    "walk",
+    "hike",
+    "cycling",
+    "ride",
+    "neighborhood",
+    "club",
+    "weekly goal",
+    "long run",
+    "track",
+    "trail"
+  ],
+  "ast": {
+    "vibe": "stadium-bold",
+    "theme": {"heading_font": "Barlow Condensed", "body_font": "Barlow"},
+    "state": {
+      "club_name": "Riverside Run Club",
+      "club_tagline": "Same streets, same crew, every week.",
+      "club_weekly_goal": 60,
+      "runs": [],
+      "announcements": [],
+      "logs": [],
+      "goals": [],
+      "weather": {},
+      "memories": []
+    },
+    "local": {
+      "pace_filter": "all",
+      "log_title": "",
+      "log_distance": "",
+      "log_minutes": "",
+      "log_notes": "",
+      "run_starts_at": "",
+      "run_title": "",
+      "run_date": "",
+      "run_time": "06:30",
+      "run_pace": "Easy",
+      "run_address": "",
+      "run_distance": "",
+      "run_notes": "",
+      "run_point": {},
+      "announcement_draft": "",
+      "goal_draft": 15
+    },
+    "derived_keys": {
+      "runs_upcoming": {
+        "from": "array_date_filter",
+        "source": "runs",
+        "field": "starts_at",
+        "window": "upcoming"
+      },
+      "runs_sorted": {
+        "from": "array_sort",
+        "source": "runs_upcoming",
+        "key": "starts_at",
+        "order": "asc"
+      },
+      "runs_filtered": {
+        "from": "array_filter",
+        "source": "runs_sorted",
+        "match_key": "pace_group",
+        "match_value": "$local.pace_filter"
+      },
+      "next_run": {
+        "from": "array_first",
+        "source": "runs_sorted"
+      },
+      "runs_past": {
+        "from": "array_date_filter",
+        "source": "runs",
+        "field": "starts_at",
+        "window": "past"
+      },
+      "announcements_newest": {
+        "from": "array_sort",
+        "source": "announcements",
+        "key": "at",
+        "order": "desc"
+      },
+      "week_logs": {
+        "from": "array_date_filter",
+        "source": "logs",
+        "field": "at",
+        "window": "this_week"
+      },
+      "club_week_miles": {
+        "from": "array_sum",
+        "source": "week_logs",
+        "field": "distance"
+      },
+      "my_logs": {
+        "from": "mine",
+        "source": "logs"
+      },
+      "my_week_miles": {
+        "from": "array_sum",
+        "source": "my_logs",
+        "where": [
+          {
+            "field": "at",
+            "window": "this_week"
+          }
+        ],
+        "field": "distance"
+      },
+      "my_total_miles": {
+        "from": "array_sum",
+        "source": "my_logs",
+        "field": "distance"
+      },
+      "my_sessions": {
+        "from": "array_count",
+        "source": "my_logs"
+      },
+      "my_streak": {
+        "from": "array_streak",
+        "source": "my_logs",
+        "date_field": "at"
+      },
+      "my_best_streak": {
+        "from": "array_streak",
+        "source": "my_logs",
+        "date_field": "at",
+        "mode": "longest"
+      },
+      "my_goal_rows": {
+        "from": "mine",
+        "source": "goals"
+      },
+      "my_goal": {
+        "from": "array_nth",
+        "source": "my_goal_rows",
+        "index": 0,
+        "field": "weekly_goal",
+        "default": 15
+      }
+    },
+    "schemas": {
+      "logs": {
+        "fields": {
+          "at": "datetime",
+          "distance": "number",
+          "minutes": "number",
+          "notes": "text",
+          "title": "text",
+          "user_name": "text"
+        }
+      },
+      "goals": {
+        "fields": {
+          "user_id": "text",
+          "user_name": "text",
+          "weekly_goal": "number"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "scopes": {
+      "goals": {
+        "row_scope": "author",
+        "author_field": "created_by"
+      }
+    },
+    "actions": {
+      "load_logs": {
+        "type": "collection_query",
+        "collection": "logs",
+        "target": "logs",
+        "order_by": "at",
+        "order": "desc"
+      },
+      "load_goals": {
+        "type": "collection_query",
+        "collection": "goals",
+        "target": "goals"
+      },
+      "load_weather": {
+        "type": "fetch_data",
+        "topic": "weather",
+        "target": "weather",
+        "params": {
+          "lat": "$context.event.lat",
+          "lon": "$context.event.lon",
+          "name": "$context.event.venue"
+        }
+      },
+      "log_run": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "logs",
+            "value_source": {
+              "title": "$action_payload.title",
+              "distance": "$action_payload.distance",
+              "minutes": "$action_payload.minutes",
+              "notes": "$action_payload.notes",
+              "user_name": "$context.caller_name",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Nice run logged 🏃",
+            "tone": "success"
+          },
+          {
+            "type": "celebrate"
+          }
+        ]
+      },
+      "delete_log": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "logs",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Run removed.",
+            "tone": "info"
+          }
+        ]
+      },
+      "save_my_goal": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_upsert",
+            "collection": "goals",
+            "match_key": "user_id",
+            "match_value": "$context.caller_id",
+            "value_source": {
+              "user_id": "$context.caller_id",
+              "user_name": "$context.caller_name",
+              "weekly_goal": "$local.goal_draft"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Saved your weekly goal 🎯",
+            "tone": "success"
+          }
+        ]
+      },
+      "schedule_run": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "format_string",
+            "target": "$local.run_starts_at",
+            "template": "{d}T{t}:00",
+            "fields": {
+              "d": "$action_payload.run_date",
+              "t": "$action_payload.meet_time"
+            }
+          },
+          {
+            "type": "array_add",
+            "target": "runs",
+            "value_source": "$action_payload",
+            "defaults": {
+              "starts_at": "$local.run_starts_at",
+              "lat": "$local.run_point.lat",
+              "lon": "$local.run_point.lon",
+              "notes": ""
+            },
+            "clear_bind": [
+              "$local.run_point"
+            ],
+            "toast": "Run scheduled 🏃",
+            "then": "runs"
+          }
+        ]
+      },
+      "delete_run": {
+        "type": "array_remove",
+        "target": "runs",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "post_announcement": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "announcements",
+            "value_source": {
+              "id": "$generate_id",
+              "text": "$local.announcement_draft",
+              "author": "$context.caller_name",
+              "at": "$now"
+            },
+            "max_length": 50,
+            "clear_bind": "$local.announcement_draft"
+          },
+          {
+            "type": "show_toast",
+            "message": "Posted 📣",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_announcement": {
+        "type": "array_remove",
+        "target": "announcements",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "set_club_goal": {
+        "type": "update_state",
+        "target": "club_weekly_goal",
+        "value_source": "$action_payload.value",
+        "host_only": true,
+        "plan": true
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_runs": {
+        "type": "navigate",
+        "screen": "runs",
+        "open_to": "everyone"
+      },
+      "nav_to_progress": {
+        "type": "navigate",
+        "screen": "progress",
+        "open_to": "everyone"
+      },
+      "nav_to_manage": {
+        "type": "navigate",
+        "screen": "manage",
+        "open_to": "everyone"
+      }
+    },
+    "on_mount": [
+      "load_logs",
+      "load_goals",
+      "load_weather",
+      "load_memories"
+    ],
+    "initial_screen": "home",
+    "pulse": "$state.club_week_miles mi this week · $state.week_logs runs logged",
+    "epochs": {
+      "label": "week"
+    },
+    "screens": {
+      "home": {
+        "children": [
+          {
+            "background": "accent-soft",
+            "pad_y": "relaxed",
+            "children": [
+              {
+                "content": "🏃 Community run club",
+                "type": "Overline"
+              },
+              {
+                "content": "$state.club_name",
+                "level": 1,
+                "display": true,
+                "type": "Heading"
+              },
+              {
+                "content": "$state.club_tagline",
+                "size": "lg",
+                "tone": "muted",
+                "type": "Text"
+              }
+            ],
+            "type": "Band"
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Runs",
+                "icon": "calendar",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_runs"
+              },
+              {
+                "type": "Button",
+                "label": "Progress",
+                "icon": "chart",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_progress"
+              },
+              {
+                "type": "Button",
+                "label": "Manage",
+                "icon": "settings",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_manage",
+                "visible_when": "$context.is_host"
+              }
+            ]
+          },
+          {
+            "type": "NextUp",
+            "title": "Next run",
+            "note": "$state.club_tagline",
+            "empty": "Set the next one and it lands here."
+          },
+          {
+            "eyebrow": "Up next",
+            "title": "Next run",
+            "children": [
+              {
+                "variant": "elevated",
+                "visible_when": "$state.next_run",
+                "children": [
+                  {
+                    "direction": "row",
+                    "justify": "between",
+                    "stack_mobile": true,
+                    "align": "center",
+                    "gap": "normal",
+                    "children": [
+                      {
+                        "direction": "column",
+                        "gap": "xtight",
+                        "expanded": true,
+                        "children": [
+                          {
+                            "content": "$state.next_run.title",
+                            "weight": "bold",
+                            "size": "lg",
+                            "type": "Text"
+                          },
+                          {
+                            "content": "$state.next_run.starts_at | date:medium · $state.next_run.pace_group · $state.next_run.distance_miles mi",
+                            "size": "sm",
+                            "tone": "muted",
+                            "type": "Text"
+                          },
+                          {
+                            "content": "📍 $state.next_run.address",
+                            "size": "sm",
+                            "tone": "muted",
+                            "type": "Text"
+                          }
+                        ],
+                        "type": "Flex"
+                      },
+                      {
+                        "to": "$state.next_run.starts_at",
+                        "label": "until start",
+                        "tone": "accent",
+                        "type": "Countdown"
+                      }
+                    ],
+                    "type": "Flex"
+                  },
+                  {
+                    "spacing": "snug",
+                    "type": "Divider"
+                  },
+                  {
+                    "type": "Rsvp",
+                    "for": "$state.next_run.id",
+                    "title": "Running this one?",
+                    "options": [
+                      "going",
+                      "no"
+                    ],
+                    "plus_ones": false,
+                    "needs": false,
+                    "show_list": true,
+                    "empty": "Nobody's in yet – be first."
+                  }
+                ],
+                "type": "Card"
+              },
+              {
+                "hidden_when": "$state.next_run",
+                "icon": "calendar",
+                "title": "No runs on the calendar yet",
+                "content": "The organizer posts the week's runs here – check back soon.",
+                "type": "Callout"
+              }
+            ],
+            "type": "Section",
+            "role": "people"
+          },
+          {
+            "title": "This week",
+            "stats": [
+              {
+                "icon": "calendar",
+                "label": "Runs on",
+                "source": "$state.runs",
+                "where": [
+                  {
+                    "field": "starts_at",
+                    "window": "this_week"
+                  }
+                ]
+              },
+              {
+                "icon": "trending_up",
+                "label": "Club miles",
+                "value": "$state.club_week_miles | number",
+                "caption": "mi logged"
+              },
+              {
+                "icon": "check_circle",
+                "label": "My miles",
+                "value": "$state.my_week_miles | number",
+                "caption": "of $state.my_goal mi goal"
+              },
+              {
+                "icon": "star",
+                "label": "My streak",
+                "value": "$state.my_streak",
+                "caption": "days in a row"
+              }
+            ],
+            "type": "StatCluster"
+          },
+          {
+            "eyebrow": "Conditions",
+            "title": "Good day for a run?",
+            "children": [
+              {
+                "data_source": "$state.weather",
+                "type": "WeatherCard"
+              }
+            ],
+            "type": "Section"
+          },
+          {
+            "eyebrow": "📣 From the organizer",
+            "title": "Announcements",
+            "children": [
+              {
+                "data_source": "$state.announcements_newest",
+                "iterator": "a",
+                "gap": "snug",
+                "empty": {
+                  "icon": "bell",
+                  "title": "No announcements yet",
+                  "subtitle": "Route changes and club news land here."
+                },
+                "template": {
+                  "variant": "surface",
+                  "children": [
+                    {
+                      "content": "$a.text",
+                      "type": "Text"
+                    },
+                    {
+                      "content": "$a.author · $a.at | relative_time",
+                      "size": "sm",
+                      "tone": "muted",
+                      "type": "Text"
+                    }
+                  ],
+                  "type": "Card"
+                },
+                "type": "List"
+              }
+            ],
+            "type": "Section",
+            "role": "updates"
+          },
+          {
+            "eyebrow": "🏆 This week",
+            "title": "Miles leaderboard",
+            "children": [
+              {
+                "source": "$state.week_logs",
+                "group_by": "created_by",
+                "label_by": "user_name",
+                "sum": "distance",
+                "me": "$context.caller_id",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No miles logged this week",
+                  "subtitle": "Log a run under Progress to get on the board."
+                },
+                "type": "Leaderboard"
+              }
+            ],
+            "type": "Section"
+          }
+        ],
+        "type": "Page"
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent-soft",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The club, running",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Everyone who has put a run in.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Leaderboard",
+                "source": "$state.logs",
+                "group_by": "created_by",
+                "label_by": "user_name",
+                "sort": "value_desc",
+                "labels": {
+                  "value": "Runs"
+                },
+                "empty": {
+                  "icon": "trending_up",
+                  "title": "No runs logged yet",
+                  "subtitle": "The board fills as people log them."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The group, the route, the state of everyone afterwards.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Every week we ran",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Your own miles and goal, and each week's runs and who came.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "wrap": true,
+                "gap": "snug",
+                "children": [
+                  {
+                    "type": "Button",
+                    "label": "My progress",
+                    "icon": "trending_up",
+                    "variant": "secondary",
+                    "size": "sm",
+                    "action_id": "nav_to_progress"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Past weeks",
+                    "icon": "calendar",
+                    "variant": "ghost",
+                    "size": "sm",
+                    "action_id": "__epoch_history__"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "runs": {
+        "children": [
+          {
+            "overline": "Schedule",
+            "title": "Runs",
+            "subtitle": "RSVP so the group knows who's coming.",
+            "type": "PageHeader"
+          },
+          {
+            "bind": "$local.pace_filter",
+            "options": [
+              {
+                "value": "all",
+                "label": "All paces"
+              },
+              {
+                "value": "Easy",
+                "label": "Easy"
+              },
+              {
+                "value": "Steady",
+                "label": "Steady"
+              },
+              {
+                "value": "Tempo",
+                "label": "Tempo"
+              },
+              {
+                "value": "Long run",
+                "label": "Long run"
+              }
+            ],
+            "type": "SegmentedControl"
+          },
+          {
+            "markers": "$state.runs_filtered",
+            "height": 260,
+            "type": "Map"
+          },
+          {
+            "data_source": "$state.runs_filtered",
+            "iterator": "r",
+            "gap": "normal",
+            "empty": {
+              "icon": "calendar",
+              "title": "Nothing scheduled in that pace group",
+              "subtitle": "Switch to All paces, or ask the organizer to add one."
+            },
+            "template": {
+              "variant": "surface",
+              "children": [
+                {
+                  "content": "$r.title",
+                  "level": 3,
+                  "type": "Heading"
+                },
+                {
+                  "content": "$r.starts_at | date:weekday_date · $r.starts_at | date:time",
+                  "weight": "semibold",
+                  "type": "Text"
+                },
+                {
+                  "content": "$r.address",
+                  "size": "sm",
+                  "hidden_when": "!$r.address",
+                  "type": "Text"
+                },
+                {
+                  "content": "$r.pace_group · $r.distance_miles mi",
+                  "size": "sm",
+                  "tone": "muted",
+                  "type": "Text"
+                },
+                {
+                  "content": "$r.notes",
+                  "size": "sm",
+                  "tone": "muted",
+                  "hidden_when": "!$r.notes",
+                  "type": "Text"
+                },
+                {
+                  "type": "Rsvp",
+                  "for": "$r.id",
+                  "title": "Running this one?",
+                  "options": [
+                    "going",
+                    "no"
+                  ],
+                  "plus_ones": false,
+                  "needs": false,
+                  "show_list": true,
+                  "empty": "Nobody's in yet – be first."
+                }
+              ],
+              "type": "Card"
+            },
+            "type": "List"
+          },
+          {
+            "eyebrow": "History",
+            "title": "Recent runs",
+            "children": [
+              {
+                "data_source": "$state.runs_past",
+                "sort": {
+                  "by": "starts_at",
+                  "order": "desc"
+                },
+                "iterator": "p",
+                "gap": "tight",
+                "empty": {
+                  "icon": "history",
+                  "title": "No past runs yet"
+                },
+                "template": {
+                  "title": "$p.title",
+                  "subtitle": "$p.starts_at | date:medium · $p.address",
+                  "trailing": "$p.distance_miles mi",
+                  "icon": "check_circle",
+                  "type": "ListRow"
+                },
+                "type": "List"
+              }
+            ],
+            "type": "Section"
+          },
+          {
+            "eyebrow": "🏅 All time",
+            "title": "Most runs logged",
+            "children": [
+              {
+                "source": "$state.logs",
+                "group_by": "created_by",
+                "label_by": "user_name",
+                "me": "$context.caller_id",
+                "empty": {
+                  "icon": "people",
+                  "title": "No runs logged yet",
+                  "subtitle": "Log a run – the club's most consistent runners rise here."
+                },
+                "type": "Leaderboard"
+              }
+            ],
+            "type": "Section"
+          }
+        ],
+        "type": "Page"
+      },
+      "progress": {
+        "children": [
+          {
+            "overline": "Progress",
+            "title": "Your running log",
+            "subtitle": "Log every run – the club's totals climb with yours.",
+            "type": "PageHeader"
+          },
+          {
+            "stats": [
+              {
+                "label": "This week",
+                "value": "$state.my_week_miles | number",
+                "caption": "mi"
+              },
+              {
+                "label": "All time",
+                "value": "$state.my_total_miles | number",
+                "caption": "mi total"
+              },
+              {
+                "label": "Sessions",
+                "value": "$state.my_sessions"
+              },
+              {
+                "label": "Best streak",
+                "value": "$state.my_best_streak",
+                "caption": "days"
+              }
+            ],
+            "type": "StatCluster"
+          },
+          {
+            "variant": "outlined",
+            "children": [
+              {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "children": [
+                  {
+                    "content": "Your weekly goal",
+                    "weight": "bold",
+                    "type": "Text"
+                  },
+                  {
+                    "label": "$state.my_goal mi/week",
+                    "variant": "ghost",
+                    "icon": "edit",
+                    "size": "sm",
+                    "opens_modal": "goal_modal",
+                    "type": "Button"
+                  }
+                ],
+                "type": "Flex"
+              },
+              {
+                "value": "$state.my_week_miles",
+                "max": "$state.my_goal",
+                "tone": "accent",
+                "type": "ProgressBar"
+              },
+              {
+                "content": "Club goal: $state.club_week_miles of $state.club_weekly_goal mi this week",
+                "size": "sm",
+                "tone": "muted",
+                "type": "Text"
+              },
+              {
+                "value": "$state.club_week_miles",
+                "max": "$state.club_weekly_goal",
+                "tone": "accent2",
+                "type": "ProgressBar"
+              }
+            ],
+            "type": "Card"
+          },
+          {
+            "eyebrow": "Log it",
+            "title": "Add a run",
+            "children": [
+              {
+                "submit_action": "log_run",
+                "submit_label": "Save run",
+                "fields": [
+                  {
+                    "key": "title",
+                    "bind": "$local.log_title",
+                    "label": "Run",
+                    "placeholder": "e.g. Sunday long run",
+                    "required": true,
+                    "type": "text"
+                  },
+                  {
+                    "key": "distance",
+                    "bind": "$local.log_distance",
+                    "label": "Distance (mi)",
+                    "type": "number",
+                    "min": 0,
+                    "required": true
+                  },
+                  {
+                    "key": "minutes",
+                    "bind": "$local.log_minutes",
+                    "label": "Time (min)",
+                    "type": "number",
+                    "min": 0
+                  },
+                  {
+                    "key": "notes",
+                    "bind": "$local.log_notes",
+                    "label": "How'd it feel?",
+                    "type": "textarea"
+                  }
+                ],
+                "type": "CollectionForm"
+              }
+            ],
+            "type": "Section"
+          },
+          {
+            "eyebrow": "History",
+            "title": "Your recent runs",
+            "children": [
+              {
+                "data_source": "$state.my_logs",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "l",
+                "gap": "tight",
+                "empty": {
+                  "icon": "note",
+                  "title": "No runs logged yet",
+                  "subtitle": "Log your first one above – it takes five seconds."
+                },
+                "template": {
+                  "title": "$l.title",
+                  "subtitle": "$l.distance mi · $l.minutes min · $l.at | relative_time",
+                  "icon": "check_circle",
+                  "actions": [
+                    {
+                      "action_id": "delete_log",
+                      "action_payload": "$l.id",
+                      "icon": "trash",
+                      "label": "Delete",
+                      "tone": "danger",
+                      "own_only": true,
+                      "confirm": "Remove this run from your log?"
+                    }
+                  ],
+                  "type": "ListRow"
+                },
+                "type": "List"
+              }
+            ],
+            "type": "Section"
+          },
+          {
+            "eyebrow": "Trend",
+            "title": "Club weekly mileage",
+            "children": [
+              {
+                "source": "$state.logs",
+                "bucket": "week",
+                "date_field": "at",
+                "sum": "distance",
+                "variant": "bar",
+                "height": 240,
+                "tone": "accent",
+                "target": "$state.club_weekly_goal",
+                "target_label": "Club goal",
+                "empty": {
+                  "icon": "chart",
+                  "title": "No volume yet",
+                  "subtitle": "Miles logged by the crew show up here."
+                },
+                "type": "Chart"
+              }
+            ],
+            "type": "Section"
+          },
+          {
+            "id": "goal_modal",
+            "title": "Your weekly goal",
+            "children": [
+              {
+                "content": "Everyone sets their own. Other runners never see yours – only you and the club's organizers.",
+                "size": "sm",
+                "tone": "muted",
+                "type": "Text"
+              },
+              {
+                "bind": "$local.goal_draft",
+                "label": "Miles per week",
+                "min": 5,
+                "max": 100,
+                "step": 5,
+                "tone": "accent",
+                "type": "Stepper"
+              },
+              {
+                "label": "Save my goal",
+                "variant": "primary",
+                "icon": "check",
+                "full_width": true,
+                "action_id": "save_my_goal",
+                "closes_modal": "goal_modal",
+                "type": "Button"
+              }
+            ],
+            "type": "Modal"
+          }
+        ],
+        "type": "Page"
+      },
+      "manage": {
+        "children": [
+          {
+            "overline": "Organizer tools",
+            "title": "Manage the club",
+            "subtitle": "Schedule runs, post updates, set the club's weekly target.",
+            "type": "PageHeader"
+          },
+          {
+            "eyebrow": "Schedule",
+            "title": "Add a run",
+            "children": [
+              {
+                "content": "Tap the map to drop the meeting point – that's what puts the run on the Runs map.",
+                "size": "sm",
+                "tone": "muted",
+                "type": "Text"
+              },
+              {
+                "bind": "$local.run_point",
+                "height": 220,
+                "type": "MapPicker"
+              },
+              {
+                "submit": "schedule_run",
+                "submit_label": "Schedule run",
+                "fields": [
+                  {
+                    "key": "title",
+                    "bind": "$local.run_title",
+                    "label": "Run name",
+                    "placeholder": "e.g. Sunday Long Run",
+                    "required": true,
+                    "type": "text"
+                  },
+                  {
+                    "key": "run_date",
+                    "bind": "$local.run_date",
+                    "label": "Date",
+                    "type": "date",
+                    "required": true
+                  },
+                  {
+                    "key": "meet_time",
+                    "bind": "$local.run_time",
+                    "label": "Meet time",
+                    "type": "select",
+                    "options": [
+                      {
+                        "value": "05:30",
+                        "label": "5:30 AM"
+                      },
+                      {
+                        "value": "06:00",
+                        "label": "6:00 AM"
+                      },
+                      {
+                        "value": "06:30",
+                        "label": "6:30 AM"
+                      },
+                      {
+                        "value": "07:00",
+                        "label": "7:00 AM"
+                      },
+                      {
+                        "value": "08:00",
+                        "label": "8:00 AM"
+                      },
+                      {
+                        "value": "17:30",
+                        "label": "5:30 PM"
+                      },
+                      {
+                        "value": "18:00",
+                        "label": "6:00 PM"
+                      },
+                      {
+                        "value": "18:30",
+                        "label": "6:30 PM"
+                      },
+                      {
+                        "value": "19:00",
+                        "label": "7:00 PM"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "pace_group",
+                    "bind": "$local.run_pace",
+                    "label": "Pace group",
+                    "type": "select",
+                    "options": [
+                      {
+                        "value": "Easy",
+                        "label": "Easy"
+                      },
+                      {
+                        "value": "Steady",
+                        "label": "Steady"
+                      },
+                      {
+                        "value": "Tempo",
+                        "label": "Tempo"
+                      },
+                      {
+                        "value": "Long run",
+                        "label": "Long run"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "distance_miles",
+                    "bind": "$local.run_distance",
+                    "label": "Distance (mi)",
+                    "type": "number",
+                    "min": 0
+                  },
+                  {
+                    "key": "address",
+                    "bind": "$local.run_address",
+                    "label": "Meeting point",
+                    "placeholder": "e.g. Riverfront Park",
+                    "required": true,
+                    "type": "text"
+                  },
+                  {
+                    "key": "notes",
+                    "bind": "$local.run_notes",
+                    "label": "Notes",
+                    "type": "textarea"
+                  }
+                ],
+                "type": "FormCard"
+              }
+            ],
+            "type": "Section"
+          },
+          {
+            "eyebrow": "Schedule",
+            "title": "All runs",
+            "children": [
+              {
+                "data_source": "$state.runs_sorted",
+                "iterator": "run",
+                "gap": "tight",
+                "empty": {
+                  "icon": "calendar",
+                  "title": "No upcoming runs",
+                  "subtitle": "Schedule your first one above."
+                },
+                "template": {
+                  "title": "$run.title",
+                  "subtitle": "$run.starts_at | date:medium · $run.address",
+                  "trailing": "$run.distance_miles mi",
+                  "actions": [
+                    {
+                      "action_id": "delete_run",
+                      "action_payload": "$run.id",
+                      "icon": "trash",
+                      "label": "Delete",
+                      "tone": "danger",
+                      "confirm": "Delete this run? RSVPs stay in the record."
+                    }
+                  ],
+                  "type": "ListRow"
+                },
+                "type": "List"
+              }
+            ],
+            "type": "Section"
+          },
+          {
+            "eyebrow": "📣 Announce",
+            "title": "Post an update",
+            "children": [
+              {
+                "title": "Write an announcement",
+                "children": [
+                  {
+                    "bind": "$local.announcement_draft",
+                    "rows": 3,
+                    "placeholder": "e.g. Route change this week – meeting at the north trailhead.",
+                    "type": "TextArea"
+                  },
+                  {
+                    "label": "Post",
+                    "variant": "primary",
+                    "icon": "plus",
+                    "action_id": "post_announcement",
+                    "requires": [
+                      "$local.announcement_draft"
+                    ],
+                    "type": "Button"
+                  }
+                ],
+                "type": "Accordion"
+              },
+              {
+                "data_source": "$state.announcements_newest",
+                "iterator": "an",
+                "gap": "tight",
+                "empty": {
+                  "icon": "bell",
+                  "title": "Nothing posted yet"
+                },
+                "template": {
+                  "title": "$an.text",
+                  "subtitle": "$an.author · $an.at | relative_time",
+                  "actions": [
+                    {
+                      "action_id": "remove_announcement",
+                      "action_payload": "$an.id",
+                      "icon": "trash",
+                      "label": "Delete",
+                      "tone": "danger",
+                      "confirm": "Remove this announcement?"
+                    }
+                  ],
+                  "type": "ListRow"
+                },
+                "type": "List"
+              }
+            ],
+            "type": "Section"
+          },
+          {
+            "eyebrow": "Settings",
+            "title": "Club settings",
+            "children": [
+              {
+                "variant": "outlined",
+                "children": [
+                  {
+                    "content": "Club name",
+                    "size": "sm",
+                    "tone": "muted",
+                    "type": "Text"
+                  },
+                  {
+                    "value": "$state.club_name",
+                    "bind": "$state.club_name",
+                    "field": "Club name",
+                    "placeholder": "Name your club",
+                    "type": "EditInline"
+                  }
+                ],
+                "type": "Card"
+              },
+              {
+                "variant": "outlined",
+                "children": [
+                  {
+                    "direction": "row",
+                    "justify": "between",
+                    "align": "center",
+                    "children": [
+                      {
+                        "content": "Club weekly mileage goal",
+                        "weight": "bold",
+                        "type": "Text"
+                      },
+                      {
+                        "bind": "$state.club_weekly_goal",
+                        "min": 10,
+                        "max": 500,
+                        "step": 10,
+                        "tone": "accent",
+                        "write_action": "set_club_goal",
+                        "type": "Stepper"
+                      }
+                    ],
+                    "type": "Flex"
+                  },
+                  {
+                    "content": "The bar the whole crew is chasing together each week.",
+                    "size": "sm",
+                    "tone": "muted",
+                    "type": "Text"
+                  }
+                ],
+                "type": "Card"
+              }
+            ],
+            "type": "Section"
+          }
+        ],
+        "type": "Page"
+      }
+    },
+    "agenda": {
+      "source": "runs_sorted",
+      "at": "starts_at",
+      "title": "title",
+      "detail": "address"
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "run-club",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M0 38 Q6.25 28 25 38 Q31.25 48 50 38 Q56.25 28 75 38 Q81.25 48 100 38\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.45\"/><path d=\"M0 52 Q6.25 42 25 52 Q31.25 62 50 52 Q56.25 42 75 52 Q81.25 62 100 52\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.75\"/><path d=\"M0 66 Q6.25 56 25 66 Q31.25 76 50 66 Q56.25 56 75 66 Q81.25 76 100 66\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/><path d=\"M0 80 Q6.25 70 25 80 Q31.25 90 50 80 Q56.25 70 75 80 Q81.25 90 100 80\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.18\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M0 38 Q18.75 28 75 38 Q93.75 48 150 38 Q168.75 28 225 38 Q243.75 48 300 38\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.45\"/><path d=\"M0 52 Q18.75 42 75 52 Q93.75 62 150 52 Q168.75 42 225 52 Q243.75 62 300 52\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.75\"/><path d=\"M0 66 Q18.75 56 75 66 Q93.75 76 150 66 Q168.75 56 225 66 Q243.75 76 300 66\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/><path d=\"M0 80 Q18.75 70 75 80 Q93.75 90 150 80 Q168.75 70 225 80 Q243.75 90 300 80\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.18\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "celebrate",
+      "event_playlist"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Time to run – {title} is {how_soon}",
+    "arc.d1": "⏰ Lay out your kit – {title} is {how_soon}",
+    "arc.round_wrap": "Nice running, everyone. That's this {round_label} of {title} in the legs",
+    "arc.series_wrap.last": "That was the last {title} – thank you for lacing up with us.",
+    "arc.series_wrap.rounds": "{title} crosses the finish – {rounds} {rounds_label} of running, and that's the lot. Thanks for every mile.",
+    "ask.early": "Running with us at {title}? Tap Going, Maybe or Can't so we know who's heading out.",
+    "ask.halfway": "Fancy a run? We'd love you at {title} – are you coming?",
+    "ask.last": "Last call for {title} – {closes}. Are you running?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the run.",
+    "invite.email.intro": "{host} wants you running with {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you let us know if you're running {title}? It helps us plan the pace groups.",
+    "roundup.plan": "Run plan: {when} {details} {schedule} {still_to_sort} {rides} Bring water."
+  }
+}

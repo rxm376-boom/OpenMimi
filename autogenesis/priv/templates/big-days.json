@@ -1,0 +1,607 @@
+{
+  "slug": "big-days",
+  "subject_model": "own_devices",
+  "title": "Big Days",
+  "icon": "🎉",
+  "category": "series",
+  "description": "A shared countdown wall for the days a family actually cares about. Everyone adds birthdays, anniversaries, trips and deadlines with an emoji, the soonest one takes the hero countdown so the whole group sees it the moment they open, and a real public-holiday feed fills in the long weekends nobody should book over – with a ping the night before a holiday lands. The owner sets the country once and the feed keeps itself fresh. The reference pattern for the holidays topic and for mixing a member-added collection with a live feed.",
+  "tags": [
+    "countdown",
+    "countdowns",
+    "big day",
+    "big days",
+    "holidays",
+    "holiday",
+    "public holidays",
+    "birthday",
+    "birthdays",
+    "anniversary",
+    "save the date",
+    "days until",
+    "family",
+    "celebrations",
+    "long weekend",
+    "pto",
+    "planner",
+    "events",
+    "calendar",
+    "wall"
+  ],
+  "ast": {
+    "vibe": "warm-journal",
+    "theme": {
+      "heading_font": "Fraunces",
+      "body_font": "Source Sans 3"
+    },
+    "state": {
+      "country": "US",
+      "holidays": [],
+      "big_days": [],
+      "memories": []
+    },
+    "local": {
+      "title_draft": "",
+      "date_draft": "",
+      "emoji_draft": "",
+      "country_draft": ""
+    },
+    "derived_keys": {
+      "upcoming_days": {
+        "from": "array_date_filter",
+        "source": "big_days",
+        "field": "date",
+        "window": "upcoming"
+      },
+      "days_sorted": {
+        "from": "array_sort",
+        "source": "upcoming_days",
+        "key": "date",
+        "order": "asc"
+      },
+      "next_day": {
+        "from": "array_first",
+        "source": "days_sorted"
+      },
+      "national_holidays": {
+        "from": "array_filter",
+        "source": "holidays",
+        "match_key": "nationwide",
+        "match_value": true
+      },
+      "next_holiday": {
+        "from": "array_first",
+        "source": "national_holidays"
+      },
+      "show_reminder": {
+        "from": "all_of",
+        "conditions": [
+          "$state.next_holiday.days_until == 1"
+        ]
+      }
+    },
+    "schemas": {
+      "big_days": {
+        "fields": {
+          "title": "text",
+          "date": "date",
+          "emoji": "text",
+          "name": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_days": {
+        "type": "collection_query",
+        "collection": "big_days",
+        "target": "big_days"
+      },
+      "refresh_holidays": {
+        "type": "fetch_data",
+        "topic": "holidays",
+        "params": {
+          "country": "$state.country"
+        },
+        "target": "holidays"
+      },
+      "add_day": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "big_days",
+            "value_source": {
+              "title": "$local.title_draft",
+              "date": "$local.date_draft",
+              "emoji": "$local.emoji_draft",
+              "name": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.title_draft",
+              "$local.date_draft",
+              "$local.emoji_draft"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "On the wall 🎉",
+            "tone": "success"
+          }
+        ]
+      },
+      "delete_day": {
+        "type": "collection_delete",
+        "collection": "big_days",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true
+      },
+      "set_country": {
+        "type": "sequence",
+        "owner_only": true,
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "country",
+            "value_source": "$local.country_draft"
+          },
+          {
+            "type": "clear_state",
+            "target": "$local.country_draft"
+          },
+          {
+            "type": "fetch_data",
+            "topic": "holidays",
+            "params": {
+              "country": "$state.country"
+            },
+            "target": "holidays"
+          },
+          {
+            "type": "show_toast",
+            "message": "Holidays updated.",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "holiday_eve_ping": {
+        "type": "notify",
+        "to": "$owner",
+        "message": "Tomorrow is $state.next_holiday.name 🎉"
+      }
+    },
+    "initial_screen": "wall",
+    "on_mount": [
+      "load_days",
+      "refresh_holidays",
+      "load_memories"
+    ],
+    "pulse": "Next up: $state.next_day.title · $state.days_sorted on the wall",
+    "screens": {
+      "wall": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Next up",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$state.next_day.emoji $state.next_day.title",
+                    "visible_when": "$state.next_day.title"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$state.next_day.date",
+                    "label": "to go",
+                    "tone": "neutral",
+                    "visible_when": "$state.next_day.date",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "$state.next_day.date | date:long",
+                    "visible_when": "$state.next_day.date"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 2,
+                    "align": "center",
+                    "content": "Nothing on the wall yet",
+                    "hidden_when": "$state.next_day.title"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Add the first big day just below and it takes this spot.",
+                    "hidden_when": "$state.next_day.title"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Container",
+            "visible_when": "$context.is_host",
+            "children": [
+              {
+                "type": "Alert",
+                "tone": "info",
+                "title": "Holiday tomorrow",
+                "content": "$state.next_holiday.name is tomorrow.",
+                "visible_when": "$state.show_reminder"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Add one",
+            "title": "What are you counting down to?",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "wrap": true,
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.title_draft",
+                    "placeholder": "Nana's 80th, Portugal trip…",
+                    "expanded": true
+                  },
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.emoji_draft",
+                    "placeholder": "🎂"
+                  },
+                  {
+                    "type": "DatePicker",
+                    "bind": "$local.date_draft",
+                    "mode": "date",
+                    "placeholder": "When"
+                  }
+                ]
+              },
+              {
+                "type": "Button",
+                "label": "Add to the wall",
+                "action_id": "add_day",
+                "variant": "primary",
+                "icon": "plus",
+                "requires": [
+                  "$local.title_draft",
+                  "$local.date_draft"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Soonest first",
+            "title": "Everything coming",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.days_sorted | count on the wall – everyone sees the same countdowns."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.days_sorted",
+                "iterator": "d",
+                "gap": "tight",
+                "searchable": true,
+                "empty": {
+                  "icon": "calendar",
+                  "title": "The wall is empty",
+                  "subtitle": "Birthdays, trips, deadlines – add the first one with the box above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "$d.emoji",
+                  "title": "$d.title",
+                  "subtitle": "$d.date | date:medium · added by $d.name",
+                  "trailing": "$d.date | relative_time",
+                  "actions": [
+                    {
+                      "label": "Remove",
+                      "icon": "trash",
+                      "action_id": "delete_day",
+                      "action_payload": "$d.id",
+                      "tone": "danger",
+                      "visible_when": "$d.created_by == $context.caller_id || $context.is_host",
+                      "confirm": "Take this off the wall?"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Band",
+            "background": "accent-soft",
+            "pad_y": "relaxed",
+            "children": [
+              {
+                "type": "Countdown",
+                "to": "$state.next_holiday.date",
+                "label": "$state.next_holiday.name",
+                "visible_when": "$state.next_holiday.name"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "$state.country",
+            "title": "Days off ahead",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.national_holidays | count coming in the next year – live from the calendar, never typed in."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.national_holidays",
+                "iterator": "h",
+                "gap": "tight",
+                "searchable": true,
+                "empty": {
+                  "icon": "calendar",
+                  "title": "No holidays loaded yet",
+                  "subtitle": "They arrive on their own – check the country code below if this stays empty."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "calendar",
+                  "title": "$h.name",
+                  "subtitle": "$h.weekday · $h.date | date:medium",
+                  "trailing": "$h.date | relative_time"
+                }
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Owner",
+            "title": "Country",
+            "show": "$context.is_owner",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Two-letter code (US, GB, DE, BR…). The feed refreshes the moment you set it."
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "end",
+                "wrap": true,
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.country_draft",
+                    "placeholder": "US",
+                    "max_length": 2
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Set country",
+                    "action_id": "set_country",
+                    "variant": "secondary",
+                    "requires": [
+                      "$local.country_draft"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The days themselves",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "One picture from each, as they go by.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    },
+    "scheduled_actions": [
+      {
+        "id": "eve_ping",
+        "action_id": "holiday_eve_ping",
+        "every_minutes": 1440,
+        "only_if": "$state.next_holiday.days_until == 1"
+      }
+    ]
+  },
+  "motif": {
+    "id": "big-days",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><rect x=\"24\" y=\"20\" width=\"12\" height=\"5\" rx=\"2.5\" fill=\"accent\" fill-opacity=\"0.55\" transform=\"rotate(-24 30 22)\"/><rect x=\"80\" y=\"52\" width=\"11\" height=\"4.5\" rx=\"2\" fill=\"accent2\" fill-opacity=\"0.5\" transform=\"rotate(38 85 54)\"/><rect x=\"40\" y=\"88\" width=\"13\" height=\"5\" rx=\"2.5\" fill=\"accent\" fill-opacity=\"0.4\" transform=\"rotate(14 46 90)\"/><circle cx=\"94\" cy=\"20\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"18\" cy=\"62\" r=\"2\" fill=\"accent\" fill-opacity=\"0.4\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"38\" y=\"25.35\" width=\"24\" height=\"9.3\" rx=\"4.65\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(-22 50 30)\"/><rect x=\"28.4\" y=\"48.28\" width=\"19.2\" height=\"7.44\" rx=\"3.72\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(16 38 52)\"/><rect x=\"51.6\" y=\"53.97\" width=\"20.8\" height=\"8.06\" rx=\"4.03\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(-40 62 58)\"/><rect x=\"36\" y=\"72.9\" width=\"16\" height=\"6.2\" rx=\"3.1\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(30 44 76)\"/><rect x=\"50\" y=\"18.9\" width=\"16\" height=\"6.2\" rx=\"3.1\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(44 58 22)\"/><rect x=\"22.8\" y=\"33.21\" width=\"14.4\" height=\"5.58\" rx=\"2.79\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(-12 30 36)\"/><rect x=\"61.2\" y=\"38.59\" width=\"17.6\" height=\"6.82\" rx=\"3.41\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(24 70 42)\"/><rect x=\"45.6\" y=\"85.52\" width=\"12.8\" height=\"4.96\" rx=\"2.48\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(-30 52 88)\"/><rect x=\"18.4\" y=\"65.83\" width=\"11.2\" height=\"4.34\" rx=\"2.17\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(20 24 68)\"/><rect x=\"69.6\" y=\"71.52\" width=\"12.8\" height=\"4.96\" rx=\"2.48\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(-18 76 74)\"/><circle cx=\"34\" cy=\"24\" r=\"2.2\" fill=\"ink\" fill-opacity=\"0.2\"/><circle cx=\"66\" cy=\"82\" r=\"1.98\" fill=\"ink\" fill-opacity=\"0.2\"/><circle cx=\"46\" cy=\"46\" r=\"1.54\" fill=\"ink\" fill-opacity=\"0.2\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"138\" y=\"25.35\" width=\"24\" height=\"9.3\" rx=\"4.65\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(-22 150 30)\"/><rect x=\"104.4\" y=\"48.28\" width=\"19.2\" height=\"7.44\" rx=\"3.72\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(16 114 52)\"/><rect x=\"175.6\" y=\"53.97\" width=\"20.8\" height=\"8.06\" rx=\"4.03\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(-40 186 58)\"/><rect x=\"124\" y=\"72.9\" width=\"16\" height=\"6.2\" rx=\"3.1\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(30 132 76)\"/><rect x=\"166\" y=\"18.9\" width=\"16\" height=\"6.2\" rx=\"3.1\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(44 174 22)\"/><rect x=\"82.8\" y=\"33.21\" width=\"14.4\" height=\"5.58\" rx=\"2.79\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(-12 90 36)\"/><rect x=\"201.2\" y=\"38.59\" width=\"17.6\" height=\"6.82\" rx=\"3.41\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(24 210 42)\"/><rect x=\"149.6\" y=\"85.52\" width=\"12.8\" height=\"4.96\" rx=\"2.48\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(-30 156 88)\"/><rect x=\"66.4\" y=\"65.83\" width=\"11.2\" height=\"4.34\" rx=\"2.17\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(20 72 68)\"/><rect x=\"221.6\" y=\"71.52\" width=\"12.8\" height=\"4.96\" rx=\"2.48\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(-18 228 74)\"/><circle cx=\"102\" cy=\"24\" r=\"2.2\" fill=\"ink\" fill-opacity=\"0.2\"/><circle cx=\"198\" cy=\"82\" r=\"1.98\" fill=\"ink\" fill-opacity=\"0.2\"/><circle cx=\"138\" cy=\"46\" r=\"1.54\" fill=\"ink\" fill-opacity=\"0.2\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "calendar_view",
+      "reminders",
+      "reactions"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps keep the wall right.",
+    "invite.email.intro": "{host} wants you on {title} – {date_and_time} {place}. No account needed – tap below to join in and add your days.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} keep {event} counting down."
+  }
+}

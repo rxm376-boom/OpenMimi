@@ -1,0 +1,76 @@
+{
+  "id": "wing-arc",
+  "motion": {
+    "effect": "float",
+    "seconds": 28,
+    "count": 4
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "trip",
+      "series",
+      "day_of"
+    ],
+    "keywords": [
+      "birds",
+      "birding",
+      "birdwatching",
+      "wildlife",
+      "dawn chorus",
+      "binoculars",
+      "woodland",
+      "migration"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><path d=\"M18 26 C 22 21, 26 21, 30 26 C 34 21, 38 21, 42 26\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.3\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M72 62 C 75.4 58, 78.6 58, 82 62 C 85.4 58, 88.6 58, 92 62\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.28\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><path d=\"M36 92 C 39 88.4, 42 88.4, 45 92 C 48 88.4, 51 88.4, 54 92\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.15\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"30\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.22\"/><circle cx=\"12\" cy=\"70\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"translate(50,50)\"><path d=\"M0 4 C -9 -6, -21 -13, -33 -13 C -23 -3, -12 3, -1 8 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M0 4 C 9 -6, 21 -13, 33 -13 C 23 -3, 12 3, 1 8 Z\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M-4 13 L0 22 L4 13 Z\" fill=\"accent\" fill-opacity=\"0.72\"/><ellipse cx=\"0\" cy=\"5\" rx=\"5\" ry=\"9.5\" fill=\"accent\" fill-opacity=\"0.9\"/><circle cx=\"0\" cy=\"-4\" r=\"4.6\" fill=\"accent\" fill-opacity=\"0.9\"/><circle cx=\"0\" cy=\"-6.5\" r=\"1.8\" fill=\"surface\"/></g>",
+      "fit": {
+        "x": 17.0,
+        "y": 37.0,
+        "w": 66.0,
+        "h": 35.0
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(152,50) scale(1.0)\"><path d=\"M0 4 C -9 -6, -21 -13, -33 -13 C -23 -3, -12 3, -1 8 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M0 4 C 9 -6, 21 -13, 33 -13 C 23 -3, 12 3, 1 8 Z\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M-4 13 L0 22 L4 13 Z\" fill=\"accent\" fill-opacity=\"0.72\"/><ellipse cx=\"0\" cy=\"5\" rx=\"5\" ry=\"9.5\" fill=\"accent\" fill-opacity=\"0.9\"/><circle cx=\"0\" cy=\"-4\" r=\"4.6\" fill=\"accent\" fill-opacity=\"0.9\"/><circle cx=\"0\" cy=\"-6.5\" r=\"1.8\" fill=\"surface\"/></g><g transform=\"translate(92,38) scale(0.58)\"><path d=\"M0 4 C -9 -6, -21 -13, -33 -13 C -23 -3, -12 3, -1 8 Z\" fill=\"accent\" fill-opacity=\"0.45\"/><path d=\"M0 4 C 9 -6, 21 -13, 33 -13 C 23 -3, 12 3, 1 8 Z\" fill=\"accent\" fill-opacity=\"0.45\"/><path d=\"M-4 13 L0 22 L4 13 Z\" fill=\"accent\" fill-opacity=\"0.45\"/><ellipse cx=\"0\" cy=\"5\" rx=\"5\" ry=\"9.5\" fill=\"accent\" fill-opacity=\"0.45\"/><circle cx=\"0\" cy=\"-4\" r=\"4.6\" fill=\"accent\" fill-opacity=\"0.45\"/><circle cx=\"0\" cy=\"-6.5\" r=\"1.8\" fill=\"accent\" fill-opacity=\"0.45\"/></g><g transform=\"translate(218,62) scale(0.5)\"><path d=\"M0 4 C -9 -6, -21 -13, -33 -13 C -23 -3, -12 3, -1 8 Z\" fill=\"accent\" fill-opacity=\"0.4\"/><path d=\"M0 4 C 9 -6, 21 -13, 33 -13 C 23 -3, 12 3, 1 8 Z\" fill=\"accent2\" fill-opacity=\"0.4\"/><path d=\"M-4 13 L0 22 L4 13 Z\" fill=\"accent\" fill-opacity=\"0.4\"/><ellipse cx=\"0\" cy=\"5\" rx=\"5\" ry=\"9.5\" fill=\"accent\" fill-opacity=\"0.4\"/><circle cx=\"0\" cy=\"-4\" r=\"4.6\" fill=\"accent\" fill-opacity=\"0.4\"/><circle cx=\"0\" cy=\"-6.5\" r=\"1.8\" fill=\"accent2\" fill-opacity=\"0.4\"/></g></g>",
+      "fit": {
+        "x": 72.86,
+        "y": 30.46,
+        "w": 161.64,
+        "h": 42.54
+      }
+    }
+  ]
+}

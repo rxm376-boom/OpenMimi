@@ -1,0 +1,76 @@
+{
+  "id": "vinyl-spin",
+  "motion": {
+    "effect": "float",
+    "seconds": 34,
+    "count": 3
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "gathering",
+      "series",
+      "day_of"
+    ],
+    "keywords": [
+      "vinyl",
+      "records",
+      "hi-fi",
+      "turntable",
+      "dj",
+      "record shop",
+      "crate digging",
+      "lp"
+    ],
+    "language": "geometric"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(24,26)\"><circle cx=\"0\" cy=\"0\" r=\"7\" fill=\"accent\" fill-opacity=\"0.24\"/><circle cx=\"0\" cy=\"0\" r=\"2.4\" fill=\"surface-alt\"/></g><g transform=\"translate(84,62)\"><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.26\"/><circle cx=\"0\" cy=\"0\" r=\"2\" fill=\"surface-alt\"/></g><g transform=\"translate(46,94)\"><circle cx=\"0\" cy=\"0\" r=\"5.4\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.14\" stroke-width=\"1.8\"/></g><circle cx=\"104\" cy=\"22\" r=\"2.8\" fill=\"accent\" fill-opacity=\"0.22\"/><circle cx=\"12\" cy=\"68\" r=\"2.6\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"translate(50,50)\"><circle cx=\"0\" cy=\"0\" r=\"25\" fill=\"accent\" fill-opacity=\"0.9\"/><g fill=\"none\" stroke=\"surface\" stroke-opacity=\"0.3\" stroke-width=\"1.4\"><circle cx=\"0\" cy=\"0\" r=\"21\"/><circle cx=\"0\" cy=\"0\" r=\"17.5\"/><circle cx=\"0\" cy=\"0\" r=\"14\"/></g><path d=\"M-17.7 -17.7 A 25 25 0 0 1 0 -25 L0 -18 A 18 18 0 0 0 -12.7 -12.7 Z\" fill=\"surface\" fill-opacity=\"0.26\"/><circle cx=\"0\" cy=\"0\" r=\"9\" fill=\"accent2\" fill-opacity=\"0.95\"/><circle cx=\"0\" cy=\"0\" r=\"2.6\" fill=\"surface\"/></g>",
+      "fit": {
+        "x": 25.0,
+        "y": 25.0,
+        "w": 50.0,
+        "h": 50.0
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g opacity=\"0.45\"><g transform=\"translate(92,52) scale(0.56)\"><circle cx=\"0\" cy=\"0\" r=\"25\" fill=\"accent2\" fill-opacity=\"0.9\"/><g fill=\"none\" stroke=\"surface\" stroke-opacity=\"0.3\" stroke-width=\"1.4\"><circle cx=\"0\" cy=\"0\" r=\"21\"/><circle cx=\"0\" cy=\"0\" r=\"17.5\"/><circle cx=\"0\" cy=\"0\" r=\"14\"/></g><path d=\"M-17.7 -17.7 A 25 25 0 0 1 0 -25 L0 -18 A 18 18 0 0 0 -12.7 -12.7 Z\" fill=\"surface\" fill-opacity=\"0.26\"/><circle cx=\"0\" cy=\"0\" r=\"9\" fill=\"accent\" fill-opacity=\"0.95\"/><circle cx=\"0\" cy=\"0\" r=\"2.6\" fill=\"surface\"/></g></g><g opacity=\"0.4\"><g transform=\"translate(212,52) scale(0.48)\"><circle cx=\"0\" cy=\"0\" r=\"25\" fill=\"accent\" fill-opacity=\"0.9\"/><g fill=\"none\" stroke=\"surface\" stroke-opacity=\"0.3\" stroke-width=\"1.4\"><circle cx=\"0\" cy=\"0\" r=\"21\"/><circle cx=\"0\" cy=\"0\" r=\"17.5\"/><circle cx=\"0\" cy=\"0\" r=\"14\"/></g><path d=\"M-17.7 -17.7 A 25 25 0 0 1 0 -25 L0 -18 A 18 18 0 0 0 -12.7 -12.7 Z\" fill=\"surface\" fill-opacity=\"0.26\"/><circle cx=\"0\" cy=\"0\" r=\"9\" fill=\"accent2\" fill-opacity=\"0.95\"/><circle cx=\"0\" cy=\"0\" r=\"2.6\" fill=\"surface\"/></g></g><g transform=\"translate(150,50) scale(1.0)\"><circle cx=\"0\" cy=\"0\" r=\"25\" fill=\"accent\" fill-opacity=\"0.9\"/><g fill=\"none\" stroke=\"surface\" stroke-opacity=\"0.3\" stroke-width=\"1.4\"><circle cx=\"0\" cy=\"0\" r=\"21\"/><circle cx=\"0\" cy=\"0\" r=\"17.5\"/><circle cx=\"0\" cy=\"0\" r=\"14\"/></g><path d=\"M-17.7 -17.7 A 25 25 0 0 1 0 -25 L0 -18 A 18 18 0 0 0 -12.7 -12.7 Z\" fill=\"surface\" fill-opacity=\"0.26\"/><circle cx=\"0\" cy=\"0\" r=\"9\" fill=\"accent2\" fill-opacity=\"0.95\"/><circle cx=\"0\" cy=\"0\" r=\"2.6\" fill=\"surface\"/></g></g>",
+      "fit": {
+        "x": 78.0,
+        "y": 25.0,
+        "w": 146.0,
+        "h": 50.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+flutter_native_splash:
+  # This matches the #87CEEB light blue we used for the web!
+  color: "#87CEEB"
+  
+  # The path to your white transparent 'Mimi' logo
+  image: "assets/images/splash_logo.png"
+  
+  # Tell it to generate for both platforms
+  android: true
+  ios: true
+  
+  # Optional: Disable the full-screen immersive mode so the clock/battery stay visible
+  fullscreen: false
+
+  # Android 12+ has a different splash screen system, so we configure it here too
+  android_12:
+    color: "#87CEEB"
+    image: "assets/images/splash_logo.png"

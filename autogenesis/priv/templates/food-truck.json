@@ -1,0 +1,1422 @@
+{
+  "slug": "food-truck",
+  "subject_model": "open_guests",
+  "title": "Pop-Up Kitchen",
+  "icon": "🍜",
+  "category": "gathering",
+  "description": "A one-night pop-up, supper club, market stall or food-truck stop – the menu and the order line on one link. Guests build a cart, pick a pickup time and place the order; the kitchen board walks each ticket received → cooking → ready → picked up and pings the guest when it's up. A live open/closed sign for the window, one-tap 86 when a dish runs out, starred specials, the spot on a map, a countdown to service, and reviews from the people who ate. Guests pay the cook directly through their Mimi pay handle; the cook marks tickets paid from the kitchen tab.",
+  "tags": [
+    "pop up",
+    "pop-up",
+    "popup",
+    "supper club",
+    "food truck",
+    "truck",
+    "food",
+    "menu",
+    "preorder",
+    "pre-order",
+    "order ahead",
+    "kitchen",
+    "orders",
+    "pickup",
+    "cart",
+    "specials",
+    "86",
+    "sold out",
+    "open now",
+    "market stall",
+    "stall",
+    "dinner",
+    "chef",
+    "cook",
+    "tickets",
+    "service",
+    "restaurant night",
+    "reviews"
+  ],
+  "ast": {
+    "vibe": "retro-diner",
+    "theme": {"heading_font": "Lobster", "body_font": "Work Sans"},
+    "state": {
+      "event_name": "Ramen night pop-up",
+      "tagline": "Two broths, one night only. Order ahead and skip the line.",
+      "taking_orders": true,
+      "pickup_times": [
+        "6:00 PM",
+        "6:30 PM",
+        "7:00 PM",
+        "7:30 PM",
+        "8:00 PM"
+      ],
+      "menu": [],
+      "orders": [],
+      "reviews": [],
+      "memories": []
+    },
+    "pitch": "tagline",
+    "local": {
+      "buyer_name": "",
+      "buyer_contact": "",
+      "pickup_pick": "",
+      "cart": [],
+      "new_emoji": "🍜",
+      "new_name": "",
+      "new_price": "",
+      "new_blurb": ""
+    },
+    "scopes": {
+      "orders": {
+        "hide_fields": {
+          "contact": {
+            "read_roles": [
+              "owner"
+            ]
+          }
+        }
+      }
+    },
+    "derived_keys": {
+      "order_count": {
+        "from": "array_count",
+        "source": "orders",
+        "where": [
+          {
+            "field": "cancelled",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "ready_count": {
+        "from": "array_count_where",
+        "source": "orders",
+        "match_key": "status",
+        "match_value": "ready",
+        "where": [
+          {
+            "field": "cancelled",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "my_orders": {
+        "from": "mine",
+        "source": "orders"
+      },
+      "my_unpaid_total": {
+        "from": "array_sum",
+        "source": "orders",
+        "field": "total",
+        "where": [
+          {
+            "field": "created_by",
+            "op": "eq",
+            "value": "$context.caller_id"
+          },
+          {
+            "field": "paid",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "field": "cancelled",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "my_paid_total": {
+        "from": "array_sum",
+        "source": "orders",
+        "field": "total",
+        "where": [
+          {
+            "field": "created_by",
+            "op": "eq",
+            "value": "$context.caller_id"
+          },
+          {
+            "field": "paid",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "cancelled",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "my_refund_owed": {
+        "from": "array_sum",
+        "source": "orders",
+        "field": "total",
+        "where": [
+          {
+            "field": "created_by",
+            "op": "eq",
+            "value": "$context.caller_id"
+          },
+          {
+            "field": "paid",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "cancelled",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    "actions": {
+      "load_reviews": {
+        "type": "collection_query",
+        "collection": "reviews",
+        "target": "reviews",
+        "open_to": "everyone"
+      },
+      "add_to_cart": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "$local.cart",
+            "merge_on": "item_id",
+            "value_source": {
+              "id": "$generate_id",
+              "item_id": "$action_payload.id",
+              "emoji": "$action_payload.emoji",
+              "name": "$action_payload.name",
+              "price_num": "$action_payload.price_num",
+              "qty": 1
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "Added to your order",
+            "tone": "success"
+          }
+        ]
+      },
+      "inc_qty": {
+        "type": "array_increment_field",
+        "target": "$local.cart",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "field": "qty",
+        "by": 1,
+        "open_to": "everyone"
+      },
+      "dec_qty": {
+        "type": "array_decrement_field",
+        "target": "$local.cart",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "field": "qty",
+        "by": 1,
+        "min": 1,
+        "open_to": "everyone"
+      },
+      "remove_from_cart": {
+        "type": "array_remove",
+        "target": "$local.cart",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "open_to": "everyone"
+      },
+      "clear_cart": {
+        "type": "array_clear",
+        "target": "$local.cart",
+        "open_to": "everyone"
+      },
+      "place_order": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "checkout",
+            "cart": "$local.cart",
+            "line_match_field": "item_id",
+            "line_qty_field": "qty",
+            "line_price_field": "price_num",
+            "price_list": "menu",
+            "price_field": "price_num",
+            "record_to": "orders",
+            "order_payload": {
+              "buyer": "$local.buyer_name",
+              "contact": "$local.buyer_contact",
+              "customer_token": "$context.caller_id",
+              "pickup": "$local.pickup_pick",
+              "status": "received",
+              "paid": false
+            },
+            "total_field": "total",
+            "empty_message": "Your order is empty – add something from the menu first."
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🍜 New ticket from $local.buyer_name – pickup $local.pickup_pick"
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "Ticket's in! We'll ping you the moment it's ready.",
+            "tone": "success"
+          }
+        ]
+      },
+      "cancel_order": {
+        "type": "void_order",
+        "lines": "$action_payload.lines",
+        "line_match_field": "item_id",
+        "line_qty_field": "qty",
+        "order_array": "orders",
+        "order_match_value": "$action_payload.id",
+        "mark_field": "cancelled",
+        "mark_value": true,
+        "own_only": true,
+        "open_to": "everyone"
+      },
+      "advance_order": {
+        "type": "array_update",
+        "target": "orders",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "update_payload": {
+          "status": "$action_payload.value"
+        },
+        "host_only": true
+      },
+      "toggle_paid": {
+        "type": "array_toggle_field",
+        "target": "orders",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "field": "paid",
+        "host_only": true
+      },
+      "toggle_86": {
+        "type": "array_toggle_field",
+        "target": "menu",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "field": "available",
+        "host_only": true
+      },
+      "toggle_special": {
+        "type": "array_toggle_field",
+        "target": "menu",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "field": "special",
+        "host_only": true
+      },
+      "add_item": {
+        "type": "array_push",
+        "target": "menu",
+        "host_only": true,
+        "clear_bind": [
+          "$local.new_name",
+          "$local.new_price",
+          "$local.new_blurb"
+        ],
+        "value_source": {
+          "id": "$generate_id",
+          "emoji": "$action_payload.emoji",
+          "name": "$action_payload.name",
+          "blurb": "$action_payload.blurb",
+          "price_num": "$action_payload.price_num",
+          "available": true,
+          "special": false
+        }
+      },
+      "delete_item": {
+        "type": "array_remove",
+        "target": "menu",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "host_only": true
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "triggers": [
+      {
+        "collection": "orders",
+        "field": "status",
+        "becomes": "ready",
+        "do": [
+          {
+            "type": "notify",
+            "to": "$action_payload.created_by",
+            "message": "🍜 Your order is up – come to the window!"
+          },
+          {
+            "type": "notify_contact",
+            "to_token": "$action_payload.customer_token",
+            "subject": "Your order is ready",
+            "message": "Your order is up at the window – see you in a minute!"
+          }
+        ]
+      }
+    ],
+    "on_mount": [
+      "load_reviews",
+      "load_memories"
+    ],
+    "initial_screen": "menu",
+    "pulse": "$state.order_count tickets · $state.ready_count ready",
+    "screens": {
+      "menu": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Pop-up",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the night",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.tagline",
+                    "bind": "$state.tagline",
+                    "placeholder": "What you're cooking, in one line",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until service",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run service",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "type": "OpenSign",
+            "bind": "taking_orders",
+            "title": "Order window",
+            "open_label": "Taking orders",
+            "closed_label": "Orders closed",
+            "closed_message": "We've stopped taking orders for now – the menu's still here to browse.",
+            "confirm": "Close the order window? Guests can still see the menu."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Tonight",
+            "title": "The menu",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.menu",
+                "iterator": "it",
+                "gap": "normal",
+                "empty": {
+                  "icon": "restaurant",
+                  "title": "Menu's not up yet",
+                  "subtitle": "The cook is still writing it – check back before service."
+                },
+                "template": {
+                  "type": "Card",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Flex",
+                          "direction": "column",
+                          "gap": "xtight",
+                          "expanded": true,
+                          "children": [
+                            {
+                              "type": "Text",
+                              "weight": "bold",
+                              "content": "$it.emoji $it.name"
+                            },
+                            {
+                              "type": "Text",
+                              "size": "sm",
+                              "tone": "muted",
+                              "content": "$it.blurb",
+                              "visible_when": "$it.blurb"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "size": "lg",
+                          "tone": "accent",
+                          "content": "$it.price_num | currency"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Chip",
+                      "label": "Tonight's special",
+                      "tone": "accent",
+                      "icon": "star",
+                      "visible_when": "$it.special"
+                    },
+                    {
+                      "type": "Match",
+                      "value": "$it.available",
+                      "cases": {
+                        "true": {
+                          "type": "Button",
+                          "label": "Add to order",
+                          "icon": "plus",
+                          "variant": "primary",
+                          "size": "sm",
+                          "action_id": "add_to_cart",
+                          "action_payload": {
+                            "id": "$it.id",
+                            "emoji": "$it.emoji",
+                            "name": "$it.name",
+                            "price_num": "$it.price_num"
+                          },
+                          "visible_when": "$state.taking_orders && !$context.called_off"
+                        }
+                      },
+                      "default": {
+                        "type": "Chip",
+                        "label": "86'd – sold out",
+                        "tone": "muted"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "food"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Check out",
+            "title": "Your order",
+            "visible_when": "$local.cart && $state.taking_orders && !$context.called_off",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "A name for the ticket and when you'll swing by."
+                  },
+                  {
+                    "type": "ContactCapture",
+                    "title": "Your details",
+                    "fields": [
+                      {
+                        "bind": "$local.buyer_name",
+                        "label": "Name",
+                        "from": "caller_name",
+                        "required": true
+                      },
+                      {
+                        "bind": "$local.buyer_contact",
+                        "label": "Email or phone",
+                        "from": "caller_email"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Text",
+                    "content": "Pickup time",
+                    "weight": "bold",
+                    "size": "sm"
+                  },
+                  {
+                    "type": "SegmentedControl",
+                    "bind": "$local.pickup_pick",
+                    "options_source": "$state.pickup_times"
+                  }
+                ]
+              },
+              {
+                "type": "Cart",
+                "data_source": "$local.cart",
+                "name_field": "name",
+                "price_field": "price_num",
+                "qty_field": "qty",
+                "emoji_field": "emoji",
+                "remove_action": "remove_from_cart",
+                "increment_action": "inc_qty",
+                "decrement_action": "dec_qty",
+                "action_id": "place_order",
+                "submit_label": "Place order",
+                "visible_when": "$local.buyer_name && $local.pickup_pick",
+                "empty": {
+                  "icon": "cart",
+                  "title": "Nothing in your order yet"
+                }
+              },
+              {
+                "type": "Callout",
+                "tone": "accent",
+                "icon": "info",
+                "title": "Almost there",
+                "content": "Add your name and pick a pickup time and the order button appears.",
+                "hidden_when": "$local.buyer_name && $local.pickup_pick"
+              },
+              {
+                "type": "Button",
+                "label": "Start over",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "clear_cart"
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Your tickets",
+            "title": "Orders under your name",
+            "visible_when": "$state.my_orders",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.my_orders",
+                "iterator": "mo",
+                "gap": "snug",
+                "sort": {
+                  "by": "created_at",
+                  "order": "desc"
+                },
+                "template": {
+                  "type": "Card",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "expanded": true,
+                          "content": "Pickup $mo.pickup"
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "Cancelled",
+                          "tone": "danger",
+                          "visible_when": "$mo.cancelled"
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "$mo.status",
+                          "hidden_when": "$mo.cancelled",
+                          "tone_source": "$mo.status",
+                          "tone_map": {
+                            "received": "info",
+                            "cooking": "warning",
+                            "ready": "success",
+                            "picked up": "neutral",
+                            "_default": "neutral"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "List",
+                      "data_source": "$mo.lines",
+                      "iterator": "li",
+                      "gap": "xtight",
+                      "template": {
+                        "type": "Text",
+                        "size": "sm",
+                        "content": "$li.qty × $li.name"
+                      }
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "tone": "accent",
+                          "content": "$mo.total | currency"
+                        },
+                        {
+                          "type": "Match",
+                          "value": "$mo.paid",
+                          "cases": {
+                            "true": {
+                              "type": "Chip",
+                              "label": "Paid",
+                              "tone": "success"
+                            }
+                          },
+                          "default": {
+                            "type": "Button",
+                            "label": "Cancel order",
+                            "icon": "close",
+                            "variant": "ghost",
+                            "size": "sm",
+                            "tone": "danger",
+                            "action_id": "cancel_order",
+                            "action_payload": "$mo",
+                            "hidden_when": "$mo.cancelled",
+                            "confirm": "Cancel this order?"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "danger",
+                      "content": "Cancelled after you paid – the kitchen will give your money back.",
+                      "visible_when": "$mo.cancelled && $mo.paid"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PayButton",
+                "amount": "$state.my_unpaid_total",
+                "note": "$state.event_name order",
+                "label": "Pay the kitchen",
+                "full_width": true,
+                "visible_when": "$state.my_unpaid_total"
+              },
+              {
+                "type": "Text",
+                "weight": "bold",
+                "tone": "success",
+                "align": "center",
+                "content": "All paid up – enjoy!",
+                "hidden_when": "$state.my_unpaid_total",
+                "visible_when": "$state.my_paid_total && !$state.my_refund_owed"
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Find us",
+            "title": "The spot",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Service",
+                    "value": "$context.event.when"
+                  },
+                  {
+                    "label": "Where",
+                    "value": "$context.event.venue"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "Map",
+                "height": 220,
+                "markers": "$context.event.markers",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "The cook hasn't pinned the spot yet.",
+                "hidden_when": "$context.event.venue"
+              }
+            ],
+            "role": "location"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Word of mouth",
+            "title": "Reviews",
+            "children": [
+              {
+                "type": "Reviews",
+                "collection": "reviews",
+                "cta_label": "Leave a review",
+                "empty": {
+                  "icon": "star",
+                  "title": "No reviews yet",
+                  "subtitle": "Ate here? Be the first to say so."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the night",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Orders and payments",
+            "icon": "receipt",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "type": "Section",
+            "title": "The service",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The counter, the queue, the plates going out.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Kitchen",
+            "title": "Run service",
+            "subtitle": "Tickets, the menu, and the details guests see."
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "Tickets",
+                "value": "$state.order_count",
+                "caption": "orders tonight",
+                "icon": "receipt"
+              },
+              {
+                "label": "Ready",
+                "value": "$state.ready_count",
+                "caption": "waiting at the window",
+                "icon": "bell",
+                "tone": "success"
+              },
+              {
+                "label": "Taken",
+                "source": "$state.orders",
+                "where": [
+                  {
+                    "field": "cancelled",
+                    "op": "neq",
+                    "value": true
+                  }
+                ],
+                "sum": "total",
+                "caption": "across all tickets",
+                "icon": "dollar"
+              },
+              {
+                "label": "Collected",
+                "source": "$state.orders",
+                "where": {
+                  "paid": true
+                },
+                "sum": "total",
+                "caption": "marked paid",
+                "icon": "check_circle"
+              }
+            ]
+          },
+          {
+            "type": "TabView",
+            "tabs": [
+              {
+                "label": "Tickets",
+                "children": [
+                  {
+                    "type": "List",
+                    "data_source": "$state.orders",
+                    "iterator": "o",
+                    "gap": "normal",
+                    "sort": {
+                      "by": "created_at",
+                      "order": "asc"
+                    },
+                    "filter": {
+                      "key": "status"
+                    },
+                    "searchable": true,
+                    "empty": {
+                      "icon": "receipt",
+                      "title": "No tickets yet",
+                      "subtitle": "Orders land here the moment guests place them."
+                    },
+                    "template": {
+                      "type": "Card",
+                      "children": [
+                        {
+                          "type": "Flex",
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center",
+                          "gap": "snug",
+                          "children": [
+                            {
+                              "type": "Flex",
+                              "direction": "column",
+                              "gap": "xtight",
+                              "expanded": true,
+                              "children": [
+                                {
+                                  "type": "Text",
+                                  "weight": "bold",
+                                  "content": "$o.buyer · pickup $o.pickup"
+                                },
+                                {
+                                  "type": "Text",
+                                  "size": "sm",
+                                  "tone": "muted",
+                                  "content": "$o.contact"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Chip",
+                              "label": "Cancelled",
+                              "tone": "danger",
+                              "visible_when": "$o.cancelled"
+                            },
+                            {
+                              "type": "StatusButton",
+                              "value": "$o.status",
+                              "hidden_when": "$o.cancelled",
+                              "action_id": "advance_order",
+                              "action_payload": {
+                                "id": "$o.id"
+                              },
+                              "states": [
+                                {
+                                  "value": "received",
+                                  "label": "Received",
+                                  "tone": "info",
+                                  "next": "cooking"
+                                },
+                                {
+                                  "value": "cooking",
+                                  "label": "Cooking",
+                                  "tone": "warning",
+                                  "next": "ready"
+                                },
+                                {
+                                  "value": "ready",
+                                  "label": "Ready",
+                                  "tone": "success",
+                                  "next": "picked up"
+                                },
+                                {
+                                  "value": "picked up",
+                                  "label": "Picked up",
+                                  "tone": "neutral"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "List",
+                          "data_source": "$o.lines",
+                          "iterator": "li",
+                          "gap": "xtight",
+                          "template": {
+                            "type": "Text",
+                            "size": "sm",
+                            "content": "$li.qty × $li.name"
+                          }
+                        },
+                        {
+                          "type": "Flex",
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center",
+                          "gap": "snug",
+                          "wrap": true,
+                          "children": [
+                            {
+                              "type": "Text",
+                              "weight": "bold",
+                              "content": "$o.total | currency"
+                            },
+                            {
+                              "type": "Flex",
+                              "direction": "row",
+                              "gap": "tight",
+                              "wrap": true,
+                              "children": [
+                                {
+                                  "type": "Match",
+                                  "value": "$o.paid",
+                                  "hidden_when": "$o.cancelled && !$o.paid",
+                                  "cases": {
+                                    "true": {
+                                      "type": "Button",
+                                      "label": "Paid",
+                                      "icon": "check_circle",
+                                      "variant": "ghost",
+                                      "size": "sm",
+                                      "action_id": "toggle_paid",
+                                      "action_payload": {
+                                        "id": "$o.id"
+                                      }
+                                    }
+                                  },
+                                  "default": {
+                                    "type": "Button",
+                                    "label": "Mark paid",
+                                    "icon": "dollar",
+                                    "variant": "secondary",
+                                    "size": "sm",
+                                    "action_id": "toggle_paid",
+                                    "action_payload": {
+                                      "id": "$o.id"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Button",
+                                  "label": "Cancel ticket",
+                                  "icon": "trash",
+                                  "variant": "ghost",
+                                  "size": "sm",
+                                  "tone": "danger",
+                                  "action_id": "cancel_order",
+                                  "action_payload": "$o",
+                                  "hidden_when": "$o.cancelled",
+                                  "confirm": "Cancel this ticket? It stays on the board, marked cancelled."
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Text",
+                          "size": "sm",
+                          "tone": "danger",
+                          "content": "Cancelled after it was paid – give the money back, then tap Paid to clear it.",
+                          "visible_when": "$o.cancelled && $o.paid"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Mark paid when the money actually lands – that's the only source of truth here."
+                  }
+                ]
+              },
+              {
+                "label": "Menu",
+                "children": [
+                  {
+                    "type": "Section",
+                    "eyebrow": "What you're cooking",
+                    "title": "Add a dish",
+                    "children": [
+                      {
+                        "type": "FormCard",
+                        "submit": "add_item",
+                        "submit_label": "Put it on the menu",
+                        "reset_on_submit": true,
+                        "fields": [
+                          {
+                            "bind": "$local.new_emoji",
+                            "key": "emoji",
+                            "label": "Emoji",
+                            "placeholder": "🍜"
+                          },
+                          {
+                            "bind": "$local.new_name",
+                            "key": "name",
+                            "label": "Dish",
+                            "placeholder": "e.g. Shoyu ramen",
+                            "required": true
+                          },
+                          {
+                            "bind": "$local.new_blurb",
+                            "key": "blurb",
+                            "label": "One line",
+                            "placeholder": "e.g. Chicken broth, soft egg, scallion"
+                          },
+                          {
+                            "bind": "$local.new_price",
+                            "key": "price_num",
+                            "label": "Price, in dollars",
+                            "type": "number",
+                            "required": true
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Section",
+                    "eyebrow": "Tap 86 when it's gone, ★ to feature it",
+                    "title": "On the menu",
+                    "children": [
+                      {
+                        "type": "List",
+                        "data_source": "$state.menu",
+                        "iterator": "mi",
+                        "gap": "snug",
+                        "empty": {
+                          "icon": "restaurant",
+                          "title": "Nothing on the menu",
+                          "subtitle": "Fill in \"Add a dish\" above and it goes straight to guests."
+                        },
+                        "template": {
+                          "type": "Match",
+                          "value": "$mi.available",
+                          "cases": {
+                            "true": {
+                              "type": "ListRow",
+                              "icon": "$mi.emoji",
+                              "title": "$mi.name",
+                              "subtitle": "$mi.price_num | currency",
+                              "tone": "accent",
+                              "trailing_badge": "Special",
+                              "badge_when": "$mi.special",
+                              "actions": [
+                                {
+                                  "label": "86",
+                                  "action_id": "toggle_86",
+                                  "action_payload": {
+                                    "id": "$mi.id"
+                                  },
+                                  "tone": "warning"
+                                },
+                                {
+                                  "icon": "star",
+                                  "label": "Special",
+                                  "action_id": "toggle_special",
+                                  "action_payload": {
+                                    "id": "$mi.id"
+                                  }
+                                },
+                                {
+                                  "icon": "trash",
+                                  "label": "Remove",
+                                  "tone": "danger",
+                                  "action_id": "delete_item",
+                                  "action_payload": {
+                                    "id": "$mi.id"
+                                  },
+                                  "confirm": "Take this dish off the menu?"
+                                }
+                              ]
+                            }
+                          },
+                          "default": {
+                            "type": "ListRow",
+                            "icon": "$mi.emoji",
+                            "title": "$mi.name",
+                            "subtitle": "Sold out · $mi.price_num | currency",
+                            "tone": "neutral",
+                            "actions": [
+                              {
+                                "label": "Back on",
+                                "action_id": "toggle_86",
+                                "action_payload": {
+                                  "id": "$mi.id"
+                                },
+                                "tone": "success"
+                              },
+                              {
+                                "icon": "trash",
+                                "label": "Remove",
+                                "tone": "danger",
+                                "action_id": "delete_item",
+                                "action_payload": {
+                                  "id": "$mi.id"
+                                },
+                                "confirm": "Take this dish off the menu?"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Details",
+                "children": [
+                  {
+                    "type": "Card",
+                    "variant": "surface",
+                    "children": [
+                      {
+                        "type": "Text",
+                        "weight": "bold",
+                        "content": "Pickup times"
+                      },
+                      {
+                        "type": "Text",
+                        "size": "sm",
+                        "tone": "muted",
+                        "content": "The times guests choose from at checkout."
+                      },
+                      {
+                        "type": "ChipGroup",
+                        "items": "$state.pickup_times",
+                        "placeholder": "Add a time…",
+                        "tone": "accent"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "NextUp",
+                    "title": "When & where",
+                    "show_countdown": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "food-truck",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><circle cx=\"30\" cy=\"30\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.6\"/><circle cx=\"90\" cy=\"90\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.6\"/><circle cx=\"90\" cy=\"30\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"30\" cy=\"90\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"60\" cy=\"60\" r=\"1.2\" fill=\"ink\" fill-opacity=\"0.25\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"accent\" fill-opacity=\"0.16\"/><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.8\" stroke-opacity=\"0.7\"/><circle cx=\"50\" cy=\"50\" r=\"30\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.6\"/><circle cx=\"50\" cy=\"50\" r=\"16\" fill=\"accent2\" fill-opacity=\"0.22\"/><circle cx=\"-12\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/><circle cx=\"112\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><circle cx=\"150\" cy=\"50\" r=\"42\" fill=\"accent\" fill-opacity=\"0.16\"/><circle cx=\"150\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.8\" stroke-opacity=\"0.7\"/><circle cx=\"150\" cy=\"50\" r=\"30\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.6\"/><circle cx=\"150\" cy=\"50\" r=\"16\" fill=\"accent2\" fill-opacity=\"0.22\"/><circle cx=\"88\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/><circle cx=\"212\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "weather",
+      "questions_box",
+      "export_csv"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 The window opens soon – {title} is {how_soon}",
+    "arc.d1": "⏰ Prep's underway – {title} is {how_soon}",
+    "arc.d7": "📅 Save your appetite – {title} is {how_soon}.",
+    "arc.wrap": "The grill's cooling down. Thank you for eating with us at {title}",
+    "ask.early": "Coming by {title}? Tap Going, Maybe or Can't so we prep enough for everyone.",
+    "ask.halfway": "We'd love to feed you – will you be coming to {title}?",
+    "ask.last": "Last call for {title} – {closes}. Can we expect you at the window?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps the kitchen plan.",
+    "guests.ask": "Who's eating with you at {title}? Add their names on the event so we cook for them.",
+    "invite.email.intro": "{host} is cooking at {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is almost here – can you let us know if you're coming? It helps us prep the right amount.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} run the kitchen for {event}.",
+    "roundup.plan": "Service plan: {when} {details} {schedule} {still_to_sort} {rides} Come hungry."
+  }
+}

@@ -1,0 +1,1050 @@
+{
+  "slug": "truth-or-dare",
+  "subject_model": "shared_device",
+  "title": "Truth or Dare",
+  "icon": "🍾",
+  "category": "gathering",
+  "description": "Spin-the-bottle truth or dare for a room full of people and one phone going round the circle. Add everyone's name, spin the bottle – it lands pointed at a player – and they pick truth or dare before a prompt is drawn from the deck. Doing it earns a point, chickening out goes on the record, and the scoreboard and round history keep the receipts. Both decks are yours to edit before the first spin.",
+  "tags": [
+    "truth or dare",
+    "truth",
+    "dare",
+    "spin the bottle",
+    "bottle",
+    "spin",
+    "wheel",
+    "party",
+    "party game",
+    "game night",
+    "icebreaker",
+    "group",
+    "friends",
+    "sleepover",
+    "challenge",
+    "dares",
+    "forfeit",
+    "points",
+    "random",
+    "picker"
+  ],
+  "ast": {
+    "vibe": "bubblegum-pop",
+    "theme": {"heading_font": "Bungee Shade", "body_font": "Nunito"},
+    "state": {
+      "event_name": "Truth or Dare",
+      "players": [],
+      "truths": [
+        {
+          "id": "t1",
+          "text": "What's the most embarrassing thing you've done on a date?"
+        },
+        {
+          "id": "t2",
+          "text": "What's a secret talent nobody here knows about?"
+        },
+        {
+          "id": "t3",
+          "text": "What's the longest you've gone without showering?"
+        },
+        {
+          "id": "t4",
+          "text": "Who in this room would you trade lives with for a week?"
+        },
+        {
+          "id": "t5",
+          "text": "What's the last lie you told?"
+        },
+        {
+          "id": "t6",
+          "text": "What's your most-played guilty pleasure song?"
+        },
+        {
+          "id": "t7",
+          "text": "What's the weirdest thing you've eaten and pretended to like?"
+        },
+        {
+          "id": "t8",
+          "text": "What's the most childish thing you still do?"
+        },
+        {
+          "id": "t9",
+          "text": "Who was your first celebrity crush?"
+        },
+        {
+          "id": "t10",
+          "text": "What's the worst haircut you've ever had?"
+        },
+        {
+          "id": "t11",
+          "text": "What have you blamed on someone else that was entirely you?"
+        },
+        {
+          "id": "t12",
+          "text": "What would you delete from your phone before handing it to the person on your left?"
+        }
+      ],
+      "dares": [
+        {
+          "id": "d1",
+          "text": "Talk in an accent until your next turn."
+        },
+        {
+          "id": "d2",
+          "text": "Let the group post a status from your phone – they show you first."
+        },
+        {
+          "id": "d3",
+          "text": "Do your best runway walk across the room."
+        },
+        {
+          "id": "d4",
+          "text": "Sing everything you say until your next turn."
+        },
+        {
+          "id": "d5",
+          "text": "Let the player on your left restyle your hair."
+        },
+        {
+          "id": "d6",
+          "text": "Do 15 push-ups right now."
+        },
+        {
+          "id": "d7",
+          "text": "Speak only in questions until your next turn."
+        },
+        {
+          "id": "d8",
+          "text": "Imitate another player until someone guesses who."
+        },
+        {
+          "id": "d9",
+          "text": "Dance with no music for 30 seconds."
+        },
+        {
+          "id": "d10",
+          "text": "Show the group the last photo in your camera roll."
+        },
+        {
+          "id": "d11",
+          "text": "Wear your shirt backwards until the game ends."
+        },
+        {
+          "id": "d12",
+          "text": "Let the group choose your profile picture for 24 hours."
+        }
+      ],
+      "rounds": [],
+      "memories": [],
+      "marks": []
+    },
+    "local": {
+      "stage": "spin",
+      "current_player": "",
+      "current_kind": "",
+      "current_prompt": "",
+      "picked": "",
+      "new_player": "",
+      "new_truth": "",
+      "new_dare": ""
+    },
+    "actions": {
+      "bottle_landed": {
+        "type": "set_local_fields",
+        "fields": {
+          "current_player": "$action_payload",
+          "stage": "choose",
+          "current_kind": "",
+          "current_prompt": ""
+        }
+      },
+      "pick_truth": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "random_pick",
+            "source": "truths",
+            "target": "$local.picked"
+          },
+          {
+            "type": "set_local_fields",
+            "fields": {
+              "current_kind": "Truth",
+              "current_prompt": "$local.picked.text",
+              "stage": "do"
+            }
+          }
+        ]
+      },
+      "pick_dare": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "random_pick",
+            "source": "dares",
+            "target": "$local.picked"
+          },
+          {
+            "type": "set_local_fields",
+            "fields": {
+              "current_kind": "Dare",
+              "current_prompt": "$local.picked.text",
+              "stage": "do"
+            }
+          }
+        ]
+      },
+      "respin": {
+        "type": "set_local_fields",
+        "fields": {
+          "stage": "spin",
+          "current_player": "",
+          "current_kind": "",
+          "current_prompt": ""
+        }
+      },
+      "done": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_increment_field",
+            "target": "players",
+            "match_key": "name",
+            "match_value": "$local.current_player",
+            "field": "points",
+            "by": 1
+          },
+          {
+            "type": "array_push",
+            "target": "rounds",
+            "max_length": 100,
+            "value_source": {
+              "id": "$generate_id",
+              "player": "$local.current_player",
+              "kind": "$local.current_kind",
+              "prompt": "$local.current_prompt",
+              "result": "did it",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "+1 point 🏆",
+            "tone": "success"
+          },
+          {
+            "type": "set_local_fields",
+            "fields": {
+              "stage": "spin",
+              "current_player": "",
+              "current_kind": "",
+              "current_prompt": ""
+            }
+          }
+        ]
+      },
+      "chicken": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_increment_field",
+            "target": "players",
+            "match_key": "name",
+            "match_value": "$local.current_player",
+            "field": "passes",
+            "by": 1
+          },
+          {
+            "type": "array_push",
+            "target": "rounds",
+            "max_length": 100,
+            "value_source": {
+              "id": "$generate_id",
+              "player": "$local.current_player",
+              "kind": "$local.current_kind",
+              "prompt": "$local.current_prompt",
+              "result": "chickened out",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "🐔 Chickened out – it goes on the record.",
+            "tone": "warning"
+          },
+          {
+            "type": "set_local_fields",
+            "fields": {
+              "stage": "spin",
+              "current_player": "",
+              "current_kind": "",
+              "current_prompt": ""
+            }
+          }
+        ]
+      },
+      "add_player": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "players",
+            "clear_bind": "$local.new_player",
+            "value_source": {
+              "id": "$generate_id",
+              "name": "$local.new_player",
+              "points": 0,
+              "passes": 0
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "In the circle 🍾",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_player": {
+        "type": "array_remove",
+        "target": "players",
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "add_truth": {
+        "type": "array_push",
+        "target": "truths",
+        "clear_bind": "$local.new_truth",
+        "value_source": {
+          "id": "$generate_id",
+          "text": "$local.new_truth"
+        },
+        "toast": "Truth added to the deck."
+      },
+      "remove_truth": {
+        "type": "array_remove",
+        "target": "truths",
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "add_dare": {
+        "type": "array_push",
+        "target": "dares",
+        "clear_bind": "$local.new_dare",
+        "value_source": {
+          "id": "$generate_id",
+          "text": "$local.new_dare"
+        },
+        "toast": "Dare added to the deck."
+      },
+      "remove_dare": {
+        "type": "array_remove",
+        "target": "dares",
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "new_game": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_set_all_field",
+            "target": "players",
+            "field": "points",
+            "value": 0
+          },
+          {
+            "type": "array_set_all_field",
+            "target": "players",
+            "field": "passes",
+            "value": 0
+          },
+          {
+            "type": "array_clear",
+            "target": "rounds"
+          },
+          {
+            "type": "set_local_fields",
+            "fields": {
+              "stage": "spin",
+              "current_player": "",
+              "current_kind": "",
+              "current_prompt": ""
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Fresh game – points and the record wiped.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_marks": {
+        "type": "collection_query",
+        "collection": "marks",
+        "target": "marks",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "nav_to_setup": {
+        "type": "navigate",
+        "screen": "setup",
+        "open_to": "everyone"
+      }
+    },
+    "initial_screen": "play",
+    "pulse": "$state.rounds rounds played · $state.players in the circle",
+    "screens": {
+      "play": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Pass the phone",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name tonight's game",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Spin the bottle. Face your fate."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Setup",
+                "icon": "settings",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_setup"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The bottle",
+            "title": "Whose turn is it?",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "padding": "loose",
+                "children": [
+                  {
+                    "type": "SpinWheel",
+                    "variant": "bottle",
+                    "options_source": "$state.players",
+                    "action_id": "bottle_landed",
+                    "button_label": "Spin the bottle",
+                    "empty": {
+                      "icon": "🍾",
+                      "title": "Two players minimum",
+                      "subtitle": "Add everyone under Setup and come back."
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Match",
+            "value": "$local.stage",
+            "cases": {
+              "choose": {
+                "type": "Card",
+                "variant": "accent",
+                "padding": "loose",
+                "children": [
+                  {
+                    "type": "Heading",
+                    "level": 2,
+                    "align": "center",
+                    "content": "🍾 $local.current_player"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "lg",
+                    "align": "center",
+                    "content": "The bottle has spoken. Truth or dare?"
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "children": [
+                      {
+                        "type": "Button",
+                        "label": "Truth",
+                        "action_id": "pick_truth",
+                        "full_width": true,
+                        "size": "lg",
+                        "variant": "primary"
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Dare",
+                        "action_id": "pick_dare",
+                        "full_width": true,
+                        "size": "lg",
+                        "variant": "gradient"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Spin again instead",
+                    "action_id": "respin",
+                    "variant": "ghost",
+                    "full_width": true
+                  }
+                ]
+              },
+              "do": {
+                "type": "Card",
+                "variant": "accent",
+                "padding": "loose",
+                "children": [
+                  {
+                    "type": "Badge",
+                    "content": "$local.current_kind",
+                    "variant": "solid",
+                    "tone": "accent"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 3,
+                    "align": "center",
+                    "content": "$local.current_player, here it is:"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "xl",
+                    "align": "center",
+                    "weight": "bold",
+                    "content": "$local.current_prompt"
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "children": [
+                      {
+                        "type": "Button",
+                        "label": "Did it 💪",
+                        "action_id": "done",
+                        "full_width": true,
+                        "size": "lg",
+                        "variant": "primary"
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Chicken 🐔",
+                        "action_id": "chicken",
+                        "full_width": true,
+                        "size": "lg",
+                        "variant": "secondary",
+                        "confirm": "Chicken out? It goes on the permanent record."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Bragging rights",
+            "title": "Scoreboard",
+            "children": [
+              {
+                "type": "Leaderboard",
+                "source": "$state.players",
+                "group_by": "name",
+                "sum": "points",
+                "limit": 12,
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No points yet",
+                  "subtitle": "Points land here after the first completed dare."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The record",
+            "title": "Every round so far",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.rounds",
+                "iterator": "r",
+                "gap": "tight",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "paginate": 10,
+                "empty": {
+                  "icon": "play",
+                  "title": "No rounds yet",
+                  "subtitle": "Spin the bottle above to start the first one."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "🍾",
+                  "title": "$r.player – $r.kind",
+                  "subtitle": "$r.prompt",
+                  "trailing": "$r.result",
+                  "meta": "$r.at | relative_time"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name tonight's game",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The evidence",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Proof, mostly.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No evidence yet - somebody post it."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "Stick something on it - no typing needed.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "StickerWall",
+                "collection": "marks",
+                "data_source": "$state.marks",
+                "empty": "Nothing stuck on yet - go on."
+              }
+            ]
+          }
+        ]
+      },
+      "setup": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Before the first spin",
+            "title": "Players and decks",
+            "subtitle": "Everyone playing, plus every truth and dare – all of it editable."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The circle",
+            "title": "Players",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_player",
+                    "placeholder": "Player name",
+                    "expanded": true
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "icon": "plus",
+                    "variant": "secondary",
+                    "action_id": "add_player",
+                    "requires": [
+                      "$local.new_player"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.players",
+                "iterator": "p",
+                "gap": "tight",
+                "empty": {
+                  "icon": "users",
+                  "title": "Nobody's playing yet",
+                  "subtitle": "Add everyone brave enough in the box above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "user",
+                  "title": "$p.name",
+                  "subtitle": "$p.points done · $p.passes chickened",
+                  "actions": [
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "action_id": "remove_player",
+                      "action_payload": "$p.id",
+                      "confirm": "Take this player out of the circle?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Deck",
+            "title": "Truths",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_truth",
+                    "placeholder": "Add a truth question",
+                    "expanded": true
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "icon": "plus",
+                    "variant": "secondary",
+                    "action_id": "add_truth",
+                    "requires": [
+                      "$local.new_truth"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.truths",
+                "iterator": "t",
+                "gap": "tight",
+                "paginate": 12,
+                "empty": {
+                  "icon": "note",
+                  "title": "The truth deck is empty",
+                  "subtitle": "Add a question in the box above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "note",
+                  "title": "$t.text",
+                  "actions": [
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "action_id": "remove_truth",
+                      "action_payload": "$t.id",
+                      "confirm": "Take this truth out of the deck?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Deck",
+            "title": "Dares",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_dare",
+                    "placeholder": "Add a dare",
+                    "expanded": true
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "icon": "plus",
+                    "variant": "secondary",
+                    "action_id": "add_dare",
+                    "requires": [
+                      "$local.new_dare"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.dares",
+                "iterator": "d",
+                "gap": "tight",
+                "paginate": 12,
+                "empty": {
+                  "icon": "fire",
+                  "title": "The dare deck is empty",
+                  "subtitle": "Add a dare in the box above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "fire",
+                  "title": "$d.text",
+                  "actions": [
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "action_id": "remove_dare",
+                      "action_payload": "$d.id",
+                      "confirm": "Take this dare out of the deck?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Reset",
+            "title": "Start a new game",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "inset",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Zeroes everyone's points and chickens and clears the round history. The players and both decks stay."
+                  },
+                  {
+                    "type": "Button",
+                    "label": "New game",
+                    "icon": "refresh",
+                    "variant": "outlined",
+                    "tone": "danger",
+                    "action_id": "new_game",
+                    "confirm": "Wipe all points, chickens and the round history?"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_memories",
+      "load_marks"
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "truth-or-dare",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><rect x=\"24\" y=\"20\" width=\"12\" height=\"5\" rx=\"2.5\" fill=\"accent\" fill-opacity=\"0.55\" transform=\"rotate(-24 30 22)\"/><rect x=\"80\" y=\"52\" width=\"11\" height=\"4.5\" rx=\"2\" fill=\"accent2\" fill-opacity=\"0.5\" transform=\"rotate(38 85 54)\"/><rect x=\"40\" y=\"88\" width=\"13\" height=\"5\" rx=\"2.5\" fill=\"accent\" fill-opacity=\"0.4\" transform=\"rotate(14 46 90)\"/><circle cx=\"94\" cy=\"20\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"18\" cy=\"62\" r=\"2\" fill=\"accent\" fill-opacity=\"0.4\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M50 8 L58.8 39.2 L90 48 L58.8 56.8 L50 88 L41.2 56.8 L10 48 L41.2 39.2 Z\" fill=\"accent\" fill-opacity=\"0.7\"/><path d=\"M-6 18 L-2.48 30.48 L10 34 L-2.48 37.52 L-6 50 L-9.52 37.52 L-22 34 L-9.52 30.48 Z\" fill=\"accent2\" fill-opacity=\"0.5\"/><path d=\"M110 42 L114.4 57.6 L130 62 L114.4 66.4 L110 82 L105.6 66.4 L90 62 L105.6 57.6 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"50\" cy=\"48\" r=\"10\" fill=\"ink\" fill-opacity=\"0.18\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M150 8 L158.8 39.2 L190 48 L158.8 56.8 L150 88 L141.2 56.8 L110 48 L141.2 39.2 Z\" fill=\"accent\" fill-opacity=\"0.7\"/><path d=\"M94 18 L97.52 30.48 L110 34 L97.52 37.52 L94 50 L90.48 37.52 L78 34 L90.48 30.48 Z\" fill=\"accent2\" fill-opacity=\"0.5\"/><path d=\"M210 42 L214.4 57.6 L230 62 L214.4 66.4 L210 82 L205.6 66.4 L190 62 L205.6 57.6 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"150\" cy=\"48\" r=\"10\" fill=\"ink\" fill-opacity=\"0.18\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "event_playlist",
+      "rsvp_plus_ones"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Spin the bottle – {title} is {how_soon}",
+    "arc.d1": "⏰ Truth or dare? Decide soon – {title} is {how_soon}",
+    "arc.d7": "📅 Start working on your nerve – {title} is {how_soon}.",
+    "arc.wrap": "Nobody's getting those secrets back. Thank you for playing {title}",
+    "ask.early": "Joining the circle for {title}? Tap Going, Maybe or Can't so we know who's playing.",
+    "ask.halfway": "The bottle's waiting – are you coming to {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you join the circle?",
+    "asks.ask": "Truth time for {title} – can you answer “{question}” on the event? It helps us plan.",
+    "guests.ask": "Who are you bringing to {title}? Add their names on the event so they're in the spin.",
+    "invite.email.intro": "{host} is spinning the bottle at {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you let us know if you're coming to {title}? It helps us set up the circle.",
+    "roundup.plan": "The plan: {when} {details} {schedule} {still_to_sort} {rides} Choose wisely."
+  }
+}

@@ -1,0 +1,1449 @@
+{
+  "slug": "star-bank",
+  "subject_model": "roster_managed",
+  "title": "Summer Challenge",
+  "icon": "☀️",
+  "category": "series",
+  "description": "A whole-summer points challenge with a finish line everyone can see. Put the kids on the roster (no accounts needed), post the ways to earn – jobs, reading, swim laps, whatever counts this year – and every logged win pays points into that kid's balance and adds to one big family total racing a target you set. Points get spent in the prize shop through a guarded claim, so a balance can never go below zero, and the day the bar hits the target the whole challenge celebrates. A countdown runs to the last day of the summer, with a leaderboard, a ledger and an earned-versus-spent chart underneath.",
+  "tags": [
+    "summer challenge",
+    "summer",
+    "school holidays",
+    "holiday challenge",
+    "points challenge",
+    "reading challenge",
+    "family challenge",
+    "kids",
+    "chores",
+    "family",
+    "points",
+    "stars",
+    "goal",
+    "target",
+    "finish line",
+    "progress",
+    "leaderboard",
+    "rewards",
+    "prizes",
+    "prize shop",
+    "allowance",
+    "ledger",
+    "earn",
+    "spend"
+  ],
+  "ast": {
+    "vibe": "coastal-air",
+    "theme": {"heading_font": "Titan One", "body_font": "Nunito"},
+    "state": {
+      "event_name": "Summer Challenge",
+      "target": 500,
+      "members": [],
+      "chores": [],
+      "rewards": [
+        {
+          "id": "r1",
+          "title": "30 min screen time",
+          "cost": 20,
+          "emoji": "📱"
+        },
+        {
+          "id": "r2",
+          "title": "Ice cream trip",
+          "cost": 30,
+          "emoji": "🍦"
+        },
+        {
+          "id": "r3",
+          "title": "Pick movie night",
+          "cost": 40,
+          "emoji": "🎬"
+        },
+        {
+          "id": "r4",
+          "title": "Stay up 30 min late",
+          "cost": 50,
+          "emoji": "🌙"
+        },
+        {
+          "id": "r5",
+          "title": "Cash out",
+          "cost": 100,
+          "emoji": "💵"
+        }
+      ],
+      "ledger": [],
+      "memories": [],
+      "stars": []
+    },
+    "local": {
+      "earner": "",
+      "redeemer": "",
+      "draft_title": "",
+      "draft_points": 5,
+      "new_member": "",
+      "new_reward": "",
+      "new_reward_cost": "",
+      "target_draft": ""
+    },
+    "derived_keys": {
+      "points_earned": {
+        "from": "array_sum",
+        "source": "ledger",
+        "field": "amount",
+        "where": [
+          {
+            "field": "kind",
+            "op": "eq",
+            "value": "earn"
+          }
+        ]
+      },
+      "points_to_go": {
+        "from": "compute",
+        "expression": "$state.target - $state.points_earned"
+      },
+      "goal_reached": {
+        "from": "compute",
+        "expression": "$state.points_earned >= $state.target"
+      },
+      "stars_banked": {
+        "from": "array_sum",
+        "source": "members",
+        "field": "points"
+      },
+      "week_ledger": {
+        "from": "array_date_filter",
+        "source": "ledger",
+        "field": "at",
+        "window": "this_week"
+      },
+      "earned_this_week": {
+        "from": "array_sum",
+        "source": "week_ledger",
+        "field": "amount",
+        "where": [
+          {
+            "field": "kind",
+            "op": "eq",
+            "value": "earn"
+          }
+        ]
+      },
+      "spent_this_week": {
+        "from": "array_sum",
+        "source": "week_ledger",
+        "field": "amount",
+        "where": [
+          {
+            "field": "kind",
+            "op": "eq",
+            "value": "spend"
+          }
+        ]
+      }
+    },
+    "actions": {
+      "log_earn": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_increment_field",
+            "target": "members",
+            "match_key": "name",
+            "match_value": "$local.earner",
+            "field": "points",
+            "by": "$action_payload.points"
+          },
+          {
+            "type": "array_push",
+            "target": "ledger",
+            "value_source": {
+              "id": "$generate_id",
+              "who": "$local.earner",
+              "title": "$action_payload.title",
+              "kind": "earn",
+              "amount": "$action_payload.points",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "conditional",
+            "condition": "$state.points_earned >= $state.target",
+            "on_true": [
+              {
+                "type": "show_toast",
+                "message": "Logged – the target is already beaten, keep stacking.",
+                "tone": "success"
+              }
+            ],
+            "on_false": [
+              {
+                "type": "conditional",
+                "condition": "$state.points_earned + $action_payload.points >= $state.target",
+                "on_true": [
+                  {
+                    "type": "celebrate"
+                  },
+                  {
+                    "type": "show_toast",
+                    "message": "That's the target – challenge complete!",
+                    "tone": "success"
+                  }
+                ],
+                "on_false": [
+                  {
+                    "type": "show_toast",
+                    "message": "Logged – points in the bank.",
+                    "tone": "success"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "redeem": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "spend",
+            "target": "members",
+            "match_key": "name",
+            "match_value": "$local.redeemer",
+            "field": "points",
+            "cost": "$action_payload.cost",
+            "insufficient_message": "Not enough points in that balance yet."
+          },
+          {
+            "type": "array_push",
+            "target": "ledger",
+            "value_source": {
+              "id": "$generate_id",
+              "who": "$local.redeemer",
+              "title": "$action_payload.title",
+              "kind": "spend",
+              "amount": "$action_payload.cost",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "Claimed – go and enjoy it.",
+            "tone": "success"
+          }
+        ]
+      },
+      "grant_bonus": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_increment_field",
+            "target": "members",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "field": "points",
+            "by": 5
+          },
+          {
+            "type": "array_push",
+            "target": "ledger",
+            "value_source": {
+              "id": "$generate_id",
+              "who": "$action_payload.name",
+              "title": "Bonus from a parent",
+              "kind": "earn",
+              "amount": 5,
+              "at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "+5 points added.",
+            "tone": "success"
+          }
+        ]
+      },
+      "deduct_stars": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "spend",
+            "target": "members",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "field": "points",
+            "cost": 5,
+            "insufficient_message": "There aren't 5 points in that balance to take back."
+          },
+          {
+            "type": "array_push",
+            "target": "ledger",
+            "value_source": {
+              "id": "$generate_id",
+              "who": "$action_payload.name",
+              "title": "Deduction from a parent",
+              "kind": "spend",
+              "amount": 5,
+              "at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "−5 points taken back.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_chore": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "chores",
+            "value_source": {
+              "id": "$generate_id",
+              "title": "$local.draft_title",
+              "points": "$local.draft_points"
+            },
+            "clear_bind": "$local.draft_title"
+          },
+          {
+            "type": "show_toast",
+            "message": "Posted – that's another way to earn.",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_chore": {
+        "type": "array_remove",
+        "target": "chores",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "add_reward": {
+        "type": "array_push",
+        "target": "rewards",
+        "host_only": true,
+        "clear_bind": [
+          "$local.new_reward",
+          "$local.new_reward_cost"
+        ],
+        "value_source": {
+          "id": "$generate_id",
+          "title": "$local.new_reward",
+          "cost": "$local.new_reward_cost",
+          "emoji": "🎁"
+        }
+      },
+      "remove_reward": {
+        "type": "array_remove",
+        "target": "rewards",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "add_member": {
+        "type": "array_push",
+        "target": "members",
+        "host_only": true,
+        "clear_bind": "$local.new_member",
+        "value_source": {
+          "id": "$generate_id",
+          "kind": "subject",
+          "name": "$local.new_member",
+          "points": 0,
+          "goal_title": "",
+          "goal_cost": 0
+        }
+      },
+      "remove_member": {
+        "type": "array_remove",
+        "target": "members",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "rename_member": {
+        "type": "array_set_field",
+        "target": "members",
+        "match_value": "$action_payload.id",
+        "field": "name",
+        "value": "$action_payload.value",
+        "owner_only": true
+      },
+      "set_goal_title": {
+        "type": "array_set_field",
+        "target": "members",
+        "match_value": "$action_payload.id",
+        "field": "goal_title",
+        "value": "$action_payload.value",
+        "host_only": true
+      },
+      "set_goal_cost": {
+        "type": "array_set_field",
+        "target": "members",
+        "match_value": "$action_payload.id",
+        "field": "goal_cost",
+        "value": "$action_payload.value",
+        "host_only": true
+      },
+      "set_target": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "target",
+            "value_source": "$local.target_draft"
+          },
+          {
+            "type": "clear_state",
+            "target": "$local.target_draft"
+          },
+          {
+            "type": "show_toast",
+            "message": "New target set – the bar just rescaled.",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_stars": {
+        "type": "collection_query",
+        "collection": "stars",
+        "target": "stars",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "nav_to_rewards": {
+        "type": "navigate",
+        "screen": "rewards",
+        "open_to": "everyone"
+      },
+      "nav_to_bank": {
+        "type": "navigate",
+        "screen": "bank",
+        "open_to": "everyone"
+      },
+      "nav_to_family": {
+        "type": "navigate",
+        "screen": "family",
+        "open_to": "everyone"
+      }
+    },
+    "triggers": [
+      {
+        "when": "$state.goal_reached",
+        "do": [
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🏁 Target reached – the Summer Challenge is done."
+          }
+        ]
+      }
+    ],
+    "initial_screen": "challenge",
+    "pulse": "$state.points_earned of $state.target points earned",
+    "screens": {
+      "challenge": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Summer Challenge",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the challenge",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until the last day",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Prizes",
+                "icon": "gift",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_rewards"
+              },
+              {
+                "type": "Button",
+                "label": "Bank",
+                "icon": "star",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_bank"
+              },
+              {
+                "type": "Button",
+                "label": "Kids",
+                "icon": "users",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_family"
+              }
+            ]
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Heading",
+                    "level": 2,
+                    "content": "$state.points_earned points"
+                  },
+                  {
+                    "type": "Text",
+                    "tone": "muted",
+                    "content": "of $state.target"
+                  }
+                ]
+              },
+              {
+                "type": "ProgressBar",
+                "value": "$state.points_earned",
+                "max": "$state.target",
+                "tone": "accent",
+                "size": "lg"
+              },
+              {
+                "type": "StatRow",
+                "items": [
+                  {
+                    "label": "To go",
+                    "value": "$state.points_to_go",
+                    "icon": "target"
+                  },
+                  {
+                    "label": "This week",
+                    "value": "$state.earned_this_week",
+                    "icon": "trending_up"
+                  },
+                  {
+                    "label": "Unspent",
+                    "value": "$state.stars_banked",
+                    "icon": "star"
+                  },
+                  {
+                    "label": "Kids",
+                    "source": "$state.members",
+                    "icon": "users"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Banner",
+            "tone": "success",
+            "icon": "trophy",
+            "title": "Target reached!",
+            "content": "The family hit the number. Keep logging if you like – every point still counts toward the prize shop.",
+            "visible_when": "$state.goal_reached"
+          },
+          {
+            "type": "Card",
+            "variant": "inset",
+            "children": [
+              {
+                "type": "Text",
+                "weight": "bold",
+                "content": "Who's earning?"
+              },
+              {
+                "type": "Select",
+                "bind": "$local.earner",
+                "placeholder": "Pick a name",
+                "options_source": "$state.members",
+                "option_value": "name",
+                "option_label": "name"
+              },
+              {
+                "type": "Callout",
+                "icon": "users",
+                "content": "No names to pick yet – add the kids under Kids and they'll show up here.",
+                "hidden_when": "$state.members"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "On the board",
+            "title": "Ways to earn",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "These stay up all summer – log one every time it gets done and the points go straight to the chosen name."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.chores",
+                "iterator": "ch",
+                "gap": "snug",
+                "empty": {
+                  "icon": "check",
+                  "title": "Nothing to earn yet",
+                  "subtitle": "Open Post a way to earn below and add the first one."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "padding": "snug",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "stack_mobile": true,
+                      "children": [
+                        {
+                          "type": "Flex",
+                          "direction": "column",
+                          "gap": "xtight",
+                          "children": [
+                            {
+                              "type": "Text",
+                              "weight": "bold",
+                              "content": "$ch.title"
+                            },
+                            {
+                              "type": "Text",
+                              "size": "sm",
+                              "tone": "muted",
+                              "content": "Worth $ch.points points"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Flex",
+                          "direction": "row",
+                          "gap": "tight",
+                          "align": "center",
+                          "wrap": true,
+                          "children": [
+                            {
+                              "type": "Button",
+                              "label": "Log it",
+                              "icon": "plus",
+                              "variant": "primary",
+                              "size": "sm",
+                              "action_id": "log_earn",
+                              "action_payload": {
+                                "title": "$ch.title",
+                                "points": "$ch.points"
+                              },
+                              "requires": [
+                                "$local.earner"
+                              ]
+                            },
+                            {
+                              "type": "Button",
+                              "label": "Remove",
+                              "icon": "trash",
+                              "variant": "ghost",
+                              "size": "sm",
+                              "tone": "danger",
+                              "visible_when": "$context.is_host",
+                              "action_id": "remove_chore",
+                              "action_payload": "$ch.id",
+                              "confirm": "Take this off the board? The ledger keeps everything already earned."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Accordion",
+                "title": "➕ Post a way to earn",
+                "visible_when": "$context.is_host",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.draft_title",
+                    "label": "What counts",
+                    "placeholder": "e.g. Read for 20 minutes"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "Points it pays",
+                    "weight": "medium",
+                    "size": "sm"
+                  },
+                  {
+                    "type": "Stepper",
+                    "bind": "$local.draft_points",
+                    "min": 1,
+                    "max": 50,
+                    "step": 1
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Post it",
+                    "icon": "plus",
+                    "variant": "primary",
+                    "action_id": "add_chore",
+                    "requires": [
+                      "$local.draft_title"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the challenge",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The summer",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Everything that earned a star.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "Stick something on it.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "StickerWall",
+                "collection": "stars",
+                "data_source": "$state.stars",
+                "empty": "Nothing stuck on yet - go on."
+              }
+            ]
+          }
+        ]
+      },
+      "rewards": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Prize shop",
+            "title": "Spend your points",
+            "subtitle": "Pick who's spending, then claim – the bank refuses anything they can't afford."
+          },
+          {
+            "type": "Select",
+            "bind": "$local.redeemer",
+            "label": "Who's spending?",
+            "options_source": "$state.members",
+            "option_value": "name",
+            "option_label": "name"
+          },
+          {
+            "type": "Callout",
+            "icon": "users",
+            "content": "No names to pick yet – add the kids under Kids and they'll show up here.",
+            "hidden_when": "$state.members"
+          },
+          {
+            "type": "List",
+            "data_source": "$state.rewards",
+            "iterator": "rw",
+            "gap": "snug",
+            "empty": {
+              "icon": "gift",
+              "title": "The shelf is bare",
+              "subtitle": "Open Stock the shop below to add the first prize."
+            },
+            "template": {
+              "type": "ListRow",
+              "icon": "$rw.emoji",
+              "title": "$rw.title",
+              "trailing": "$rw.cost pts",
+              "actions": [
+                {
+                  "label": "Claim",
+                  "action_id": "redeem",
+                  "action_payload": {
+                    "title": "$rw.title",
+                    "cost": "$rw.cost"
+                  },
+                  "confirm": "Spend these points from the chosen kid's balance?"
+                },
+                {
+                  "icon": "trash",
+                  "label": "Remove",
+                  "tone": "danger",
+                  "action_id": "remove_reward",
+                  "action_payload": "$rw.id",
+                  "visible_when": "$context.is_host",
+                  "confirm": "Take this prize out of the shop?"
+                }
+              ]
+            }
+          },
+          {
+            "type": "Accordion",
+            "title": "➕ Stock the shop",
+            "visible_when": "$context.is_host",
+            "children": [
+              {
+                "type": "TextInput",
+                "bind": "$local.new_reward",
+                "placeholder": "Prize name"
+              },
+              {
+                "type": "NumberInput",
+                "bind": "$local.new_reward_cost",
+                "placeholder": "Point cost",
+                "min": 1
+              },
+              {
+                "type": "Button",
+                "label": "Add prize",
+                "icon": "plus",
+                "variant": "secondary",
+                "action_id": "add_reward",
+                "requires": [
+                  "$local.new_reward",
+                  "$local.new_reward_cost"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "bank": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Balances & ledger",
+            "title": "The bank",
+            "subtitle": "$state.stars_banked points unspent across everyone, and every line of how they got there."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Savings goals",
+            "title": "Who's saving up",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.members",
+                "iterator": "mem",
+                "gap": "snug",
+                "empty": {
+                  "icon": "users",
+                  "title": "No savers yet",
+                  "subtitle": "Add the kids under Kids and their balances appear here."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "content": "$mem.name"
+                        },
+                        {
+                          "type": "Text",
+                          "content": "$mem.points pts",
+                          "weight": "bold",
+                          "tone": "accent"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "visible_when": "$mem.goal_title",
+                      "content": "Saving for $mem.goal_title · $mem.goal_cost pts"
+                    },
+                    {
+                      "type": "ProgressBar",
+                      "value": "$mem.points",
+                      "max": "$mem.goal_cost",
+                      "tone": "success",
+                      "visible_when": "$mem.goal_title"
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "hidden_when": "$mem.goal_title",
+                      "content": "No goal set – a parent can add one under Kids."
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "This week",
+            "title": "Earned vs spent",
+            "children": [
+              {
+                "type": "Chart",
+                "variant": "bar",
+                "height": 240,
+                "series": [
+                  {
+                    "label": "Earned",
+                    "source": "$state.week_ledger",
+                    "where": [
+                      {
+                        "field": "kind",
+                        "op": "eq",
+                        "value": "earn"
+                      }
+                    ],
+                    "group_by": "who",
+                    "sum": "amount",
+                    "tone": "success"
+                  },
+                  {
+                    "label": "Spent",
+                    "source": "$state.week_ledger",
+                    "where": [
+                      {
+                        "field": "kind",
+                        "op": "eq",
+                        "value": "spend"
+                      }
+                    ],
+                    "group_by": "who",
+                    "sum": "amount",
+                    "tone": "warning"
+                  }
+                ],
+                "empty": {
+                  "icon": "chart",
+                  "title": "Nothing logged this week",
+                  "subtitle": "Logged wins and claimed prizes fill this in."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "All summer",
+            "title": "Points earned",
+            "children": [
+              {
+                "type": "Leaderboard",
+                "source": "$state.ledger",
+                "where": [
+                  {
+                    "field": "kind",
+                    "op": "eq",
+                    "value": "earn"
+                  }
+                ],
+                "group_by": "who",
+                "sum": "amount",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No points earned yet",
+                  "subtitle": "The board fills in the first time someone taps Log it."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "History",
+            "title": "The ledger",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.ledger",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "filter": {
+                  "key": "who"
+                },
+                "iterator": "tx",
+                "gap": "tight",
+                "paginate": 15,
+                "empty": {
+                  "icon": "receipt",
+                  "title": "No transactions yet",
+                  "subtitle": "Every earn and spend lands here, newest first."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "receipt",
+                  "title": "$tx.title",
+                  "subtitle": "$tx.who · $tx.at | relative_time",
+                  "trailing": "$tx.amount pts",
+                  "trailing_badge": "$tx.kind",
+                  "tone_source": "$tx.kind",
+                  "tone_map": {
+                    "earn": "success",
+                    "spend": "warning",
+                    "_default": "neutral"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "family": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Parent controls",
+            "title": "Kids",
+            "subtitle": "Balances move as wins get logged. Rename anyone, set what they're saving for, and hand out or take back points."
+          },
+          {
+            "type": "List",
+            "data_source": "$state.members",
+            "iterator": "mem",
+            "gap": "tight",
+            "empty": {
+              "icon": "users",
+              "title": "No kids on the roster",
+              "subtitle": "Type a name in the box below to add the first one."
+            },
+            "template": {
+              "type": "Card",
+              "variant": "surface",
+              "padding": "snug",
+              "children": [
+                {
+                  "type": "Flex",
+                  "direction": "row",
+                  "justify": "between",
+                  "align": "center",
+                  "children": [
+                    {
+                      "type": "EditInline",
+                      "value": "$mem.name",
+                      "action_id": "rename_member",
+                      "field": "name",
+                      "payload": {
+                        "id": "$mem.id"
+                      },
+                      "variant": "h4",
+                      "placeholder": "Name"
+                    },
+                    {
+                      "type": "Text",
+                      "content": "$mem.points pts",
+                      "weight": "bold",
+                      "tone": "accent"
+                    }
+                  ]
+                },
+                {
+                  "type": "Flex",
+                  "direction": "row",
+                  "gap": "snug",
+                  "align": "center",
+                  "wrap": true,
+                  "visible_when": "$context.is_host",
+                  "children": [
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "content": "Saving for"
+                    },
+                    {
+                      "type": "EditInline",
+                      "value": "$mem.goal_title",
+                      "action_id": "set_goal_title",
+                      "field": "goal_title",
+                      "payload": {
+                        "id": "$mem.id"
+                      },
+                      "size": "sm",
+                      "placeholder": "What are they saving for?"
+                    },
+                    {
+                      "type": "EditInline",
+                      "value": "$mem.goal_cost",
+                      "action_id": "set_goal_cost",
+                      "field": "goal_cost",
+                      "payload": {
+                        "id": "$mem.id"
+                      },
+                      "size": "sm",
+                      "placeholder": "Point cost"
+                    }
+                  ]
+                },
+                {
+                  "type": "Flex",
+                  "direction": "row",
+                  "gap": "tight",
+                  "align": "center",
+                  "wrap": true,
+                  "visible_when": "$context.is_host",
+                  "children": [
+                    {
+                      "type": "Button",
+                      "label": "+5 bonus",
+                      "icon": "plus",
+                      "variant": "secondary",
+                      "size": "sm",
+                      "action_id": "grant_bonus",
+                      "action_payload": {
+                        "id": "$mem.id",
+                        "name": "$mem.name"
+                      }
+                    },
+                    {
+                      "type": "Button",
+                      "label": "Take back 5",
+                      "icon": "minus",
+                      "variant": "ghost",
+                      "size": "sm",
+                      "tone": "warning",
+                      "action_id": "deduct_stars",
+                      "action_payload": {
+                        "id": "$mem.id",
+                        "name": "$mem.name"
+                      },
+                      "confirm": "Take 5 points back off this balance?"
+                    },
+                    {
+                      "type": "Button",
+                      "label": "Remove",
+                      "icon": "trash",
+                      "variant": "ghost",
+                      "size": "sm",
+                      "tone": "danger",
+                      "action_id": "remove_member",
+                      "action_payload": "$mem.id",
+                      "confirm": "Remove this kid from the challenge? Their ledger history stays."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "type": "Card",
+            "variant": "inset",
+            "visible_when": "$context.is_host",
+            "children": [
+              {
+                "type": "Text",
+                "weight": "bold",
+                "content": "Add a kid"
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_member",
+                    "placeholder": "Name…"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "icon": "plus",
+                    "variant": "secondary",
+                    "action_id": "add_member",
+                    "requires": [
+                      "$local.new_member"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Owner only",
+            "title": "The finish line",
+            "visible_when": "$context.is_host",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "Text",
+                    "content": "Target: $state.target points for the whole family",
+                    "weight": "bold"
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "align": "center",
+                    "wrap": true,
+                    "children": [
+                      {
+                        "type": "NumberInput",
+                        "bind": "$local.target_draft",
+                        "placeholder": "New target",
+                        "min": 1
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Set target",
+                        "variant": "secondary",
+                        "action_id": "set_target",
+                        "requires": [
+                          "$local.target_draft"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "NextUp",
+                    "title": "Last day",
+                    "empty": "No last day – the chart runs until you close it. Setting one in Settings puts a countdown on the page."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_memories",
+      "load_stars"
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "star-bank",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M30 20 L33 29 L42 32 L33 35 L30 44 L27 35 L18 32 L27 29 Z\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M90 80 L92 87 L99 89 L92 91 L90 98 L88 91 L81 89 L88 87 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"92\" cy=\"28\" r=\"1.8\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"26\" cy=\"92\" r=\"1.8\" fill=\"accent2\" fill-opacity=\"0.32\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M50 8 L58.8 39.2 L90 48 L58.8 56.8 L50 88 L41.2 56.8 L10 48 L41.2 39.2 Z\" fill=\"accent\" fill-opacity=\"0.7\"/><path d=\"M-6 18 L-2.48 30.48 L10 34 L-2.48 37.52 L-6 50 L-9.52 37.52 L-22 34 L-9.52 30.48 Z\" fill=\"accent2\" fill-opacity=\"0.5\"/><path d=\"M110 42 L114.4 57.6 L130 62 L114.4 66.4 L110 82 L105.6 66.4 L90 62 L105.6 57.6 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"50\" cy=\"48\" r=\"10\" fill=\"ink\" fill-opacity=\"0.18\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M150 8 L158.8 39.2 L190 48 L158.8 56.8 L150 88 L141.2 56.8 L110 48 L141.2 39.2 Z\" fill=\"accent\" fill-opacity=\"0.7\"/><path d=\"M94 18 L97.52 30.48 L110 34 L97.52 37.52 L94 50 L90.48 37.52 L78 34 L90.48 30.48 Z\" fill=\"accent2\" fill-opacity=\"0.5\"/><path d=\"M210 42 L214.4 57.6 L230 62 L214.4 66.4 L210 82 L205.6 66.4 L190 62 L205.6 57.6 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"150\" cy=\"48\" r=\"10\" fill=\"ink\" fill-opacity=\"0.18\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "scheduled",
+      "reminders",
+      "spin_wheel"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.round_wrap": "Stars counted. That's this {round_label} of {title} done",
+    "arc.series_wrap.last": "That's {title} over – thank you for every star earned.",
+    "arc.series_wrap.rounds": "{title} is done – {rounds} {rounds_label} of stars, and that's the lot. Well done, everyone.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us keep score.",
+    "invite.email.intro": "{host} is running {title} and wants you on the team – {date_and_time} {place}. No account needed – tap below to join in.",
+    "met.amount": "We did it – {title} is at {total}! Well done and thank you, every one of you who earned a star.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} keep the stars counted for {event}."
+  }
+}

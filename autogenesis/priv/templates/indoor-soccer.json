@@ -1,0 +1,470 @@
+{
+  "slug": "indoor-soccer",
+  "title": "Indoor Soccer",
+  "icon": "⚽",
+  "category": "series",
+  "lifecycle": "recurring",
+  "lifecycle_param": "weekly:tue",
+  "subject_model": "open_guests",
+  "description": "The booked hour, every week – five-a-side, futsal, an indoor kickabout. The pitch is paid for whether or not you turn up, so the page counts who is in against the number you need, splits the hire between whoever plays, and keeps a subs list for the weeks people drop out. No forecast, because it is indoors.",
+  "tags": [
+    "indoor soccer",
+    "five a side",
+    "5 a side",
+    "futsal",
+    "football",
+    "soccer",
+    "kickabout",
+    "astro",
+    "pitch",
+    "weekly game",
+    "subs",
+    "sports hall",
+    "hire"
+  ],
+  "motif_variant": "ground",
+  "motif": {
+    "id": "indoor-soccer",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M60 30 l14 10 l-5 17 h-18 l-5 -17 z\" fill=\"accent\" fill-opacity=\"0.18\"/><path d=\"M0 90 h120\" stroke=\"accent2\" stroke-width=\"0.8\" stroke-opacity=\"0.2\" fill=\"none\"/><circle cx=\"20\" cy=\"20\" r=\"1.4\" fill=\"ink\" fill-opacity=\"0.14\"/><circle cx=\"100\" cy=\"100\" r=\"1.4\" fill=\"ink\" fill-opacity=\"0.14\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><circle cx=\"50\" cy=\"48\" r=\"25\" fill=\"accent\" fill-opacity=\"0.2\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.42\"/><path d=\"M50 32 l12 9 l-4.5 14 h-15 l-4.5 -14 z\" fill=\"ink\" fill-opacity=\"0.4\"/><path d=\"M50 23 v9 M27 44 l11 -3 M73 44 l-11 -3 M39 71 l4 -16 M61 71 l-4 -16\" stroke=\"ink\" stroke-width=\"1.1\" stroke-opacity=\"0.3\" fill=\"none\"/><path d=\"M14 86 h72 M14 86 v-12 h72 v12\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.5\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><circle cx=\"150\" cy=\"48\" r=\"25\" fill=\"accent\" fill-opacity=\"0.2\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.42\"/><path d=\"M150 32 l12 9 l-4.5 14 h-15 l-4.5 -14 z\" fill=\"ink\" fill-opacity=\"0.4\"/><path d=\"M150 23 v9 M127 44 l11 -3 M173 44 l-11 -3 M139 71 l4 -16 M161 71 l-4 -16\" stroke=\"ink\" stroke-width=\"1.1\" stroke-opacity=\"0.3\" fill=\"none\"/><path d=\"M114 86 h72 M114 86 v-12 h72 v12\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.5\"/></g>"
+      }
+    ]
+  },
+  "ast": {
+    "vibe": "stadium-bold",
+    "theme": {"heading_font": "Anton", "body_font": "Barlow"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "Tuesday Five-a-side",
+      "pitch": "Pitch is booked and paid for either way. Ten of us makes a proper game.",
+      "venue_line": "Eastside Sports Hall, pitch 2",
+      "hire_cost": "£60 for the hour",
+      "needed": 10,
+      "kit_note": "Bring a light shirt and a dark one. No metal studs on the boards – trainers or astro only.",
+      "questions": [],
+      "headcount": 0,
+      "memories": []
+    },
+    "local": {},
+    "derived_keys": {},
+    "pulse": "$state.headcount playing · needs $state.needed",
+    "epochs": {
+      "collections": [
+        "questions"
+      ],
+      "label": "week"
+    },
+    "on_mount": [
+      "load_questions",
+      "load_memories"
+    ],
+    "actions": {
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "set_needed": {
+        "type": "update_state",
+        "target": "needed",
+        "host_only": true,
+        "plan": true,
+        "value_source": "$action_payload.value"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "The weekly game",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the game",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the game…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until kick-off",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "NextUp",
+            "title": "Next game"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The pitch",
+            "title": "Where we play",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Where",
+                    "value": "$state.venue_line",
+                    "visible_when": "!$context.is_owner"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.venue_line",
+                "value": "$state.venue_line",
+                "placeholder": "Which hall, which pitch…",
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Are you playing?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Playing?",
+                "headcount_target": "headcount",
+                "note_label": "Anything we should know? (only we see it)",
+                "empty": "Nobody's in yet – be the first."
+              },
+              {
+                "type": "ProgressBar",
+                "value": "$state.headcount",
+                "max": "$state.needed",
+                "tone": "accent",
+                "size": "lg"
+              },
+              {
+                "type": "Text",
+                "content": "Short of the number? The waitlist fills the gaps when somebody drops out.",
+                "tone": "muted",
+                "size": "sm"
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "visible_when": "$context.is_host",
+                "children": [
+                  {
+                    "type": "Text",
+                    "content": "How many for a game?",
+                    "size": "sm"
+                  },
+                  {
+                    "type": "Stepper",
+                    "bind": "$state.needed",
+                    "min": 2,
+                    "max": 30,
+                    "write_action": "set_needed"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The hire",
+            "title": "Splitting the pitch",
+            "role": "money",
+            "children": [
+              {
+                "type": "Callout",
+                "icon": "💵",
+                "title": "$state.hire_cost",
+                "content": "Split between whoever plays on the night – it comes out cheaper the more of us there are."
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.hire_cost",
+                "value": "$state.hire_cost",
+                "placeholder": "What the hour costs…",
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Bring",
+            "title": "What to turn up with",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.kit_note",
+                "tone": "muted",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.kit_note",
+                "value": "$state.kit_note",
+                "placeholder": "Kit, boots, anything else…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "role": "updates",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "data_source": "$state.questions",
+                "placeholder": "Ask anything…",
+                "empty": {
+                  "icon": "help",
+                  "title": "No questions yet",
+                  "subtitle": "Ask and the host answers here for everyone."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the game",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Week in, week out",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The pitch, the teams, whatever the score ended up.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "mimi_ideas": {
+    "cards": [
+      "waitlist_cap",
+      "settle_up",
+      "scoreboard",
+      "reminders"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Kick-off soon – {title} is {how_soon}",
+    "arc.d1": "⏰ Boots in the bag – {title} is {how_soon}",
+    "arc.d7": "📅 Keep the night free – {title} is {how_soon}.",
+    "arc.round_wrap": "Good game, everyone. That's this {round_label} of {title} played",
+    "arc.series_wrap.last": "That was the last {title} – thanks for every run, tackle and pass.",
+    "arc.series_wrap.rounds": "That's the final whistle on {title} – {rounds} {rounds_label} played, and that's the lot. Thanks for turning up.",
+    "ask.early": "Are you playing at {title}? Tap Going, Maybe or Can't so we know if we've got enough for a game.",
+    "ask.halfway": "We're counting boots – are you playing {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you playing?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us sort the teams.",
+    "guests.ask": "Who are you bringing to {title}? Add their names on the event so they make the teamsheet.",
+    "invite.email.intro": "{host} is getting a game together for {title} – {date_and_time} {place}. No account needed – tap below to say if you're playing.",
+    "maybes.ask": "{title} is close – can you let us know if you're playing? It helps us make up the numbers.",
+    "met.headcount": "{title} is on – we've got enough players. Thanks for saying yes, see you on the pitch.",
+    "nudge.reminder": "For the game – {commitments}. {when} {details}",
+    "roundup.plan": "Matchday plan: {when} {details} {schedule} {still_to_sort} {rides} See you at kick-off.",
+    "transport.ask": "Driving to the pitch? {short} still need a lift to {title} – if you've a spare seat, say so on the event."
+  },
+  "samples": [
+    "venue_line"
+  ]
+}

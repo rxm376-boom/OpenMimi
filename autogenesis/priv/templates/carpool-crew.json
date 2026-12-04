@@ -1,0 +1,1189 @@
+{
+  "slug": "carpool-crew",
+  "subject_model": "own_devices",
+  "title": "Carpool Crew",
+  "icon": "🚗",
+  "category": "day_of",
+  "description": "The school run, shared: a next-ride hero with a countdown, seat claims so everyone knows who's riding along, and a driver rotation whose head is always whose turn it is – tap Pass the keys and the roster advances. Riders claim one seat per run, drivers mark a run covered, and a rides-given leaderboard with a who's-owed tally keeps the turns honest. Drivers added from the crew's members carry their member id, so the 7:30am you're-driving reminder actually reaches them.",
+  "tags": [
+    "carpool",
+    "driving",
+    "pickup",
+    "rotation",
+    "school",
+    "school run",
+    "commute",
+    "schedule",
+    "rides",
+    "family",
+    "calendar",
+    "seats",
+    "fairness",
+    "leaderboard",
+    "countdown",
+    "reminder",
+    "remind",
+    "notify",
+    "member",
+    "roster",
+    "turns",
+    "whose turn"
+  ],
+  "ast": {
+    "vibe": "clean-slate",
+    "theme": {
+      "heading_font": "Manrope",
+      "body_font": "Inter"
+    },
+    "state": {
+      "event_name": "The 3pm Run",
+      "drivers": [],
+      "pickups": [],
+      "seat_claims": [],
+      "memories": []
+    },
+    "local": {
+      "draft_destination": "",
+      "draft_driver": "",
+      "draft_at": "",
+      "draft_seats": 3,
+      "new_driver": "",
+      "new_member": ""
+    },
+    "derived_keys": {
+      "total_pickups": {
+        "from": "array_count",
+        "source": "pickups"
+      },
+      "done_count": {
+        "from": "array_count_where",
+        "source": "pickups",
+        "match_key": "done",
+        "match_value": true
+      },
+      "week_pickups": {
+        "from": "array_date_filter",
+        "source": "pickups",
+        "field": "at",
+        "window": "this_week"
+      },
+      "week_total": {
+        "from": "array_count",
+        "source": "week_pickups"
+      },
+      "week_done": {
+        "from": "array_count_where",
+        "source": "week_pickups",
+        "match_key": "done",
+        "match_value": true
+      },
+      "claims_by_pickup": {
+        "from": "array_group_count",
+        "source": "seat_claims",
+        "key": "pickup_id"
+      },
+      "pickups_claimed": {
+        "from": "array_lookup_field",
+        "source": "pickups",
+        "lookup_source": "claims_by_pickup",
+        "lookup_key": "label",
+        "source_key": "id",
+        "bring": "value",
+        "as": "claimed",
+        "default": 0
+      },
+      "pickups_riding": {
+        "from": "array_annotate_exists",
+        "source": "pickups_claimed",
+        "lookup_source": "seat_claims",
+        "lookup_key": "pickup_id",
+        "source_key": "id",
+        "as": "im_riding",
+        "lookup_where": [
+          {
+            "field": "user_id",
+            "op": "eq",
+            "value": "$context.caller_id"
+          }
+        ]
+      },
+      "pickups_enriched": {
+        "from": "row_compute",
+        "source": "pickups_riding",
+        "fields": {
+          "seats_left": "$item.seats - $item.claimed"
+        }
+      },
+      "upcoming_pickups": {
+        "from": "array_date_filter",
+        "source": "pickups_enriched",
+        "field": "at",
+        "window": "upcoming"
+      },
+      "sorted_upcoming": {
+        "from": "array_sort",
+        "source": "upcoming_pickups",
+        "sort_by": "at",
+        "order": "asc"
+      },
+      "next_ride": {
+        "from": "array_first",
+        "source": "sorted_upcoming"
+      },
+      "up_next": {
+        "from": "array_first",
+        "source": "drivers"
+      },
+      "turns_by_driver": {
+        "from": "array_group_count",
+        "source": "pickups",
+        "where": [
+          {
+            "field": "done",
+            "op": "eq",
+            "value": true
+          }
+        ],
+        "key": "driver"
+      },
+      "rides_taken": {
+        "from": "array_group_count",
+        "source": "seat_claims",
+        "key": "user_name"
+      },
+      "drivers_with_given": {
+        "from": "array_lookup_field",
+        "source": "drivers",
+        "lookup_source": "turns_by_driver",
+        "lookup_key": "label",
+        "source_key": "name",
+        "bring": "value",
+        "as": "given",
+        "default": 0
+      },
+      "drivers_with_taken": {
+        "from": "array_lookup_field",
+        "source": "drivers_with_given",
+        "lookup_source": "rides_taken",
+        "lookup_key": "label",
+        "source_key": "name",
+        "bring": "value",
+        "as": "taken",
+        "default": 0
+      },
+      "driver_balance": {
+        "from": "row_compute",
+        "source": "drivers_with_taken",
+        "fields": {
+          "balance": "$item.given - $item.taken"
+        }
+      },
+      "today_pickups": {
+        "from": "array_date_filter",
+        "source": "pickups",
+        "field": "at",
+        "window": "today"
+      },
+      "next_undone_today": {
+        "from": "array_find",
+        "source": "today_pickups",
+        "match_key": "done",
+        "match_value": false
+      },
+      "next_driver_row": {
+        "from": "array_find",
+        "source": "drivers",
+        "match_key": "name",
+        "match_value": "$state.next_undone_today.driver"
+      },
+      "show_reminder": {
+        "from": "all_of",
+        "conditions": [
+          "$state.next_driver_row.member_id"
+        ]
+      }
+    },
+    "schemas": {
+      "pickups": {
+        "fields": {
+          "destination": "text",
+          "driver": "text",
+          "at": "datetime",
+          "seats": "number",
+          "done": "boolean",
+          "lat": "number",
+          "lon": "number"
+        }
+      },
+      "seat_claims": {
+        "fields": {
+          "pickup_id": "text",
+          "user_id": "text",
+          "user_name": "text",
+          "at": "datetime"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_pickups": {
+        "type": "collection_query",
+        "collection": "pickups",
+        "target": "pickups",
+        "order_by": "at",
+        "order": "asc"
+      },
+      "load_claims": {
+        "type": "collection_query",
+        "collection": "seat_claims",
+        "target": "seat_claims"
+      },
+      "go_add": {
+        "type": "navigate",
+        "screen": "add"
+      },
+      "add_pickup": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "pickups",
+            "value_source": {
+              "destination": "$action_payload.destination",
+              "driver": "$action_payload.driver",
+              "at": "$action_payload.at",
+              "seats": "$action_payload.seats",
+              "lat": "$action_payload.lat",
+              "lon": "$action_payload.lon",
+              "done": false
+            },
+            "clear_bind": [
+              "$local.draft_destination",
+              "$local.draft_at"
+            ]
+          },
+          {
+            "type": "navigate",
+            "screen": "schedule"
+          },
+          {
+            "type": "show_toast",
+            "message": "Pickup added 🚗",
+            "tone": "success"
+          }
+        ]
+      },
+      "toggle_pickup": {
+        "type": "collection_toggle_field",
+        "collection": "pickups",
+        "match_value": "$action_payload",
+        "field": "done"
+      },
+      "take_over": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_update",
+            "collection": "pickups",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "update_payload": {
+              "driver": "$context.caller_name"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "You've got it – thanks! 🙌",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_pickup": {
+        "type": "collection_delete",
+        "own_only": true,
+        "collection": "pickups",
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "claim_seat": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_upsert",
+            "collection": "seat_claims",
+            "match": {
+              "pickup_id": "$action_payload",
+              "user_id": "$context.caller_id"
+            },
+            "value_source": {
+              "pickup_id": "$action_payload",
+              "user_id": "$context.caller_id",
+              "user_name": "$context.caller_name",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Seat claimed – you're on this run 🪑",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_seat": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "seat_claims",
+            "match": {
+              "pickup_id": "$action_payload",
+              "user_id": "$context.caller_id"
+            },
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Seat freed up.",
+            "tone": "info"
+          }
+        ]
+      },
+      "rotate_drivers": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_rotate",
+            "target": "drivers"
+          },
+          {
+            "type": "show_toast",
+            "message": "Keys passed – next driver is up.",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_driver": {
+        "type": "array_push",
+        "target": "drivers",
+        "unique_by": "name",
+        "clear_bind": "$local.new_driver",
+        "value_source": {
+          "id": "$generate_id",
+          "name": "$local.new_driver",
+          "member_id": ""
+        }
+      },
+      "add_driver_member": {
+        "type": "array_push",
+        "target": "drivers",
+        "unique_by": "member_id",
+        "clear_bind": "$local.new_member",
+        "value_source": {
+          "id": "$generate_id",
+          "member_id": "$local.new_member",
+          "name": "$member.$local.new_member.name"
+        }
+      },
+      "rename_driver": {
+        "type": "array_set_field",
+        "target": "drivers",
+        "match_value": "$action_payload.id",
+        "field": "$action_payload.field",
+        "value": "$action_payload.value"
+      },
+      "remove_driver": {
+        "type": "array_remove",
+        "target": "drivers",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "owner_only": true
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_crew": {
+        "type": "navigate",
+        "screen": "crew",
+        "open_to": "everyone"
+      },
+      "remind_driver": {
+        "type": "notify",
+        "to": "$state.next_driver_row.member_id",
+        "message": "🚗 Carpool: you're on pickup duty today – $state.next_undone_today.destination."
+      }
+    },
+    "on_mount": [
+      "load_pickups",
+      "load_claims",
+      "load_memories"
+    ],
+    "initial_screen": "schedule",
+    "pulse": "$state.week_done of $state.week_total rides covered this week",
+    "claims": {
+      "source": "pickups",
+      "item": "destination",
+      "needed": "seats",
+      "via": {
+        "source": "seat_claims",
+        "key": "pickup_id",
+        "who": "user_name",
+        "who_key": "user_id"
+      }
+    },
+    "agenda": {
+      "source": "pickups",
+      "at": "at",
+      "title": "destination"
+    },
+    "screens": {
+      "schedule": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "relaxed",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Carpool crew",
+                "tone": "accent"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.event_name",
+                "bind": "$state.event_name",
+                "variant": "h2",
+                "placeholder": "Name this carpool"
+              },
+              {
+                "type": "HeroCard",
+                "eyebrow": "Next ride",
+                "title": "$state.next_ride.destination",
+                "subtitle": "$state.next_ride.driver drives · $state.next_ride.at | date:long",
+                "badge": "$state.next_ride.seats_left seats left",
+                "tone": "accent",
+                "show": "$state.next_ride.id"
+              },
+              {
+                "type": "Countdown",
+                "to": "$state.next_ride.at",
+                "label": "until wheels roll",
+                "tone": "accent",
+                "show": "$state.next_ride.id"
+              },
+              {
+                "type": "EmptyState",
+                "icon": "car",
+                "title": "No rides on the books",
+                "subtitle": "Tap Add pickup, bottom right, to put the week's runs on the board.",
+                "empty_when": "$state.next_ride.id"
+              }
+            ]
+          },
+          {
+            "type": "Alert",
+            "tone": "info",
+            "title": "Today's pickup",
+            "content": "$state.next_undone_today.driver is on pickup duty for $state.next_undone_today.destination.",
+            "visible_when": "$state.show_reminder"
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Crew",
+                "icon": "users",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_crew"
+              }
+            ]
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "This week",
+                "value": "$state.week_total",
+                "caption": "$state.week_done already covered",
+                "icon": "calendar"
+              },
+              {
+                "label": "Covered",
+                "value": "$state.done_count",
+                "caption": "of $state.total_pickups runs",
+                "icon": "check_circle"
+              },
+              {
+                "label": "Drivers",
+                "source": "$state.drivers",
+                "caption": "in the rotation",
+                "icon": "users"
+              }
+            ]
+          },
+          {
+            "type": "ProgressBar",
+            "value": "$state.done_count",
+            "max": "$state.total_pickups",
+            "tone": "accent"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Coming up",
+            "title": "The schedule",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.sorted_upcoming",
+                "iterator": "pu",
+                "gap": "normal",
+                "empty": {
+                  "icon": "car",
+                  "title": "Nothing on the schedule",
+                  "subtitle": "Tap Add pickup, bottom right, to add the week's runs."
+                },
+                "template": {
+                  "type": "Card",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "expanded": true,
+                          "content": "$pu.destination"
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "$pu.driver",
+                          "tone": "accent"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "content": "$pu.at | date:long · $pu.at | relative_time"
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "content": "🪑 $pu.claimed of $pu.seats seats claimed · $pu.seats_left left"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "gap": "snug",
+                      "wrap": true,
+                      "children": [
+                        {
+                          "type": "Button",
+                          "label": "Claim a seat",
+                          "icon": "plus",
+                          "variant": "secondary",
+                          "size": "sm",
+                          "action_id": "claim_seat",
+                          "action_payload": "$pu.id",
+                          "hidden_when": "$pu.im_riding"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Give up my seat",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "action_id": "unclaim_seat",
+                          "action_payload": "$pu.id",
+                          "visible_when": "$pu.im_riding"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Mark covered",
+                          "icon": "check",
+                          "variant": "primary",
+                          "size": "sm",
+                          "action_id": "toggle_pickup",
+                          "action_payload": "$pu.id",
+                          "hidden_when": "$pu.done"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Covered – undo",
+                          "icon": "refresh",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "success",
+                          "action_id": "toggle_pickup",
+                          "action_payload": "$pu.id",
+                          "visible_when": "$pu.done"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "I'll take it",
+                          "variant": "subtle",
+                          "size": "sm",
+                          "action_id": "take_over",
+                          "action_payload": "$pu",
+                          "hidden_when": "$pu.done"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Remove",
+                          "icon": "trash",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "action_id": "remove_pickup",
+                          "action_payload": "$pu.id",
+                          "confirm": "Remove this pickup? Seat claims on it go too."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Fab",
+            "icon": "plus",
+            "label": "Add pickup",
+            "tone": "accent",
+            "action_id": "go_add"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Month view",
+            "title": "Calendar",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Every run the crew has on the books."
+              },
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Calendar",
+                    "variant": "month",
+                    "data_source": "$state.pickups",
+                    "date_field": "at",
+                    "title": "destination",
+                    "subtitle": "driver"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The run",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The car, the queue, whatever happened at the services.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "crew": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "The crew",
+            "title": "Whose turn it is",
+            "subtitle": "The roster is the rotation – the driver on top has the keys next."
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "show": "$state.up_next.id",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "wrap": true,
+                "gap": "snug",
+                "children": [
+                  {
+                    "type": "Flex",
+                    "direction": "column",
+                    "gap": "xtight",
+                    "expanded": true,
+                    "children": [
+                      {
+                        "type": "Overline",
+                        "content": "Up next",
+                        "tone": "accent"
+                      },
+                      {
+                        "type": "Heading",
+                        "level": 3,
+                        "content": "$state.up_next.name"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Pass the keys",
+                    "icon": "refresh",
+                    "variant": "primary",
+                    "action_id": "rotate_drivers",
+                    "confirm": "Move the rotation on to the next driver?"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Passing the keys sends the driver on top to the back of the roster."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Fair share",
+            "title": "Rides given",
+            "children": [
+              {
+                "type": "Leaderboard",
+                "data_source": "$state.turns_by_driver",
+                "me": "$context.caller_name",
+                "empty": {
+                  "icon": "flag",
+                  "title": "No runs covered yet",
+                  "subtitle": "Mark a pickup covered to start the count."
+                }
+              }
+            ],
+            "role": "transport"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The tally",
+            "title": "Who's owed a break",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Rides driven minus rides ridden along. Positive means the crew owes them – hand them the couch, not the keys."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.driver_balance",
+                "iterator": "db",
+                "gap": "tight",
+                "empty": {
+                  "icon": "scale",
+                  "title": "No drivers yet",
+                  "subtitle": "Add the crew below and the tally starts itself."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "car",
+                  "title": "$db.name",
+                  "subtitle": "$db.given driven · $db.taken ridden along",
+                  "trailing": "$db.balance",
+                  "tone": "accent"
+                }
+              }
+            ],
+            "role": "transport"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Roster",
+            "title": "Who's driving, in turn order",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.drivers",
+                "iterator": "dr",
+                "gap": "snug",
+                "empty": {
+                  "icon": "users",
+                  "title": "No drivers yet",
+                  "subtitle": "Add the first one in the card below – pick them from your members so reminders reach them."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "padding": "snug",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "EditInline",
+                          "value": "$dr.name",
+                          "action_id": "rename_driver",
+                          "field": "name",
+                          "payload": {
+                            "id": "$dr.id"
+                          },
+                          "variant": "h4",
+                          "placeholder": "Driver name"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Remove",
+                          "icon": "trash",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "show": "$context.is_owner",
+                          "action_id": "remove_driver",
+                          "action_payload": "$dr.id",
+                          "confirm": "Remove this driver? Their past runs stay counted."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "xs",
+                      "tone": "muted",
+                      "content": "🔔 Linked – the morning reminder reaches them.",
+                      "show": "$dr.member_id"
+                    },
+                    {
+                      "type": "Text",
+                      "size": "xs",
+                      "tone": "muted",
+                      "content": "Not on Mimi yet – they can't be reminded. Re-add them from members once they join.",
+                      "show": "!$dr.member_id"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Card",
+                "children": [
+                  {
+                    "type": "Text",
+                    "weight": "bold",
+                    "content": "Add a driver"
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "align": "center",
+                    "children": [
+                      {
+                        "type": "MemberPicker",
+                        "bind": "$local.new_member",
+                        "placeholder": "Pick someone from the crew…",
+                        "expanded": true
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Add",
+                        "icon": "plus",
+                        "variant": "secondary",
+                        "action_id": "add_driver_member",
+                        "requires": [
+                          "$local.new_member"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Text",
+                    "size": "xs",
+                    "tone": "muted",
+                    "content": "Members get the 7:30am you're-driving reminder. Someone not on Mimi yet? Add them by name and re-add them from members later."
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "align": "center",
+                    "children": [
+                      {
+                        "type": "TextInput",
+                        "bind": "$local.new_driver",
+                        "placeholder": "Name…",
+                        "expanded": true
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Add by name",
+                        "icon": "plus",
+                        "variant": "ghost",
+                        "action_id": "add_driver",
+                        "requires": [
+                          "$local.new_driver"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "role": "transport"
+          }
+        ]
+      },
+      "add": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "New pickup",
+            "title": "Add a run",
+            "subtitle": "Where, when, who's driving, and how many seats are going spare."
+          },
+          {
+            "type": "FormCard",
+            "submit": "add_pickup",
+            "submit_label": "Add pickup",
+            "fields": [
+              {
+                "bind": "$local.draft_destination",
+                "key": "destination",
+                "label": "Destination",
+                "type": "place",
+                "placeholder": "Where to? (e.g. the elementary school)",
+                "required": true,
+                "lat_field": "lat",
+                "lon_field": "lon"
+              },
+              {
+                "bind": "$local.draft_driver",
+                "key": "driver",
+                "label": "Driver",
+                "type": "select",
+                "options_source": "$state.drivers",
+                "option_value": "name",
+                "option_label": "name"
+              },
+              {
+                "bind": "$local.draft_at",
+                "key": "at",
+                "label": "When",
+                "type": "date",
+                "placeholder": "Pick a day & time"
+              },
+              {
+                "bind": "$local.draft_seats",
+                "key": "seats",
+                "label": "Passenger seats",
+                "type": "number",
+                "placeholder": "3"
+              },
+              {
+                "key": "lat",
+                "type": "number",
+                "hidden": true
+              },
+              {
+                "key": "lon",
+                "type": "number",
+                "hidden": true
+              }
+            ]
+          },
+          {
+            "type": "Callout",
+            "icon": "info",
+            "content": "Not sure who to put down? The Crew tab shows whose turn it is and who's driven least."
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    },
+    "scheduled_actions": [
+      {
+        "id": "morning_driver_nudge",
+        "action_id": "remind_driver",
+        "at_minute": 450,
+        "only_if": "$state.next_driver_row.member_id"
+      }
+    ]
+  },
+  "motif": {
+    "id": "carpool-crew",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M40 30 L60 30 L140 100 L-40 100 Z\" fill=\"ink\" fill-opacity=\"0.16\"/><path d=\"M50 32 L50 100\" stroke=\"accent\" stroke-width=\"3.5\" stroke-opacity=\"0.75\" stroke-dasharray=\"10 8\" fill=\"none\"/><path d=\"M40 30 L-40 100 M60 30 L140 100\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.45\" fill=\"none\"/><path d=\"M0 30 h100\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.55\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M140 30 L160 30 L240 100 L60 100 Z\" fill=\"ink\" fill-opacity=\"0.16\"/><path d=\"M150 32 L150 100\" stroke=\"accent\" stroke-width=\"3.5\" stroke-opacity=\"0.75\" stroke-dasharray=\"10 8\" fill=\"none\"/><path d=\"M140 30 L60 100 M160 30 L240 100\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.45\" fill=\"none\"/><path d=\"M0 30 h300\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.55\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "notify_someone",
+      "map_pick"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.commitments": "For the next run – {commitments}. Thank you!",
+    "arc.d0": "🎉 Keys ready – {title} is {how_soon}",
+    "arc.d1": "⏰ Seatbelts ready – {title} is {how_soon}",
+    "arc.d7": "📅 Heads up for the drivers – {title} is {how_soon}.",
+    "ask.early": "Riding with us for {title}? Tap Going, Maybe or Can't so the drivers know who to expect.",
+    "ask.halfway": "Are you riding along for {title}? The drivers would love to know.",
+    "ask.last": "Last call for {title} – {closes}. Are you riding?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It keeps the runs straight.",
+    "invite.email.intro": "{host} wants you in on {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} keep {event} running on time.",
+    "nudge.reminder": "Heads up for the run – {commitments}. {when} {details}",
+    "transport.ask": "{short} still need a seat for {title} – if you're driving with room to spare, say so on the event."
+  }
+}

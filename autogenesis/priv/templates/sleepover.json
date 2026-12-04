@@ -1,0 +1,606 @@
+{
+  "slug": "sleepover",
+  "title": "Sleepover",
+  "icon": "🌛",
+  "category": "gathering",
+  "subject_model": "open_guests",
+  "description": "The night everyone stays over – a birthday sleepover, a cousins' weekend, a stay-the-night after the party. Parents say yes and tell you what time they're collecting, so drop-off and pick-up stop being twelve separate messages. A list of what still needs bringing, the plan for the evening, and a Q&A so the same question is answered once.",
+  "tags": [
+    "sleepover",
+    "slumber party",
+    "stay over",
+    "overnight",
+    "stay the night",
+    "kids sleepover",
+    "pyjama party",
+    "pajama party",
+    "cousins",
+    "drop off",
+    "pick up",
+    "parents"
+  ],
+  "motif_variant": "ground",
+  "motif": {
+    "id": "sleepover",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M20 84 q20 -28 40 0 t40 0\" stroke=\"accent\" stroke-width=\"1\" stroke-opacity=\"0.25\" fill=\"none\"/><circle cx=\"30\" cy=\"30\" r=\"1.8\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"88\" cy=\"20\" r=\"1.2\" fill=\"accent2\" fill-opacity=\"0.35\"/><circle cx=\"66\" cy=\"46\" r=\"1\" fill=\"ink\" fill-opacity=\"0.2\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M74 20 a26 26 0 1 0 14 30 a20 20 0 0 1 -14 -30 z\" fill=\"accent\" fill-opacity=\"0.55\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.3\"/><circle cx=\"26\" cy=\"26\" r=\"2.2\" fill=\"accent2\" fill-opacity=\"0.8\"/><circle cx=\"40\" cy=\"14\" r=\"1.4\" fill=\"accent2\" fill-opacity=\"0.6\"/><circle cx=\"16\" cy=\"44\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.6\"/><path d=\"M8 88 h84\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.5\" fill=\"none\"/><path d=\"M18 88 v-10 h64 v10\" fill=\"accent\" fill-opacity=\"0.16\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.3\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M174 20 a26 26 0 1 0 14 30 a20 20 0 0 1 -14 -30 z\" fill=\"accent\" fill-opacity=\"0.55\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.3\"/><circle cx=\"126\" cy=\"26\" r=\"2.2\" fill=\"accent2\" fill-opacity=\"0.8\"/><circle cx=\"140\" cy=\"14\" r=\"1.4\" fill=\"accent2\" fill-opacity=\"0.6\"/><circle cx=\"116\" cy=\"44\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.6\"/><path d=\"M20 88 h260\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.5\" fill=\"none\"/><path d=\"M118 88 v-10 h64 v10\" fill=\"accent\" fill-opacity=\"0.16\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.3\"/></g>"
+      }
+    ]
+  },
+  "ast": {
+    "vibe": "warm-journal",
+    "theme": {"heading_font": "Sniglet", "body_font": "Nunito"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "The Sleepover",
+      "pitch": "Pizza, a film and far too little sleep.",
+      "place_line": "14 Rowan Street",
+      "pickup_line": "Drop-off from 5.30. Collection any time after 9 in the morning.",
+      "evening_note": "Film at eight, lights out (in theory) at eleven. Bring a sleeping bag and a pillow.",
+      "kit": [
+        {
+          "id": "k1",
+          "item": "The film",
+          "needed": 1
+        },
+        {
+          "id": "k2",
+          "item": "Popcorn",
+          "needed": 2
+        },
+        {
+          "id": "k3",
+          "item": "A spare mattress",
+          "needed": 1
+        }
+      ],
+      "packed": [],
+      "questions": [],
+      "headcount": 0,
+      "memories": []
+    },
+    "local": {
+      "line_draft": ""
+    },
+    "schemas": {
+      "packed": {
+        "fields": {
+          "kit_id": "text",
+          "name": "text",
+          "user_id": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {},
+    "pulse": "$state.headcount staying over",
+    "claims": {
+      "source": "kit",
+      "item": "item",
+      "needed": "needed",
+      "via": {
+        "source": "packed",
+        "key": "kit_id",
+        "who": "name",
+        "who_key": "user_id"
+      }
+    },
+    "on_mount": [
+      "load_packed",
+      "load_questions",
+      "load_memories"
+    ],
+    "actions": {
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "add_line": {
+        "type": "array_push",
+        "target": "kit",
+        "host_only": true,
+        "clear_bind": "$local.line_draft",
+        "toast": "Added",
+        "value_source": {
+          "id": "$generate_id",
+          "item": "$local.line_draft",
+          "needed": 1
+        }
+      },
+      "load_packed": {
+        "type": "collection_query",
+        "collection": "packed",
+        "target": "packed",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "claim_line": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "packed",
+            "value_source": {
+              "kit_id": "$action_payload.kit_id",
+              "name": "$context.caller_name",
+              "user_id": "$context.caller_id"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Got it – that's yours.",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_line": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "packed",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Off your list.",
+            "tone": "info"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Staying over",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the night",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the night…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until drop-off",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where",
+            "title": "Drop-off and collection",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Where",
+                    "value": "$state.place_line",
+                    "visible_when": "!$context.is_owner"
+                  },
+                  {
+                    "label": "Times",
+                    "value": "$state.pickup_line",
+                    "visible_when": "!$context.is_owner"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.place_line",
+                "value": "$state.place_line",
+                "placeholder": "Add the address…",
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.pickup_line",
+                "value": "$state.pickup_line",
+                "placeholder": "Drop-off and collection times…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Are they coming?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Coming?",
+                "headcount_target": "headcount",
+                "note_label": "Anything we should know? (only we see it)",
+                "asks": [
+                  {
+                    "key": "collection",
+                    "label": "What time are you collecting them?",
+                    "kind": "choice",
+                    "options": [
+                      "Straight after breakfast",
+                      "Late morning",
+                      "Around lunchtime",
+                      "I'll message you"
+                    ],
+                    "required": true
+                  },
+                  {
+                    "key": "walking",
+                    "label": "Are they happy to walk home with the others?",
+                    "kind": "yes_no"
+                  }
+                ],
+                "empty": "Nobody's answered yet – be the first."
+              },
+              {
+                "type": "Text",
+                "content": "The collection time is just so we know roughly when the house empties – nobody's holding you to it.",
+                "tone": "muted",
+                "size": "sm"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Between you",
+            "title": "What we still need",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.kit",
+                "iterator": "i",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "➕",
+                  "title": "$i.item",
+                  "trailing": "$i._have of $i.needed",
+                  "progress": "$i._fill",
+                  "trailing_badge": "Covered",
+                  "badge_when": "$i._full",
+                  "action_id": "claim_line",
+                  "action_payload": {
+                    "kit_id": "$i.id"
+                  }
+                },
+                "empty": {
+                  "icon": "check_circle",
+                  "title": "Nothing left to bring",
+                  "subtitle": "Everything on the list has someone against it."
+                }
+              },
+              {
+                "type": "List",
+                "data_source": "$state.packed",
+                "iterator": "b",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "📦",
+                  "title": "$b.name",
+                  "subtitle": "$b._item",
+                  "actions": [
+                    {
+                      "label": "Not bringing it",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "unclaim_line",
+                      "action_payload": "$b.id",
+                      "confirm": "Take this off the list?"
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "inventory",
+                  "title": "Nothing claimed yet",
+                  "subtitle": "Tap something above and your name goes against it."
+                }
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "visible_when": "$context.is_host",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.line_draft",
+                    "placeholder": "Something else we need…"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "action_id": "add_line",
+                    "variant": "secondary",
+                    "disabled_when_empty": "$local.line_draft"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The evening",
+            "title": "How the night runs",
+            "role": "schedule",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.evening_note",
+                "tone": "muted",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.evening_note",
+                "value": "$state.evening_note",
+                "placeholder": "The plan for the evening…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "role": "updates",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "data_source": "$state.questions",
+                "placeholder": "Ask anything…",
+                "empty": {
+                  "icon": "help",
+                  "title": "No questions yet",
+                  "subtitle": "Ask and the host answers here for everyone."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the night",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Photos from the sleepover",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The blanket fort, the film nobody finished, breakfast.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "Nothing yet – add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "mimi_ideas": {
+    "cards": [
+      "poll",
+      "day_of",
+      "spin_wheel"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d1": "Pack your toothbrush"
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Pillow fort time – {title} is {how_soon}",
+    "arc.d1": "⏰ Pack the toothbrush – {title} is {how_soon}",
+    "arc.d7": "📅 Pyjamas at the ready – {title} is {how_soon}.",
+    "arc.wrap": "A little sleepy, a lot of fun. Thank you for sending them along to {title}",
+    "ask.early": "Can your little one come to {title}? Tap Going, Maybe or Can't so we can plan beds and breakfast.",
+    "ask.halfway": "We'd love them to come – will they be joining {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will they be staying over?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us look after everyone.",
+    "guests.ask": "Who's coming to stay at {title}? Add their names on the event so there's a bed for everyone.",
+    "invite.email.intro": "{host} would love to have yours stay for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you let us know if they're coming to {title}? It helps us plan the night.",
+    "roundup.plan": "Sleepover plan: {when} {details} {schedule} {still_to_sort} {rides} We'll take good care of them.",
+    "transport.ask": "{short} still need a lift to {title} – if you're doing the drop-off with a spare seat, say so on the event."
+  },
+  "samples": [
+    "place_line"
+  ]
+}

@@ -1,0 +1,484 @@
+{
+  "slug": "shell-series",
+  "title": "Series",
+  "icon": "🔁",
+  "category": "series",
+  "subject_model": "open_guests",
+  "description": "The platform's starting page for something that repeats: the band, when the next one is, what happens each time, and the RSVP. No epochs declaration – per-round state is a real decision about what resets, and a wrong one is worse than none; the desk proposes it. ONE-PASS shell, cloned by the create path, never offered in the gallery.",
+  "copy_slots": [
+    "event_name",
+    "pitch"
+  ],
+  "tags": [
+    "shell"
+  ],
+  "ast": {
+    "initial_screen": "home",
+    "vibe": "warm-journal",
+    "local": {
+      "new_item": ""
+    },
+    "state": {
+      "event_name": "The regular",
+      "pitch": "Same crew, every time. Say if you're in for the next one.",
+      "headcount": 0,
+      "each_time": [
+        {
+          "id": "e1",
+          "label": "Somewhere to be"
+        },
+        {
+          "id": "e2",
+          "label": "Someone to bring something"
+        },
+        {
+          "id": "e3",
+          "label": "Something to do"
+        }
+      ],
+      "shelf": []
+    },
+    "derived_keys": {
+      "each_time_count": {
+        "from": "array_count",
+        "source": "each_time"
+      },
+      "run_files": {
+        "from": "array_filter",
+        "source": "shelf",
+        "match_key": "kind",
+        "match_value": "file"
+      }
+    },
+    "pulse": "$state.headcount in for the next one",
+    "actions": {
+      "add_each_time": {
+        "type": "array_push",
+        "target": "each_time",
+        "host_only": true,
+        "clear_bind": [
+          "$local.new_item"
+        ],
+        "toast": "Added",
+        "value_source": {
+          "id": "$generate_id",
+          "label": "$local.new_item"
+        }
+      },
+      "remove_each_time": {
+        "type": "array_remove",
+        "target": "each_time",
+        "host_only": true,
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "load_shelf": {
+        "type": "collection_query",
+        "collection": "shelf",
+        "target": "shelf",
+        "open_to": "everyone"
+      },
+      "add_file": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "shelf",
+            "value_source": {
+              "url": "$local.handout_url",
+              "kind": "file",
+              "name": "$local.handout_name",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.handout_url",
+              "$local.handout_name"
+            ]
+          },
+          {
+            "type": "collection_query",
+            "collection": "shelf",
+            "target": "shelf",
+            "open_to": "everyone"
+          },
+          {
+            "type": "show_toast",
+            "message": "Kept for next round.",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "surface",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "start",
+                "children": [
+                  {
+                    "type": "Match",
+                    "value": "$context.event.phase",
+                    "cases": {
+                      "during": {
+                        "type": "Flex",
+                        "direction": "column",
+                        "align": "start",
+                        "children": [
+                          {
+                            "type": "Overline",
+                            "align": "left",
+                            "tone": "neutral",
+                            "content": "It's on today",
+                            "visible_when": "$context.event.date"
+                          },
+                          {
+                            "type": "Overline",
+                            "align": "left",
+                            "tone": "neutral",
+                            "content": "It comes back around",
+                            "hidden_when": "$context.event.date"
+                          }
+                        ]
+                      },
+                      "after": {
+                        "type": "Overline",
+                        "align": "left",
+                        "tone": "neutral",
+                        "content": "That was the last one"
+                      }
+                    },
+                    "default": {
+                      "type": "Overline",
+                      "align": "left",
+                      "tone": "neutral",
+                      "content": "It comes back around"
+                    }
+                  },
+                  {
+                    "type": "EditInline",
+                    "variant": "display",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name it",
+                    "align": "left"
+                  },
+                  {
+                    "type": "EditInline",
+                    "multiline": true,
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line from the host…",
+                    "align": "left"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "left",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "left",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  },
+                  {
+                    "type": "Rsvp",
+                    "title": "In for the next one?",
+                    "headcount_target": "headcount",
+                    "note_label": "Anything the host should know?",
+                    "empty": "Nobody has answered yet – be the first.",
+                    "show_list": true,
+                    "preset": "compact"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Edit what it takes",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "type": "Section",
+            "role": "schedule",
+            "eyebrow": "Next one",
+            "title": "When it is",
+            "children": [
+              {
+                "type": "NextUp",
+                "title": "The next one",
+                "empty": "No rhythm set yet – setting one puts the next date on the page and on everyone's rail."
+              }
+            ],
+            "treatment": "accent"
+          },
+          {
+            "type": "Section",
+            "role": "stuff",
+            "eyebrow": "Every time",
+            "title": "What it takes",
+            "children": [
+              {
+                "type": "List",
+                "gap": "tight",
+                "iterator": "e",
+                "data_source": "$state.each_time",
+                "empty": {
+                  "icon": "plus",
+                  "title": "Nothing listed yet",
+                  "subtitle": "Say what each one needs with Edit what it takes – guests see it the moment it has something."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "check_circle",
+                  "title": "$e.label"
+                }
+              }
+            ],
+            "visible_when": "$state.each_time || $context.is_host",
+            "treatment": "paper"
+          },
+          {
+            "type": "Section",
+            "role": "location",
+            "eyebrow": "Day of",
+            "title": "When and where",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "When",
+                    "value": "$context.event.when"
+                  },
+                  {
+                    "label": "Where",
+                    "value": "$context.event.venue"
+                  },
+                  {
+                    "label": "Per person",
+                    "value": "$context.event.cost | currency"
+                  },
+                  {
+                    "label": "Getting in",
+                    "value": "$context.event.arrival_note"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.locked_line",
+                "visible_when": "$context.event.locked_line"
+              },
+              {
+                "type": "Map",
+                "height": 220,
+                "markers": "$context.event.markers",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "The place is still being decided.",
+                "hidden_when": "$context.event.venue"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Thanks for coming"
+                  },
+                  {
+                    "type": "EditInline",
+                    "variant": "display",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name it",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Every round so far",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "This one builds up. Every time it comes around, whatever gets added stays here.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoDrop"
+              },
+              {
+                "type": "AttachmentList",
+                "data_source": "$state.run_files",
+                "empty": {
+                  "icon": "folder",
+                  "title": "Nothing kept yet",
+                  "subtitle": "The running scores, the rota, anything that carries between rounds."
+                }
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.handout_name",
+                "placeholder": "What is it? (e.g. Running scores)"
+              },
+              {
+                "type": "FileInput",
+                "accept": "file",
+                "bind": "$local.handout_url",
+                "label": "Add a file"
+              },
+              {
+                "type": "Button",
+                "label": "Keep it",
+                "variant": "secondary",
+                "action_id": "add_file",
+                "visible_when": "$local.handout_url"
+              }
+            ],
+            "treatment": "paper"
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Host tools",
+            "title": "What it takes",
+            "subtitle": "What every one of these needs."
+          },
+          {
+            "type": "Section",
+            "role": "stuff",
+            "eyebrow": "Every time",
+            "title": "What it takes",
+            "children": [
+              {
+                "type": "TextInput",
+                "bind": "$local.new_item",
+                "label": "Add something",
+                "placeholder": "A room, a ball, a rota…"
+              },
+              {
+                "type": "Button",
+                "label": "Add",
+                "variant": "primary",
+                "action_id": "add_each_time"
+              },
+              {
+                "type": "List",
+                "gap": "tight",
+                "iterator": "me",
+                "data_source": "$state.each_time",
+                "empty": {
+                  "icon": "plus",
+                  "title": "Nothing yet",
+                  "subtitle": "Add the first thing above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$me.label",
+                  "actions": [
+                    {
+                      "action_id": "remove_each_time",
+                      "action_payload": "$me.id",
+                      "icon": "close",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "confirm": "Remove it?"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "shelf": {
+        "fields": {
+          "url": "image",
+          "kind": "text",
+          "name": "text",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_shelf"
+    ],
+    "theme": {
+      "heading_font": "Playfair Display",
+      "body_font": "Lato"
+    }
+  }
+}

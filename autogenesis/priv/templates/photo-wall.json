@@ -1,0 +1,834 @@
+{
+  "slug": "photo-wall",
+  "subject_model": "own_devices",
+  "title": "Photo Wall",
+  "icon": "📸",
+  "category": "gathering",
+  "description": "The shared photo wall for the occasion everyone was at – the wedding, the trip, the birthday weekend. Guests post shots with a caption, react with one emoji each (one reaction per person per photo, enforced server-side), and talk under any photo in a threaded comment view. A highlights tab floats this month's most-loved shots to the top and shows who's been feeding the wall, and everyone deletes only their own posts while the host can clear anything. The reference pattern for any member-generated content feed with reactions and comments.",
+  "tags": [
+    "photos",
+    "photo",
+    "pictures",
+    "gallery",
+    "album",
+    "shared album",
+    "photo wall",
+    "wall",
+    "share",
+    "group",
+    "friends",
+    "family",
+    "wedding",
+    "trip",
+    "party",
+    "feed",
+    "memories",
+    "upload",
+    "reactions",
+    "comments",
+    "highlights",
+    "social"
+  ],
+  "ast": {
+    "vibe": "gallery-white",
+    "theme": {"heading_font": "Italiana", "body_font": "Jost"},
+    "state": {
+      "event_name": "The photo wall",
+      "wall_note": "Everything anyone shot, in one place. Post yours, react to your favorites, and argue in the comments.",
+      "photos": [],
+      "reactions": [],
+      "comments": []
+    },
+    "local": {
+      "caption": "",
+      "photo_url": "",
+      "selected_photo_id": ""
+    },
+    "derived_keys": {
+      "newest_first": {
+        "from": "array_sort",
+        "source": "photos",
+        "key": "created_at",
+        "order": "desc"
+      },
+      "my_photo_count": {
+        "from": "array_count_where",
+        "source": "photos",
+        "match_key": "created_by",
+        "match_value": "$context.caller_id"
+      },
+      "reaction_counts": {
+        "from": "array_group_count",
+        "source": "reactions",
+        "key": "post_id"
+      },
+      "comment_counts": {
+        "from": "array_group_count",
+        "source": "comments",
+        "key": "post_id"
+      },
+      "feed_reacted": {
+        "from": "array_lookup_field",
+        "source": "newest_first",
+        "lookup_source": "reaction_counts",
+        "source_key": "id",
+        "lookup_key": "label",
+        "bring": "value",
+        "as": "react_count",
+        "default": 0
+      },
+      "feed_full": {
+        "from": "array_lookup_field",
+        "source": "feed_reacted",
+        "lookup_source": "comment_counts",
+        "source_key": "id",
+        "lookup_key": "label",
+        "bring": "value",
+        "as": "comment_count",
+        "default": 0
+      },
+      "month_photos": {
+        "from": "array_date_filter",
+        "source": "feed_reacted",
+        "field": "created_at",
+        "window": "this_month"
+      },
+      "highlights": {
+        "from": "array_top_n",
+        "source": "month_photos",
+        "field": "react_count",
+        "n": 3,
+        "order": "desc"
+      },
+      "selected_photo": {
+        "from": "array_find",
+        "source": "photos",
+        "match_key": "id",
+        "match_value": "$local.selected_photo_id"
+      }
+    },
+    "schemas": {
+      "photos": {
+        "fields": {
+          "caption": "text",
+          "image_url": "image",
+          "posted_by": "text",
+          "reactions_enabled": "boolean"
+        }
+      },
+      "comments": {
+        "fields": {
+          "post_id": "text",
+          "parent_id": "text",
+          "name": "text",
+          "body": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_photos": {
+        "type": "collection_query",
+        "collection": "photos",
+        "target": "photos"
+      },
+      "load_reactions": {
+        "type": "collection_query",
+        "collection": "reactions",
+        "target": "reactions"
+      },
+      "load_comments": {
+        "type": "collection_query",
+        "collection": "comments",
+        "target": "comments"
+      },
+      "add_photo": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "photos",
+            "value_source": {
+              "image_url": "$local.photo_url",
+              "caption": "$local.caption",
+              "posted_by": "$context.caller_name",
+              "reactions_enabled": true
+            },
+            "clear_bind": [
+              "$local.photo_url",
+              "$local.caption"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Up on the wall 📸",
+            "tone": "success"
+          }
+        ]
+      },
+      "react_to_photo": {
+        "type": "react",
+        "collection": "reactions",
+        "post_id": "$action_payload.post_id",
+        "emoji": "$action_payload.emoji"
+      },
+      "toggle_reactions": {
+        "type": "collection_toggle_field",
+        "collection": "photos",
+        "match_value": "$action_payload.post_id",
+        "field": "reactions_enabled",
+        "owner_only": true
+      },
+      "open_photo": {
+        "type": "set_local_fields",
+        "fields": {
+          "selected_photo_id": "$action_payload"
+        },
+        "then_navigate": "photo"
+      },
+      "add_comment": {
+        "type": "collection_insert",
+        "collection": "comments",
+        "value_source": {
+          "post_id": "$action_payload.post_id",
+          "parent_id": "$action_payload.parent_id",
+          "name": "$context.caller_name",
+          "body": "$action_payload.body"
+        }
+      },
+      "delete_comment": {
+        "type": "collection_delete",
+        "collection": "comments",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true
+      },
+      "delete_photo": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "photos",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Photo removed.",
+            "tone": "info"
+          }
+        ]
+      }
+    },
+    "initial_screen": "wall",
+    "on_mount": [
+      "load_photos",
+      "load_reactions",
+      "load_comments"
+    ],
+    "pulse": "$state.photos photos · $state.reactions reactions",
+    "screens": {
+      "wall": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "relaxed",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Everyone's shots"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.event_name",
+                "bind": "$state.event_name",
+                "variant": "h1",
+                "placeholder": "Name the wall"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.wall_note",
+                "bind": "$state.wall_note",
+                "multiline": true,
+                "size": "sm",
+                "placeholder": "A line about the occasion…"
+              },
+              {
+                "type": "StatRow",
+                "items": [
+                  {
+                    "label": "Photos",
+                    "source": "$state.photos",
+                    "icon": "photo"
+                  },
+                  {
+                    "label": "Reactions",
+                    "source": "$state.reactions",
+                    "icon": "heart"
+                  },
+                  {
+                    "label": "Comments",
+                    "source": "$state.comments",
+                    "icon": "chat"
+                  },
+                  {
+                    "label": "Yours",
+                    "value": "$state.my_photo_count",
+                    "icon": "user"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "List",
+            "data_source": "$state.feed_full",
+            "iterator": "photo",
+            "gap": "normal",
+            "searchable": true,
+            "empty": {
+              "icon": "camera",
+              "title": "No photos yet",
+              "subtitle": "Tap the camera button to put the first one up."
+            },
+            "template": {
+              "type": "Card",
+              "variant": "surface",
+              "children": [
+                {
+                  "type": "Image",
+                  "src": "$photo.image_url",
+                  "alt": "$photo.caption"
+                },
+                {
+                  "type": "Text",
+                  "weight": "semibold",
+                  "content": "$photo.caption"
+                },
+                {
+                  "type": "Text",
+                  "size": "sm",
+                  "tone": "muted",
+                  "content": "by $photo.posted_by · $photo.created_at | relative_time"
+                },
+                {
+                  "type": "Flex",
+                  "direction": "row",
+                  "justify": "between",
+                  "align": "center",
+                  "gap": "snug",
+                  "wrap": true,
+                  "children": [
+                    {
+                      "type": "ReactionBar",
+                      "set": [
+                        "❤️",
+                        "😂",
+                        "🔥",
+                        "😮"
+                      ],
+                      "data_source": "$state.reactions",
+                      "post_id": "$photo.id",
+                      "action_id": "react_to_photo",
+                      "reactions_enabled": "$photo.reactions_enabled",
+                      "toggle_action": "toggle_reactions"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "align": "center",
+                      "gap": "tight",
+                      "children": [
+                        {
+                          "type": "Button",
+                          "label": "$photo.comment_count comments",
+                          "icon": "chat",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "action_id": "open_photo",
+                          "action_payload": "$photo.id"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Delete",
+                          "icon": "trash",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "own_only": true,
+                          "action_id": "delete_photo",
+                          "action_payload": "$photo.id",
+                          "confirm": "Take this photo off the wall?"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "type": "Fab",
+            "icon": "camera",
+            "label": "Post a photo",
+            "opens_modal": "post_modal"
+          },
+          {
+            "type": "Modal",
+            "id": "post_modal",
+            "title": "Post a photo",
+            "children": [
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.photo_url",
+                "label": "Choose a photo"
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.caption",
+                "placeholder": "What's happening here?"
+              },
+              {
+                "type": "Button",
+                "label": "Post",
+                "variant": "primary",
+                "full_width": true,
+                "action_id": "add_photo",
+                "disabled_when_empty": "$local.photo_url",
+                "closes_modal": "post_modal"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Top three",
+            "title": "Most-loved shots",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.month_photos | count photos this month – these three got the most love."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.highlights",
+                "iterator": "h",
+                "gap": "normal",
+                "empty": {
+                  "icon": "star",
+                  "title": "No highlights yet",
+                  "subtitle": "Post photos above and react – this month's favorites land here."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "elevated",
+                  "action_id": "open_photo",
+                  "action_payload": "$h.id",
+                  "children": [
+                    {
+                      "type": "Image",
+                      "src": "$h.image_url",
+                      "alt": "$h.caption"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "semibold",
+                          "content": "$h.caption",
+                          "expanded": true
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "❤️ $h.react_count",
+                          "tone": "accent"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "content": "by $h.posted_by · $h.created_at | relative_time"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "memories"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Contributors",
+            "title": "Who feeds the wall",
+            "children": [
+              {
+                "type": "Chart",
+                "variant": "hbar",
+                "source": "$state.photos",
+                "group_by": "posted_by",
+                "tone": "accent",
+                "empty": {
+                  "icon": "camera",
+                  "title": "No contributors yet",
+                  "subtitle": "Post the first photo above and top this chart."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "You've posted $state.my_photo_count so far – keep them coming."
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Thanks for coming"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Top three",
+            "title": "Most-loved shots",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "The three that got the most love."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.highlights",
+                "iterator": "h",
+                "gap": "normal",
+                "empty": {
+                  "icon": "star",
+                  "title": "No highlights yet",
+                  "subtitle": "Post photos above and react – this month's favorites land here."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "elevated",
+                  "action_id": "open_photo",
+                  "action_payload": "$h.id",
+                  "children": [
+                    {
+                      "type": "Image",
+                      "src": "$h.image_url",
+                      "alt": "$h.caption"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "semibold",
+                          "content": "$h.caption",
+                          "expanded": true
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "❤️ $h.react_count",
+                          "tone": "accent"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "content": "by $h.posted_by · $h.created_at | relative_time"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "memories"
+          },
+          {
+            "type": "Section",
+            "title": "Every shot",
+            "children": [
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.photo_url",
+                "label": "Add yours"
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.caption",
+                "placeholder": "What's happening here?",
+                "visible_when": "$local.photo_url"
+              },
+              {
+                "type": "Button",
+                "label": "Post",
+                "variant": "primary",
+                "action_id": "add_photo",
+                "visible_when": "$local.photo_url"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.feed_full",
+                "iterator": "photo",
+                "gap": "normal",
+                "searchable": true,
+                "empty": {
+                  "icon": "camera",
+                  "title": "No photos yet",
+                  "subtitle": "Tap the camera button to put the first one up."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "children": [
+                    {
+                      "type": "Image",
+                      "src": "$photo.image_url",
+                      "alt": "$photo.caption"
+                    },
+                    {
+                      "type": "Text",
+                      "weight": "semibold",
+                      "content": "$photo.caption"
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "content": "by $photo.posted_by · $photo.created_at | relative_time"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "wrap": true,
+                      "children": [
+                        {
+                          "type": "ReactionBar",
+                          "set": [
+                            "❤️",
+                            "😂",
+                            "🔥",
+                            "😮"
+                          ],
+                          "data_source": "$state.reactions",
+                          "post_id": "$photo.id",
+                          "action_id": "react_to_photo",
+                          "reactions_enabled": "$photo.reactions_enabled",
+                          "toggle_action": "toggle_reactions"
+                        },
+                        {
+                          "type": "Flex",
+                          "direction": "row",
+                          "align": "center",
+                          "gap": "tight",
+                          "children": [
+                            {
+                              "type": "Button",
+                              "label": "$photo.comment_count comments",
+                              "icon": "chat",
+                              "variant": "ghost",
+                              "size": "sm",
+                              "action_id": "open_photo",
+                              "action_payload": "$photo.id"
+                            },
+                            {
+                              "type": "Button",
+                              "label": "Delete",
+                              "icon": "trash",
+                              "variant": "ghost",
+                              "size": "sm",
+                              "tone": "danger",
+                              "own_only": true,
+                              "action_id": "delete_photo",
+                              "action_payload": "$photo.id",
+                              "confirm": "Take this photo off the wall?"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "photo": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Photo",
+            "title": "$state.selected_photo.caption",
+            "subtitle": "by $state.selected_photo.posted_by · $state.selected_photo.created_at | relative_time",
+            "back": true
+          },
+          {
+            "type": "ImageViewer",
+            "src": "$state.selected_photo.image_url",
+            "height": 360
+          },
+          {
+            "type": "ReactionBar",
+            "set": [
+              "❤️",
+              "😂",
+              "🔥",
+              "😮"
+            ],
+            "data_source": "$state.reactions",
+            "post_id": "$state.selected_photo.id",
+            "action_id": "react_to_photo",
+            "reactions_enabled": "$state.selected_photo.reactions_enabled",
+            "toggle_action": "toggle_reactions"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Comments",
+            "title": "What everyone said",
+            "children": [
+              {
+                "type": "CommentThread",
+                "data_source": "$state.comments",
+                "post_id": "$state.selected_photo.id",
+                "action_id": "add_comment",
+                "delete_action": "delete_comment",
+                "placeholder": "Say something nice – you know you want to."
+              }
+            ],
+            "role": "updates"
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "photos",
+      "media": "image_url",
+      "caption": "caption",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "photo-wall",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><rect x=\"18\" y=\"18\" width=\"22\" height=\"22\" rx=\"4\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.6\" stroke-opacity=\"0.45\"/><rect x=\"78\" y=\"78\" width=\"22\" height=\"22\" rx=\"4\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.4\"/><rect x=\"82\" y=\"22\" width=\"10\" height=\"10\" rx=\"2\" fill=\"accent\" fill-opacity=\"0.3\"/><rect x=\"26\" y=\"86\" width=\"10\" height=\"10\" rx=\"2\" fill=\"accent2\" fill-opacity=\"0.28\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"4\" y=\"44\" width=\"34\" height=\"34\" rx=\"5.44\" fill=\"accent\" fill-opacity=\"0.55\"/><rect x=\"44\" y=\"30\" width=\"42\" height=\"42\" rx=\"6.72\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"92\" y=\"50\" width=\"28\" height=\"28\" rx=\"4.48\" fill=\"accent\" fill-opacity=\"0.35\"/><rect x=\"44\" y=\"30\" width=\"42\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\"/><path d=\"M0 86 h100\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"104\" y=\"44\" width=\"34\" height=\"34\" rx=\"5.44\" fill=\"accent\" fill-opacity=\"0.55\"/><rect x=\"144\" y=\"30\" width=\"42\" height=\"42\" rx=\"6.72\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"192\" y=\"50\" width=\"28\" height=\"28\" rx=\"4.48\" fill=\"accent\" fill-opacity=\"0.35\"/><rect x=\"144\" y=\"30\" width=\"42\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\"/><path d=\"M0 86 h300\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "guestbook",
+      "must_watch",
+      "voice_notes"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.wrap": "Thank you for every shot you added to {title}",
+    "asks.ask": "Quick one while you're scrolling {title} – can you answer “{question}” on the event?",
+    "invite.email.intro": "{host} started {title} for everyone who was there – {date_and_time} {place}. No account needed – tap below to join in.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} fill {event} with everyone's shots."
+  }
+}

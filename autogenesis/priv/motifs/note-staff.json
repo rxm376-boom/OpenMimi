@@ -1,0 +1,76 @@
+{
+  "id": "note-staff",
+  "motion": {
+    "effect": "float",
+    "seconds": 30,
+    "count": 4
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "series",
+      "gathering",
+      "day_of"
+    ],
+    "keywords": [
+      "choir",
+      "orchestra",
+      "rehearsal",
+      "choral",
+      "recital",
+      "ensemble",
+      "strings",
+      "singing"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(24,26)\"><ellipse cx=\"-3\" cy=\"6\" rx=\"4.4\" ry=\"3.4\" transform=\"rotate(-20 -3 6)\" fill=\"accent\" fill-opacity=\"0.26\"/><rect x=\"0.6\" y=\"-8\" width=\"1.8\" height=\"14\" fill=\"accent\" fill-opacity=\"0.24\"/></g><g transform=\"translate(84,62)\"><ellipse cx=\"-3\" cy=\"5\" rx=\"4\" ry=\"3.2\" transform=\"rotate(-20 -3 5)\" fill=\"accent2\" fill-opacity=\"0.26\"/><rect x=\"0.4\" y=\"-7\" width=\"1.8\" height=\"12\" fill=\"accent2\" fill-opacity=\"0.24\"/></g><g transform=\"translate(46,94)\"><line x1=\"-9\" y1=\"-3\" x2=\"9\" y2=\"-3\" stroke=\"ink\" stroke-opacity=\"0.13\" stroke-width=\"1.5\"/><line x1=\"-9\" y1=\"3\" x2=\"9\" y2=\"3\" stroke=\"ink\" stroke-opacity=\"0.13\" stroke-width=\"1.5\"/></g><circle cx=\"104\" cy=\"22\" r=\"2.8\" fill=\"accent\" fill-opacity=\"0.22\"/><circle cx=\"12\" cy=\"68\" r=\"2.6\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"translate(50,50)\"><ellipse cx=\"-9\" cy=\"14\" rx=\"11\" ry=\"8.4\" transform=\"rotate(-22 -9 14)\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"0\" y=\"-24\" width=\"4.4\" height=\"39\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M4.4 -24 C 16 -18, 20 -10, 15 0 C 16 -9, 11 -14, 4.4 -16 Z\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M4.4 -13 C 14 -8, 17 -2, 13 6 C 14 -1, 10 -5, 4.4 -6 Z\" fill=\"accent2\" fill-opacity=\"0.7\"/></g>",
+      "fit": {
+        "x": 27.65,
+        "y": 26.0,
+        "w": 39.46,
+        "h": 49.91
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g opacity=\"0.45\"><g transform=\"translate(92,52) scale(0.56)\"><ellipse cx=\"-9\" cy=\"14\" rx=\"11\" ry=\"8.4\" transform=\"rotate(-22 -9 14)\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"0\" y=\"-24\" width=\"4.4\" height=\"39\" fill=\"accent2\" fill-opacity=\"0.9\"/><path d=\"M4.4 -24 C 16 -18, 20 -10, 15 0 C 16 -9, 11 -14, 4.4 -16 Z\" fill=\"accent\" fill-opacity=\"0.95\"/><path d=\"M4.4 -13 C 14 -8, 17 -2, 13 6 C 14 -1, 10 -5, 4.4 -6 Z\" fill=\"accent\" fill-opacity=\"0.7\"/></g></g><g opacity=\"0.4\"><g transform=\"translate(212,52) scale(0.48)\"><ellipse cx=\"-9\" cy=\"14\" rx=\"11\" ry=\"8.4\" transform=\"rotate(-22 -9 14)\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"0\" y=\"-24\" width=\"4.4\" height=\"39\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M4.4 -24 C 16 -18, 20 -10, 15 0 C 16 -9, 11 -14, 4.4 -16 Z\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M4.4 -13 C 14 -8, 17 -2, 13 6 C 14 -1, 10 -5, 4.4 -6 Z\" fill=\"accent2\" fill-opacity=\"0.7\"/></g></g><g transform=\"translate(150,50) scale(1.0)\"><ellipse cx=\"-9\" cy=\"14\" rx=\"11\" ry=\"8.4\" transform=\"rotate(-22 -9 14)\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"0\" y=\"-24\" width=\"4.4\" height=\"39\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M4.4 -24 C 16 -18, 20 -10, 15 0 C 16 -9, 11 -14, 4.4 -16 Z\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M4.4 -13 C 14 -8, 17 -2, 13 6 C 14 -1, 10 -5, 4.4 -6 Z\" fill=\"accent2\" fill-opacity=\"0.7\"/></g></g>",
+      "fit": {
+        "x": 79.49,
+        "y": 26.0,
+        "w": 140.73,
+        "h": 49.91
+      }
+    }
+  ]
+}

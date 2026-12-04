@@ -1,0 +1,74 @@
+{
+  "id": "brush-daub",
+  "motion": {
+    "effect": "float",
+    "seconds": 30,
+    "count": 4
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "gathering",
+      "series"
+    ],
+    "keywords": [
+      "craft",
+      "workshop",
+      "pottery",
+      "painting",
+      "making",
+      "art",
+      "museum"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><path d=\"M16 24 C 26 18, 38 22, 44 30\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.3\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M70 58 C 80 52, 92 56, 98 64\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.28\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M28 84 C 38 78, 50 82, 56 90\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.14\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"92\" cy=\"20\" r=\"4\" fill=\"accent2\" fill-opacity=\"0.26\"/><circle cx=\"12\" cy=\"62\" r=\"3.4\" fill=\"accent\" fill-opacity=\"0.22\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"rotate(-16 50 50)\"><rect x=\"45\" y=\"26\" width=\"10\" height=\"24\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"42\" y=\"48\" width=\"16\" height=\"8\" rx=\"3\" fill=\"ink\" fill-opacity=\"0.35\"/><path d=\"M42 56 C 42 66, 46 76, 50 76 C 54 76, 58 66, 58 56 Z\" fill=\"accent\" fill-opacity=\"0.9\"/></g>",
+      "fit": {
+        "x": 35.7,
+        "y": 24.73,
+        "w": 29.16,
+        "h": 52.47
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><path d=\"M74 62 C 96 44, 128 44, 146 56\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.55\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M156 58 C 178 44, 206 46, 226 58\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.4\" stroke-width=\"7\" stroke-linecap=\"round\"/><g transform=\"translate(150,46) rotate(-16) scale(0.8)\"><rect x=\"-5\" y=\"-30\" width=\"10\" height=\"26\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"-8\" y=\"-6\" width=\"16\" height=\"8\" rx=\"3\" fill=\"ink\" fill-opacity=\"0.35\"/><path d=\"M-8 2 C -8 14, -4 26, 0 26 C 4 26, 8 14, 8 2 Z\" fill=\"accent\" fill-opacity=\"0.9\"/></g></g>",
+      "fit": {
+        "x": 74.0,
+        "y": 21.17,
+        "w": 152.0,
+        "h": 46.59
+      }
+    }
+  ]
+}

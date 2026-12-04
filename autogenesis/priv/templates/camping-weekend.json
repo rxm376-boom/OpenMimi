@@ -1,0 +1,2052 @@
+{
+  "slug": "camping-weekend",
+  "subject_model": "open_guests",
+  "title": "Camping Weekend",
+  "icon": "⛺",
+  "category": "trip",
+  "description": "A group camping weekend in one event: who's coming, when each carload rolls onto the site on the Friday and heads home on the Sunday, the campsite pinned on a map with the forecast sitting beside it, a quota bring list for tents, stoves, firewood and food by meal, and a shared kitty that works out who owes who. The bring list counts, so four people can go in on one line and the board still says \"2 more camping chairs needed\" until it's covered. Everything happens outdoors, so the forecast sits up top rather than buried – and the weather watchers speak up when the weekend turns wet. Built for the wild-camping trip, the festival crew, the national-park weekend and the scout camp that currently lives in nineteen unread messages.",
+  "tags": [
+    "camping",
+    "camping weekend",
+    "campsite",
+    "camp",
+    "tents",
+    "tent",
+    "glamping",
+    "wild camping",
+    "festival",
+    "national park",
+    "firepit",
+    "campfire",
+    "outdoors",
+    "weekend away",
+    "group camping",
+    "bring list",
+    "kit list",
+    "backpacking",
+    "hiking",
+    "bushcraft",
+    "scout camp",
+    "caravan",
+    "motorhome",
+    "sleeping bag",
+    "camp stove",
+    "firewood",
+    "bank holiday",
+    "forest",
+    "lakes",
+    "under canvas",
+    "cabin",
+    "cabin weekend",
+    "trip",
+    "getaway"
+  ],
+  "ast": {
+    "vibe": "forest-lodge",
+    "theme": {
+      "heading_font": "Amatic SC",
+      "body_font": "Karla"
+    },
+    "state": {
+      "event_name": "Wasdale Head Camping Weekend",
+      "camp_note": "Two nights under canvas in field two. Roll in when you can on the Friday, we pack down after breakfast on the Sunday.",
+      "site_note": "Turn in at the second cattle grid past the pub and follow the track to the far hedge. Park two cars per pitch and keep the track clear for the farmer.",
+      "weather": {},
+      "headcount": 0,
+      "needs": {},
+      "kit_categories": [
+        "Shelter",
+        "Cooking",
+        "Fire & light",
+        "Camp comfort",
+        "Food"
+      ],
+      "cost_categories": [
+        "Site fees",
+        "Firewood",
+        "Food shop",
+        "Gas & fuel",
+        "Kit hire",
+        "Other"
+      ],
+      "kit": [
+        {
+          "id": "tent_big",
+          "label": "Four-berth tent",
+          "category": "Shelter",
+          "needed": 3
+        },
+        {
+          "id": "tarp",
+          "label": "Tarp and guy lines for the camp kitchen",
+          "category": "Shelter",
+          "needed": 1
+        },
+        {
+          "id": "roll_mat",
+          "label": "Spare roll mat",
+          "category": "Shelter",
+          "needed": 4
+        },
+        {
+          "id": "mallet",
+          "label": "Mallet and spare pegs",
+          "category": "Shelter",
+          "needed": 2
+        },
+        {
+          "id": "stove",
+          "label": "Two-burner gas stove",
+          "category": "Cooking",
+          "needed": 2
+        },
+        {
+          "id": "gas",
+          "label": "Spare gas canister",
+          "category": "Cooking",
+          "needed": 3
+        },
+        {
+          "id": "cookset",
+          "label": "Big pot and a frying pan",
+          "category": "Cooking",
+          "needed": 2
+        },
+        {
+          "id": "coolbox",
+          "label": "Cool box with frozen ice packs",
+          "category": "Cooking",
+          "needed": 2
+        },
+        {
+          "id": "water_carrier",
+          "label": "10L water carrier",
+          "category": "Cooking",
+          "needed": 2
+        },
+        {
+          "id": "firewood",
+          "label": "Net of seasoned firewood",
+          "category": "Fire & light",
+          "needed": 4
+        },
+        {
+          "id": "kindling",
+          "label": "Kindling and firelighters",
+          "category": "Fire & light",
+          "needed": 2
+        },
+        {
+          "id": "lantern",
+          "label": "Lantern or head torch",
+          "category": "Fire & light",
+          "needed": 5
+        },
+        {
+          "id": "chairs",
+          "label": "Camping chair",
+          "category": "Camp comfort",
+          "needed": 6
+        },
+        {
+          "id": "first_aid",
+          "label": "First aid kit",
+          "category": "Camp comfort",
+          "needed": 1
+        },
+        {
+          "id": "bin_bags",
+          "label": "Bin bags and a dustpan",
+          "category": "Camp comfort",
+          "needed": 2
+        },
+        {
+          "id": "fri_dinner",
+          "label": "Friday night dinner",
+          "category": "Food",
+          "needed": 2
+        },
+        {
+          "id": "sat_breakfast",
+          "label": "Saturday breakfast",
+          "category": "Food",
+          "needed": 2
+        },
+        {
+          "id": "sat_lunch",
+          "label": "Saturday trail lunch",
+          "category": "Food",
+          "needed": 2
+        },
+        {
+          "id": "sat_dinner",
+          "label": "Saturday campfire dinner",
+          "category": "Food",
+          "needed": 3
+        },
+        {
+          "id": "sun_breakfast",
+          "label": "Sunday breakfast",
+          "category": "Food",
+          "needed": 2
+        },
+        {
+          "id": "fire_treats",
+          "label": "Marshmallows and chocolate",
+          "category": "Food",
+          "needed": 2
+        }
+      ],
+      "brings": [],
+      "plan": [
+        {
+          "id": "pl1",
+          "at": "$event_date@16:00",
+          "title": "Gate opens – pitch up",
+          "place": "Field two, along the far hedge",
+          "kind": "Camp"
+        },
+        {
+          "id": "pl2",
+          "at": "$event_date@18:30",
+          "title": "Firewood run to the farm shop",
+          "place": "Ten minutes back down the lane",
+          "kind": "Camp"
+        },
+        {
+          "id": "pl3",
+          "at": "$event_date@20:00",
+          "title": "First fire and a big pot of chilli",
+          "place": "The firepit",
+          "kind": "Food"
+        },
+        {
+          "id": "pl4",
+          "at": "$event_date+1d@08:30",
+          "title": "Bacon rolls and coffee",
+          "place": "Camp kitchen under the tarp",
+          "kind": "Food"
+        },
+        {
+          "id": "pl5",
+          "at": "$event_date+1d@10:00",
+          "title": "Walk up to the tarn",
+          "place": "Trailhead by the top gate",
+          "kind": "Out"
+        },
+        {
+          "id": "pl6",
+          "at": "$event_date+1d@15:00",
+          "title": "Swim, cards, naps",
+          "place": "Back at camp",
+          "kind": "Camp"
+        },
+        {
+          "id": "pl7",
+          "at": "$event_date+1d@18:30",
+          "title": "Cook-up and marshmallows",
+          "place": "The firepit",
+          "kind": "Food"
+        },
+        {
+          "id": "pl8",
+          "at": "$event_date+2d@09:00",
+          "title": "Last breakfast",
+          "place": "Camp kitchen",
+          "kind": "Food"
+        },
+        {
+          "id": "pl9",
+          "at": "$event_date+2d@11:00",
+          "title": "Pitch down and litter sweep",
+          "place": "Field two – leave it cleaner than we found it",
+          "kind": "Camp"
+        }
+      ],
+      "arrivals": [
+        {
+          "id": "priya",
+          "name": "Priya",
+          "arriving": "$event_date@16:00",
+          "leaving": "$event_date+2d@11:00",
+          "note": "First ones there with the big tent – we'll hold the far corner"
+        },
+        {
+          "id": "sam",
+          "name": "Sam",
+          "arriving": "$event_date@16:00",
+          "leaving": "$event_date+2d@11:00",
+          "note": "In the same car as Priya"
+        },
+        {
+          "id": "tom",
+          "name": "Tom",
+          "arriving": "$event_date@19:45",
+          "leaving": "$event_date+2d@11:00",
+          "note": "Straight from work, save me a flat bit of ground"
+        },
+        {
+          "id": "joe",
+          "name": "Joe and Ella",
+          "arriving": "$event_date@21:00",
+          "leaving": "$event_date+1d@16:00",
+          "note": "One night only, home for the dog on Saturday"
+        },
+        {
+          "id": "nadia",
+          "name": "Nadia",
+          "arriving": "$event_date+1d@09:30",
+          "leaving": "$event_date+2d@11:00",
+          "note": "Driving up Saturday morning with the cool box"
+        }
+      ],
+      "costs": [
+        {
+          "id": "co1",
+          "description": "Two pitches, two nights",
+          "amount": 96,
+          "category": "Site fees",
+          "paid_by": "priya",
+          "paid_by_name": "Priya",
+          "at": "$event_date-22d"
+        },
+        {
+          "id": "co2",
+          "description": "Four nets of logs and a bag of kindling",
+          "amount": 34,
+          "category": "Firewood",
+          "paid_by": "tom",
+          "paid_by_name": "Tom",
+          "at": "$event_date-20d"
+        },
+        {
+          "id": "co3",
+          "description": "Big shop – chilli, breakfasts, trail lunches",
+          "amount": 78,
+          "category": "Food shop",
+          "paid_by": "nadia",
+          "paid_by_name": "Nadia",
+          "at": "$event_date-19d"
+        },
+        {
+          "id": "co4",
+          "description": "Two gas canisters",
+          "amount": 18,
+          "category": "Gas & fuel",
+          "paid_by": "sam",
+          "paid_by_name": "Sam",
+          "at": "$event_date-19d"
+        }
+      ],
+      "settlements": [],
+      "questions": [],
+      "memories": [],
+      "logbook": []
+    },
+    "local": {
+      "line_pick": "",
+      "bring_draft": "",
+      "bring_qty": 1,
+      "bring_note": "",
+      "new_line": "",
+      "new_line_category": "Shelter",
+      "arrive_draft": "",
+      "leave_draft": "",
+      "arrive_note": "",
+      "plan_at": "",
+      "plan_title": "",
+      "plan_place": "",
+      "plan_kind": "Camp",
+      "cost_desc": "",
+      "cost_amount": "",
+      "cost_category": "Food shop"
+    },
+    "derived_keys": {
+      "brings_by_line": {
+        "from": "array_group_agg",
+        "source": "brings",
+        "key": "line_id",
+        "field": "qty",
+        "op": "sum"
+      },
+      "kit_filled": {
+        "from": "array_lookup_field",
+        "source": "kit",
+        "lookup_source": "brings_by_line",
+        "source_key": "id",
+        "lookup_key": "label",
+        "bring": "value",
+        "as": "filled",
+        "default": 0
+      },
+      "kit_flagged": {
+        "from": "row_compute",
+        "source": "kit_filled",
+        "fields": {
+          "is_covered": "$item.filled >= $item.needed",
+          "still_need": "$item.needed - $item.filled"
+        }
+      },
+      "still_need_total": {
+        "from": "array_sum",
+        "source": "kit_flagged",
+        "field": "still_need"
+      },
+      "kit_needed_total": {
+        "from": "array_sum",
+        "source": "kit",
+        "field": "needed"
+      },
+      "brings_count": {
+        "from": "array_sum",
+        "source": "brings",
+        "field": "qty"
+      },
+      "picked_line_label": {
+        "from": "array_find",
+        "source": "kit",
+        "match_key": "id",
+        "match_value": "$local.line_pick",
+        "field": "label",
+        "default": ""
+      },
+      "arrivals_flagged": {
+        "from": "row_compute",
+        "source": "arrivals",
+        "fields": {
+          "is_mine": "$item.id == $context.caller_id"
+        }
+      },
+      "arrivals_count": {
+        "from": "array_count",
+        "source": "arrivals"
+      },
+      "kitty_total": {
+        "from": "array_sum",
+        "source": "costs",
+        "field": "amount"
+      },
+      "costs_flagged": {
+        "from": "row_compute",
+        "source": "costs",
+        "fields": {
+          "is_mine": "$item.paid_by == $context.caller_id"
+        }
+      },
+      "brings_named": {
+        "from": "array_lookup_field",
+        "source": "brings",
+        "lookup_source": "kit",
+        "source_key": "line_id",
+        "lookup_key": "id",
+        "bring": "label",
+        "as": "line_name",
+        "default": ""
+      }
+    },
+    "schemas": {
+      "brings": {
+        "fields": {
+          "line_id": "text",
+          "line_label": "text",
+          "item": "text",
+          "qty": "number",
+          "note": "text",
+          "name": "text",
+          "user_id": "text"
+        }
+      },
+      "settlements": {
+        "fields": {
+          "from": "text",
+          "to": "text",
+          "from_name": "text",
+          "to_name": "text",
+          "amount": "number",
+          "recorded_by": "text",
+          "at": "datetime"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_brings": {
+        "type": "collection_query",
+        "collection": "brings",
+        "target": "brings",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "load_weather": {
+        "type": "fetch_data",
+        "topic": "weather",
+        "target": "weather",
+        "params": {
+          "lat": "$context.event.lat",
+          "lon": "$context.event.lon",
+          "name": "$context.event.venue"
+        }
+      },
+      "set_my_times": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "array_upsert",
+            "target": "arrivals",
+            "match_key": "id",
+            "match_value": "$context.caller_id",
+            "value_source": {
+              "id": "$context.caller_id",
+              "name": "$context.caller_name",
+              "arriving": "$local.arrive_draft",
+              "leaving": "$local.leave_draft",
+              "note": "$local.arrive_note"
+            }
+          },
+          {
+            "type": "set_local_fields",
+            "fields": {
+              "arrive_note": ""
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Noted – everyone can see when to expect you.",
+            "tone": "success"
+          }
+        ]
+      },
+      "clear_my_times": {
+        "type": "array_remove",
+        "open_to": "everyone",
+        "target": "arrivals",
+        "match_key": "id",
+        "match_value": "$context.caller_id"
+      },
+      "add_plan_item": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "plan",
+            "value_source": {
+              "id": "$generate_id",
+              "at": "$local.plan_at",
+              "title": "$local.plan_title",
+              "place": "$local.plan_place",
+              "kind": "$local.plan_kind"
+            },
+            "clear_bind": [
+              "$local.plan_at",
+              "$local.plan_title",
+              "$local.plan_place"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "On the weekend plan.",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_plan_item": {
+        "type": "array_remove",
+        "target": "plan",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "claim_line": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "brings",
+            "value_source": {
+              "line_id": "$local.line_pick",
+              "line_label": "$state.picked_line_label",
+              "item": "$local.bring_draft",
+              "qty": "$local.bring_qty",
+              "note": "$local.bring_note",
+              "name": "$context.caller_name",
+              "user_id": "$context.caller_id"
+            },
+            "clear_bind": [
+              "$local.bring_draft",
+              "$local.bring_note"
+            ]
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🎒 $context.caller_name is bringing $local.bring_draft"
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "It's on the list – that's one less thing to worry about.",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_bring": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "brings",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Taken off the list.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_line": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "kit",
+            "value_source": {
+              "id": "$generate_id",
+              "label": "$local.new_line",
+              "category": "$local.new_line_category",
+              "needed": 2
+            },
+            "clear_bind": "$local.new_line"
+          },
+          {
+            "type": "show_toast",
+            "message": "Added to the kit list – set how many you want with the plus.",
+            "tone": "success"
+          }
+        ]
+      },
+      "need_more": {
+        "type": "array_increment_field",
+        "target": "kit",
+        "field": "needed",
+        "by": 1,
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "need_fewer": {
+        "type": "array_decrement_field",
+        "target": "kit",
+        "field": "needed",
+        "by": 1,
+        "min": 0,
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "remove_line": {
+        "type": "array_remove",
+        "target": "kit",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "add_cost": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "costs",
+            "value_source": {
+              "id": "$generate_id",
+              "description": "$local.cost_desc",
+              "amount": "$local.cost_amount",
+              "category": "$local.cost_category",
+              "paid_by": "$context.caller_id",
+              "paid_by_name": "$context.caller_name",
+              "at": "$now"
+            },
+            "clear_bind": [
+              "$local.cost_desc",
+              "$local.cost_amount"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "In the kitty – the split updates for everyone.",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_cost": {
+        "type": "array_remove",
+        "open_to": "everyone",
+        "target": "costs",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true,
+        "own_field": "paid_by"
+      },
+      "record_settlement": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "settlements",
+            "value_source": {
+              "id": "$generate_id",
+              "from": "$action_payload.from",
+              "to": "$action_payload.to",
+              "from_name": "$action_payload.from_name",
+              "to_name": "$action_payload.to_name",
+              "amount": "$action_payload.amount",
+              "recorded_by": "$context.caller_name",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "Squared up – balances updated.",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "load_settlements": {
+        "type": "collection_query",
+        "collection": "settlements",
+        "target": "settlements",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_logbook": {
+        "type": "collection_query",
+        "collection": "logbook",
+        "target": "logbook",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "nav_to_weekend": {
+        "type": "navigate",
+        "screen": "weekend",
+        "open_to": "everyone"
+      },
+      "nav_to_kit": {
+        "type": "navigate",
+        "screen": "kit",
+        "open_to": "everyone"
+      },
+      "nav_to_kitty": {
+        "type": "navigate",
+        "screen": "kitty",
+        "open_to": "everyone"
+      },
+      "pick_line": {
+        "type": "set_local_fields",
+        "open_to": "everyone",
+        "fields": {
+          "line_pick": "$action_payload"
+        },
+        "then_navigate": "kit"
+      }
+    },
+    "on_mount": [
+      "load_brings",
+      "load_settlements",
+      "load_weather",
+      "load_questions",
+      "load_memories",
+      "load_logbook"
+    ],
+    "initial_screen": "camp",
+    "pulse": "$state.headcount coming · $state.still_need_total still to bring",
+    "agenda": {
+      "source": "plan",
+      "at": "at",
+      "title": "title",
+      "detail": "place"
+    },
+    "claims": {
+      "source": "kit",
+      "item": "label",
+      "needed": "needed",
+      "category": "category",
+      "via": {
+        "source": "brings",
+        "key": "line_id",
+        "who": "name",
+        "who_key": "user_id",
+        "qty": "qty"
+      }
+    },
+    "screens": {
+      "camp": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Two nights under canvas",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the weekend",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.camp_note",
+                    "bind": "$state.camp_note",
+                    "multiline": true,
+                    "placeholder": "A line about the weekend…",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "align": "center",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.date"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until the gate opens",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Weekend",
+                "icon": "calendar",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_weekend"
+              },
+              {
+                "type": "Button",
+                "label": "Kit",
+                "icon": "inventory",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_kit"
+              },
+              {
+                "type": "Button",
+                "label": "Kitty",
+                "icon": "wallet",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_kitty"
+              }
+            ]
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "Coming",
+                "value": "$state.headcount",
+                "caption": "said yes so far",
+                "icon": "users"
+              },
+              {
+                "label": "Still to bring",
+                "value": "$state.still_need_total",
+                "caption": "spaces on the kit list",
+                "icon": "inventory"
+              },
+              {
+                "label": "In the kitty",
+                "value": "$state.kitty_total | currency",
+                "caption": "logged so far",
+                "icon": "wallet"
+              },
+              {
+                "label": "Arriving",
+                "value": "$state.arrivals_count",
+                "caption": "have said when",
+                "icon": "car"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Everything happens outdoors",
+            "title": "The forecast at the site",
+            "children": [
+              {
+                "type": "WeatherCard",
+                "data_source": "$state.weather"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Check the forecast before you decide which sleeping bag goes in the boot, and pack a dry bag either way."
+              },
+              {
+                "type": "Callout",
+                "icon": "cloud",
+                "title": "If it turns wet",
+                "content": "The tarp goes up first and the fire moves under it. Bring a spare pair of boots and a bin bag for the wet ones – nobody has ever regretted it."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The site",
+            "title": "Where we're staying",
+            "children": [
+              {
+                "type": "Text",
+                "weight": "semibold",
+                "content": "$context.event.venue"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.address",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 260,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "The exact pitch and the gate code land here once you've said you're coming.",
+                "visible_when": "$context.event.locked"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.site_note",
+                "bind": "$state.site_note",
+                "multiline": true,
+                "placeholder": "How to find the site, where to park…"
+              }
+            ],
+            "role": "location"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Headcount",
+            "title": "Are you coming?",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Camping with us?",
+                "headcount_target": "headcount",
+                "needs_target": "needs",
+                "needs": true,
+                "transport": true,
+                "note_label": "Anything we should know – dog, kids, late arrival?",
+                "empty": "Nobody's answered yet – be the first."
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Say yes and you'll be asked how you're getting there – driving with spare seats, needing a lift, or making your own way. Lifts get matched from your answers."
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.needs.vegetarian vegetarian and $state.needs.vegan vegan coming – whoever takes a dinner line, plan around it.",
+                "visible_when": "$state.needs.vegetarian"
+              }
+            ],
+            "role": "people"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Kit watch",
+            "title": "What the camp still needs",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.kit_flagged",
+                "where": [
+                  {
+                    "field": "is_covered",
+                    "op": "eq",
+                    "value": false
+                  }
+                ],
+                "sort": {
+                  "by": "still_need",
+                  "order": "desc"
+                },
+                "iterator": "g",
+                "gap": "tight",
+                "paginate": 6,
+                "variant": "grouped",
+                "empty": {
+                  "icon": "check_circle",
+                  "title": "Every line is covered",
+                  "subtitle": "Tents, stoves, firewood and every meal have someone against them. Nothing left to chase."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "inventory",
+                  "title": "$g.label",
+                  "subtitle": "$g.filled of $g.needed in · $g.category",
+                  "trailing": "$g.still_need more",
+                  "tone": "warning",
+                  "action_id": "pick_line",
+                  "action_payload": "$g.id"
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Several people can go in on one line – four chairs from four different cars still covers the chairs."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "placeholder": "Gear? Dogs? Where do I park?",
+                "empty": {
+                  "icon": "chat",
+                  "title": "No questions yet",
+                  "subtitle": "Ask one and the answer shows here for everyone."
+                }
+              }
+            ],
+            "role": "updates"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the weekend",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The weekend",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The site, the fire, whatever the weather did to everyone.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "And what you want to remember about it.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Guestbook",
+                "collection": "logbook",
+                "data_source": "$state.logbook",
+                "title": "The log",
+                "placeholder": "What happened, in your telling…",
+                "empty": {
+                  "icon": "book",
+                  "title": "Nothing written yet",
+                  "subtitle": "Somebody has to go first."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "weekend": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Friday to Sunday",
+            "title": "The weekend",
+            "subtitle": "People turn up at different times on the Friday and head home after breakfast on the Sunday. Put your times in so whoever gets there first knows how many pitches to hold."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Your times",
+            "title": "When are you rolling in?",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "DatePicker",
+                    "bind": "$local.arrive_draft",
+                    "mode": "datetime",
+                    "minute_interval": 15,
+                    "label": "Arriving",
+                    "placeholder": "Friday evening? Saturday morning?"
+                  },
+                  {
+                    "type": "DatePicker",
+                    "bind": "$local.leave_draft",
+                    "mode": "datetime",
+                    "minute_interval": 15,
+                    "label": "Heading home",
+                    "placeholder": "When are you packing down?"
+                  },
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.arrive_note",
+                    "placeholder": "Anything to add – 'in the green van', 'bringing the dog'"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Save my times",
+                    "icon": "check",
+                    "variant": "primary",
+                    "action_id": "set_my_times",
+                    "requires": [
+                      "$local.arrive_draft"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Rolling in",
+            "title": "Who lands when",
+            "children": [
+              {
+                "type": "Agenda",
+                "data_source": "$state.arrivals",
+                "sort": {
+                  "by": "arriving",
+                  "order": "asc"
+                },
+                "date_field": "arriving",
+                "time_field": "arriving",
+                "title": "name",
+                "subtitle": "note",
+                "empty": {
+                  "icon": "car",
+                  "title": "Nobody's given a time yet",
+                  "subtitle": "Add yours above and the arrivals fill in, day by day."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Late arrivals: drive in on sidelights and pitch on the near side. The fire will still be going."
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Heading home",
+            "title": "Who leaves when",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.arrivals_flagged",
+                "sort": {
+                  "by": "leaving",
+                  "order": "asc"
+                },
+                "iterator": "a",
+                "gap": "tight",
+                "variant": "grouped",
+                "empty": {
+                  "icon": "clock",
+                  "title": "No departures yet",
+                  "subtitle": "Times land here as people fill them in above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "car",
+                  "title": "$a.name",
+                  "subtitle": "In $a.arriving | date:medium",
+                  "trailing": "Out $a.leaving | date:medium",
+                  "actions": [
+                    {
+                      "label": "Clear my times",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "clear_my_times",
+                      "action_payload": "$a.id",
+                      "visible_when": "$a.is_mine",
+                      "confirm": "Take your arrival and departure off the list?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Run of show",
+            "title": "The plan",
+            "children": [
+              {
+                "type": "Agenda",
+                "data_source": "$state.plan",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "date_field": "at",
+                "time_field": "at",
+                "title": "title",
+                "subtitle": "place",
+                "tone": "kind",
+                "tone_map": {
+                  "Food": "warning",
+                  "Out": "success",
+                  "Camp": "info",
+                  "_default": "neutral"
+                },
+                "empty": {
+                  "icon": "list",
+                  "title": "Nothing planned yet",
+                  "subtitle": "The organizer adds the weekend's shape below – meals, walks, pack-down."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Nothing here is compulsory. It's a shape for the weekend, not a timetable."
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Accordion",
+            "title": "➕ Add to the plan",
+            "visible_when": "$context.is_host",
+            "children": [
+              {
+                "type": "DatePicker",
+                "bind": "$local.plan_at",
+                "mode": "datetime",
+                "minute_interval": 15,
+                "placeholder": "When?"
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.plan_title",
+                "placeholder": "What is it? e.g. Walk up to the tarn"
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.plan_place",
+                "placeholder": "Where from? e.g. Trailhead by the top gate"
+              },
+              {
+                "type": "SegmentedControl",
+                "bind": "$local.plan_kind",
+                "options": [
+                  {
+                    "value": "Camp",
+                    "label": "Camp"
+                  },
+                  {
+                    "value": "Food",
+                    "label": "Food"
+                  },
+                  {
+                    "value": "Out",
+                    "label": "Out"
+                  }
+                ]
+              },
+              {
+                "type": "Button",
+                "label": "Add to the plan",
+                "icon": "plus",
+                "variant": "primary",
+                "action_id": "add_plan_item",
+                "requires": [
+                  "$local.plan_at",
+                  "$local.plan_title"
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.plan",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "iterator": "p",
+                "gap": "tight",
+                "variant": "grouped",
+                "empty": {
+                  "icon": "list",
+                  "title": "The plan is empty",
+                  "subtitle": "Add the first thing above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "clock",
+                  "title": "$p.title",
+                  "subtitle": "$p.at | date:medium · $p.place",
+                  "actions": [
+                    {
+                      "label": "Remove",
+                      "icon": "trash",
+                      "tone": "danger",
+                      "action_id": "remove_plan_item",
+                      "action_payload": "$p.id",
+                      "confirm": "Take this off the plan?"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "kit": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "The bring list",
+            "title": "Who's bringing what",
+            "subtitle": "Tents, stoves, firewood and food by meal. Every line says how many the camp needs, so several people can go in on one – put your name down and the count ticks over."
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Text",
+                    "weight": "bold",
+                    "size": "sm",
+                    "content": "Kit covered"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "$state.brings_count of $state.kit_needed_total"
+                  }
+                ]
+              },
+              {
+                "type": "ProgressBar",
+                "value": "$state.brings_count",
+                "max": "$state.kit_needed_total",
+                "tone": "success"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.still_need_total spaces still open across the list."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The list",
+            "title": "Every line the camp needs",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.kit_flagged",
+                "filter": {
+                  "key": "category",
+                  "label": "kit"
+                },
+                "iterator": "k",
+                "gap": "tight",
+                "variant": "grouped",
+                "empty": {
+                  "icon": "inventory",
+                  "title": "No kit lines yet",
+                  "subtitle": "The organizer sets what the camp needs at the bottom of this tab."
+                },
+                "template": {
+                  "type": "Match",
+                  "value": "$k.is_covered",
+                  "cases": {
+                    "true": {
+                      "type": "ListRow",
+                      "icon": "check_circle",
+                      "title": "$k.label",
+                      "subtitle": "$k.filled of $k.needed in · $k.category",
+                      "tone": "success",
+                      "trailing_badge": "Covered"
+                    }
+                  },
+                  "default": {
+                    "type": "ListRow",
+                    "icon": "inventory",
+                    "title": "$k.label",
+                    "subtitle": "$k.filled of $k.needed in · $k.category",
+                    "tone": "warning",
+                    "trailing": "$k.still_need more",
+                    "action_id": "pick_line",
+                    "action_payload": "$k.id"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Put your name down",
+            "title": "What are you bringing?",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "Select",
+                    "bind": "$local.line_pick",
+                    "label": "Line",
+                    "options_source": "$state.kit",
+                    "option_label": "label",
+                    "option_value": "id",
+                    "placeholder": "Pick a line from the list"
+                  },
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.bring_draft",
+                    "placeholder": "What exactly? e.g. Six-berth Vango, sleeps four comfortably",
+                    "required": true
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "wrap": true,
+                    "children": [
+                      {
+                        "type": "NumberInput",
+                        "bind": "$local.bring_qty",
+                        "min": 1,
+                        "placeholder": "How many?"
+                      },
+                      {
+                        "type": "TextInput",
+                        "bind": "$local.bring_note",
+                        "expanded": true,
+                        "placeholder": "Anything to flag – 'needs a big boot' (optional)"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "I'll bring this",
+                    "icon": "check",
+                    "variant": "primary",
+                    "action_id": "claim_line",
+                    "requires": [
+                      "$local.line_pick",
+                      "$local.bring_draft"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "anchor": "claim"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "In the cars already",
+            "title": "What's claimed",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.brings_named",
+                "filter": {
+                  "key": "line_name",
+                  "label": "lines"
+                },
+                "iterator": "b",
+                "gap": "tight",
+                "searchable": true,
+                "empty": {
+                  "icon": "inventory",
+                  "title": "Nothing claimed yet",
+                  "subtitle": "Be the first – pick a line just above and put your name against it."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "🎒",
+                  "title": "$b.item",
+                  "subtitle": "$b.name · $b.note",
+                  "trailing": "×$b.qty",
+                  "trailing_badge": "$b.line_name",
+                  "actions": [
+                    {
+                      "label": "Not bringing it",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "remove_bring",
+                      "action_payload": "$b.id",
+                      "visible_when": "$b.created_by == $context.caller_id || $context.is_host",
+                      "confirm": "Take this off the bring list?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Load check",
+            "title": "Who's carrying what",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Chart",
+                    "variant": "hbar",
+                    "source": "$state.brings",
+                    "group_by": "name",
+                    "tone": "accent",
+                    "empty": {
+                      "icon": "chart",
+                      "title": "Nothing claimed yet",
+                      "subtitle": "The split across cars shows up here as people put their names down."
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "If one car is carrying the whole camp, this is where you'll see it."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Accordion",
+            "title": "🛠 Set what the camp needs",
+            "visible_when": "$context.is_host",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "wrap": true,
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_line",
+                    "expanded": true,
+                    "placeholder": "Add a line, e.g. Windbreak"
+                  },
+                  {
+                    "type": "Select",
+                    "bind": "$local.new_line_category",
+                    "options_source": "$state.kit_categories",
+                    "placeholder": "Category"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "icon": "plus",
+                    "variant": "secondary",
+                    "action_id": "add_line",
+                    "requires": [
+                      "$local.new_line"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.kit_flagged",
+                "iterator": "mk",
+                "gap": "tight",
+                "variant": "grouped",
+                "empty": {
+                  "icon": "inventory",
+                  "title": "No lines yet",
+                  "subtitle": "Add the first one above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "inventory",
+                  "title": "$mk.label",
+                  "subtitle": "$mk.filled in of $mk.needed wanted · $mk.category",
+                  "actions": [
+                    {
+                      "label": "Fewer",
+                      "icon": "minus",
+                      "action_id": "need_fewer",
+                      "action_payload": "$mk.id"
+                    },
+                    {
+                      "label": "More",
+                      "icon": "plus",
+                      "action_id": "need_more",
+                      "action_payload": "$mk.id"
+                    },
+                    {
+                      "label": "Remove",
+                      "icon": "trash",
+                      "tone": "danger",
+                      "action_id": "remove_line",
+                      "action_payload": "$mk.id",
+                      "confirm": "Remove this line? Anything already claimed against it stays on the list."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "kitty": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "The shared kitty",
+            "title": "What the weekend costs",
+            "subtitle": "Site fees, firewood, the big shop, the gas. Log what you paid and the kitty works out the fewest payments to square everyone up on the way home."
+          },
+          {
+            "type": "StatRow",
+            "items": [
+              {
+                "label": "In the kitty",
+                "value": "$state.kitty_total | currency",
+                "icon": "wallet"
+              },
+              {
+                "label": "Costs logged",
+                "source": "$state.costs",
+                "icon": "receipt"
+              },
+              {
+                "label": "Coming",
+                "value": "$state.headcount",
+                "icon": "users"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Log it",
+            "title": "Add a cost",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.cost_desc",
+                    "placeholder": "What was it? e.g. Four nets of logs"
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "wrap": true,
+                    "children": [
+                      {
+                        "type": "NumberInput",
+                        "bind": "$local.cost_amount",
+                        "min": 0,
+                        "placeholder": "Amount"
+                      },
+                      {
+                        "type": "Select",
+                        "bind": "$local.cost_category",
+                        "expanded": true,
+                        "options_source": "$state.cost_categories"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "I paid this",
+                    "icon": "plus",
+                    "variant": "primary",
+                    "action_id": "add_cost",
+                    "requires": [
+                      "$local.cost_desc",
+                      "$local.cost_amount"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Everyone who says they're coming is in the split – log what you paid and it evens out."
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Squaring up",
+            "title": "Who owes who",
+            "children": [
+              {
+                "type": "Settlement",
+                "expenses_source": "$state.costs",
+                "members_source": "$rsvp.going",
+                "amount_field": "amount",
+                "payer_field": "paid_by",
+                "member_name_field": "name",
+                "member_id_field": "key",
+                "settlements_source": "$state.settlements",
+                "settle_action": "record_settlement",
+                "empty": {
+                  "icon": "scale",
+                  "title": "Nothing to settle yet",
+                  "subtitle": "Log a cost above and everyone's balance – plus the fewest payments to clear it – shows up here."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Mark a payment done and it drops off the list for everyone. Easiest done round the fire on the Saturday, while people still have signal."
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where it went",
+            "title": "By category",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Chart",
+                    "variant": "donut",
+                    "source": "$state.costs",
+                    "group_by": "category",
+                    "sum": "amount",
+                    "height": 220,
+                    "empty": {
+                      "icon": "chart",
+                      "title": "Nothing spent yet",
+                      "subtitle": "The mix builds as costs get logged above."
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "History",
+            "title": "Every cost so far",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.costs_flagged",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "c",
+                "gap": "snug",
+                "paginate": 8,
+                "empty": {
+                  "icon": "receipt",
+                  "title": "Nothing logged yet",
+                  "subtitle": "Costs land here the moment someone logs one above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "receipt",
+                  "title": "$c.description",
+                  "subtitle": "$c.paid_by_name paid · $c.at | relative_time",
+                  "trailing": "$c.amount | currency",
+                  "trailing_badge": "$c.category",
+                  "actions": [
+                    {
+                      "label": "Remove",
+                      "icon": "trash",
+                      "tone": "danger",
+                      "action_id": "remove_cost",
+                      "action_payload": "$c.id",
+                      "visible_when": "$c.is_mine",
+                      "confirm": "Remove this cost from the kitty?"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "money"
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "camping-weekend",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M30 20 L33 29 L42 32 L33 35 L30 44 L27 35 L18 32 L27 29 Z\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M90 80 L92 87 L99 89 L92 91 L90 98 L88 91 L81 89 L88 87 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"92\" cy=\"28\" r=\"1.8\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"26\" cy=\"92\" r=\"1.8\" fill=\"accent2\" fill-opacity=\"0.32\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M-14.48 86 L26 42 L66.48 86 Z\" fill=\"accent2\" fill-opacity=\"0.42\"/><path d=\"M43.04 86 L78 48 L112.96 86 Z\" fill=\"accent2\" fill-opacity=\"0.34\"/><path d=\"M-7.04 86 L50 24 L107.04 86 Z\" fill=\"accent\" fill-opacity=\"0.6\"/><path d=\"M34 46 L50 24 L66 46 Z\" fill=\"ink\" fill-opacity=\"0.18\"/><path d=\"M0 86 h100\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\" fill=\"none\"/><circle cx=\"136\" cy=\"24\" r=\"10\" fill=\"accent\" fill-opacity=\"0.35\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M85.52 86 L126 42 L166.48 86 Z\" fill=\"accent2\" fill-opacity=\"0.42\"/><path d=\"M143.04 86 L178 48 L212.96 86 Z\" fill=\"accent2\" fill-opacity=\"0.34\"/><path d=\"M92.96 86 L150 24 L207.04 86 Z\" fill=\"accent\" fill-opacity=\"0.6\"/><path d=\"M134 46 L150 24 L166 46 Z\" fill=\"ink\" fill-opacity=\"0.18\"/><path d=\"M0 86 h300\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\" fill=\"none\"/><circle cx=\"236\" cy=\"24\" r=\"10\" fill=\"accent\" fill-opacity=\"0.35\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "receipt_scan",
+      "event_playlist",
+      "spin_wheel"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d7": "Pack your sleeping bag",
+    "arc.d1": "Finish packing the car"
+  },
+  "mimi_voice": {
+    "arc.commitments": "Before we head off – {commitments}.",
+    "arc.d0": "🎉 Tents up soon – {title} is {how_soon}",
+    "arc.d1": "⏰ Car packed? {title} is {how_soon}",
+    "arc.d7": "📅 Dig out the sleeping bags – {title} is {how_soon}.",
+    "arc.daily": "Rise and shine – it's day {day_number} of {title}. First up: {first_up}",
+    "arc.wrap": "Home again, a little smoky. Thank you for coming on {title}",
+    "ask.early": "Coming camping? Tap Going, Maybe or Can't for {title} so we can sort tents and food.",
+    "ask.halfway": "Still working out the tent count – are you coming on {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you coming camping?",
+    "ask.place.early": "We're choosing a campsite for {title} – suggest one or vote for one.",
+    "ask.place.halfway": "Still choosing the campsite for {title} – add your vote so we can settle it.",
+    "ask.place.last": "Last call to vote on the campsite for {title} – {closes}.",
+    "ask.vote.early": "We're picking the weekend for {title} – tap the days that work for you.",
+    "ask.vote.halfway": "Still settling on dates for {title} – add yours so we can pin the weekend down.",
+    "ask.vote.last": "Last call to pick the weekend for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the weekend.",
+    "guests.ask": "Who's camping with you on {title}? Add their names on the event so we plan for them.",
+    "invite.email.intro": "{host} is planning {title} and wants you there – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is getting close – can you let us know if you're coming? It helps us plan tents and meals.",
+    "nudge.reminder": "Before we head for the site – {commitments}. {when} {details}",
+    "roundup.plan": "The plan for the weekend: {when} {details} {schedule} {still_to_sort} {rides} See you at the site.",
+    "transport.ask": "Room for one more in your car (and their kit)? {short} still need a lift to {title} – say so on the event."
+  },
+  "samples": [
+    "site_note"
+  ]
+}

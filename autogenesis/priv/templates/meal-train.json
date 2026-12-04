@@ -1,0 +1,989 @@
+{
+  "slug": "meal-train",
+  "title": "Meal Train",
+  "icon": "🍲",
+  "category": "series",
+  "subject_model": "open_guests",
+  "description": "Four weeks of dinners for a household in a hard stretch – a new baby, a surgery, a bereavement. Every day of the run is its own row: one person takes it, says what they are bringing, and the day stops being a gap. The two things nobody should have to ask fifteen times – what this family can actually eat, and how to hand the food over – sit above the sign-up list where every helper meets them. Open days lead the first screen and are the only thing the count is about, so a Thursday with nobody on it is impossible to miss.",
+  "tags": [
+    "meal train",
+    "meal calendar",
+    "care calendar",
+    "food rota",
+    "dinner rota",
+    "meal rota",
+    "meal sign-up",
+    "sign-up sheet",
+    "signup",
+    "new baby",
+    "newborn",
+    "postpartum",
+    "after surgery",
+    "recovery",
+    "bereavement",
+    "casserole",
+    "dinners",
+    "drop-off",
+    "porch drop",
+    "who has thursday",
+    "take a day",
+    "four weeks",
+    "rota",
+    "neighbours",
+    "mutual aid",
+    "helping out",
+    "dietary",
+    "food",
+    "claim a day"
+  ],
+  "ast": {
+    "vibe": "sage-garden",
+    "theme": {
+      "heading_font": "Caveat",
+      "body_font": "Nunito"
+    },
+    "initial_screen": "home",
+    "state": {
+      "intro": "Fifteen or so of us are covering dinner for the next four weeks. One person a day, so nobody doubles up and nobody gets missed.",
+      "food_note": "Their partner is vegetarian, so please keep the main meat-free – or bring the meat separately so it can be added. The toddler will not eat anything with a sauce, so a plain portion set aside is a huge help. Disposable containers if you have them, so there is nothing to hand back.",
+      "dropoff_note": "Leave it on the porch and send a text to say it is there. Please do not ring the bell or knock – the baby will be asleep. Any time from 5pm onwards is fine.",
+      "meals": [],
+      "days": [
+        {
+          "id": "d01",
+          "on": "$today+1d",
+          "at": "$today+1d@18:00"
+        },
+        {
+          "id": "d02",
+          "on": "$today+2d",
+          "at": "$today+2d@18:00"
+        },
+        {
+          "id": "d03",
+          "on": "$today+3d",
+          "at": "$today+3d@18:00"
+        },
+        {
+          "id": "d04",
+          "on": "$today+4d",
+          "at": "$today+4d@18:00"
+        },
+        {
+          "id": "d05",
+          "on": "$today+5d",
+          "at": "$today+5d@18:00"
+        },
+        {
+          "id": "d06",
+          "on": "$today+6d",
+          "at": "$today+6d@18:00"
+        },
+        {
+          "id": "d07",
+          "on": "$today+7d",
+          "at": "$today+7d@18:00"
+        },
+        {
+          "id": "d08",
+          "on": "$today+8d",
+          "at": "$today+8d@18:00"
+        },
+        {
+          "id": "d09",
+          "on": "$today+9d",
+          "at": "$today+9d@18:00"
+        },
+        {
+          "id": "d10",
+          "on": "$today+10d",
+          "at": "$today+10d@18:00"
+        },
+        {
+          "id": "d11",
+          "on": "$today+11d",
+          "at": "$today+11d@18:00"
+        },
+        {
+          "id": "d12",
+          "on": "$today+12d",
+          "at": "$today+12d@18:00"
+        },
+        {
+          "id": "d13",
+          "on": "$today+13d",
+          "at": "$today+13d@18:00"
+        },
+        {
+          "id": "d14",
+          "on": "$today+14d",
+          "at": "$today+14d@18:00"
+        },
+        {
+          "id": "d15",
+          "on": "$today+15d",
+          "at": "$today+15d@18:00"
+        },
+        {
+          "id": "d16",
+          "on": "$today+16d",
+          "at": "$today+16d@18:00"
+        },
+        {
+          "id": "d17",
+          "on": "$today+17d",
+          "at": "$today+17d@18:00"
+        },
+        {
+          "id": "d18",
+          "on": "$today+18d",
+          "at": "$today+18d@18:00"
+        },
+        {
+          "id": "d19",
+          "on": "$today+19d",
+          "at": "$today+19d@18:00"
+        },
+        {
+          "id": "d20",
+          "on": "$today+20d",
+          "at": "$today+20d@18:00"
+        },
+        {
+          "id": "d21",
+          "on": "$today+21d",
+          "at": "$today+21d@18:00"
+        },
+        {
+          "id": "d22",
+          "on": "$today+22d",
+          "at": "$today+22d@18:00"
+        },
+        {
+          "id": "d23",
+          "on": "$today+23d",
+          "at": "$today+23d@18:00"
+        },
+        {
+          "id": "d24",
+          "on": "$today+24d",
+          "at": "$today+24d@18:00"
+        },
+        {
+          "id": "d25",
+          "on": "$today+25d",
+          "at": "$today+25d@18:00"
+        },
+        {
+          "id": "d26",
+          "on": "$today+26d",
+          "at": "$today+26d@18:00"
+        },
+        {
+          "id": "d27",
+          "on": "$today+27d",
+          "at": "$today+27d@18:00"
+        },
+        {
+          "id": "d28",
+          "on": "$today+28d",
+          "at": "$today+28d@18:00"
+        }
+      ],
+      "memories": []
+    },
+    "local": {
+      "claim_day_id": "",
+      "claim_day_on": "",
+      "claim_day_at": "",
+      "claim_taken_by": "",
+      "claim_dish": ""
+    },
+    "schemas": {
+      "meals": {
+        "fields": {
+          "day_id": "text",
+          "day_on": "date",
+          "at": "datetime",
+          "cook_id": "text",
+          "cook_name": "text",
+          "dish": "text",
+          "note": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {
+      "days_taken": {
+        "from": "array_annotate_exists",
+        "source": "days",
+        "lookup_source": "meals",
+        "source_key": "id",
+        "lookup_key": "day_id",
+        "as": "is_covered"
+      },
+      "days_named": {
+        "from": "array_lookup_field",
+        "source": "days_taken",
+        "lookup_source": "meals",
+        "source_key": "id",
+        "lookup_key": "day_id",
+        "bring": "cook_name",
+        "as": "cook_name",
+        "default": ""
+      },
+      "days_dished": {
+        "from": "array_lookup_field",
+        "source": "days_named",
+        "lookup_source": "meals",
+        "source_key": "id",
+        "lookup_key": "day_id",
+        "bring": "dish",
+        "as": "dish",
+        "default": "Still open"
+      },
+      "days_board": {
+        "from": "array_map_field",
+        "source": "days_dished",
+        "field": "is_covered",
+        "cases": {
+          "true": "covered",
+          "false": "open"
+        },
+        "default": "open",
+        "as": "status"
+      },
+      "open_days_count": {
+        "from": "array_count",
+        "source": "days_board",
+        "where": [
+          {
+            "field": "is_covered",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "soon_open_count": {
+        "from": "array_count",
+        "source": "days_board",
+        "where": [
+          {
+            "field": "is_covered",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "field": "at",
+            "window": "next_7_days"
+          }
+        ]
+      },
+      "my_meals": {
+        "from": "mine",
+        "source": "meals"
+      },
+      "show_reminder": {
+        "from": "all_of",
+        "conditions": [
+          "$state.soon_open_count > 0"
+        ]
+      }
+    },
+    "pulse": "$state.open_days_count days still need someone to cook",
+    "agenda": {
+      "source": "days_board",
+      "at": "at",
+      "title": "dish",
+      "detail": "cook_name"
+    },
+    "claims": {
+      "source": "days",
+      "item": "on",
+      "via": {
+        "source": "meals",
+        "key": "day_id",
+        "who": "cook_name",
+        "who_key": "cook_id"
+      }
+    },
+    "on_mount": [
+      "load_meals",
+      "load_memories"
+    ],
+    "actions": {
+      "load_meals": {
+        "type": "collection_query",
+        "collection": "meals",
+        "target": "meals",
+        "order_by": "day_on",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "open_claim": {
+        "type": "set_local_fields",
+        "open_to": "everyone",
+        "fields": {
+          "claim_day_id": "$action_payload.id",
+          "claim_day_on": "$action_payload.on",
+          "claim_day_at": "$action_payload.at",
+          "claim_taken_by": "$action_payload.cook_name",
+          "claim_dish": "$action_payload.dish"
+        },
+        "then_navigate": "claim"
+      },
+      "claim_day": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "meals",
+            "value_source": {
+              "day_id": "$local.claim_day_id",
+              "day_on": "$local.claim_day_on",
+              "at": "$local.claim_day_at",
+              "cook_id": "$context.caller_id",
+              "cook_name": "$context.caller_name",
+              "dish": "$action_payload.dish",
+              "note": "$action_payload.note"
+            },
+            "unique_by": "day_id",
+            "conflict_message": "Someone took that day a moment before you – have a look at what is still open."
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "$context.caller_name is cooking on $local.claim_day_on, bringing $action_payload.dish."
+          },
+          {
+            "type": "show_toast",
+            "message": "You are down for that day. Thank you.",
+            "tone": "success"
+          },
+          {
+            "type": "navigate",
+            "screen": "home"
+          }
+        ]
+      },
+      "drop_day": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "meals",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Handed back. It is on the open list again.",
+            "tone": "info"
+          }
+        ]
+      },
+      "free_day": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "meals",
+            "match_key": "day_id",
+            "match_value": "$local.claim_day_id"
+          },
+          {
+            "type": "show_toast",
+            "message": "That day is open again.",
+            "tone": "info"
+          },
+          {
+            "type": "navigate",
+            "screen": "home"
+          }
+        ],
+        "host_only": true
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nudge_organizer": {
+        "type": "notify",
+        "to": "$owner",
+        "message": "$state.soon_open_count of the next seven days still have nobody cooking."
+      }
+    },
+    "triggers": [
+      {
+        "due": {
+          "collection": "meals",
+          "field": "at",
+          "within_minutes": 1440
+        },
+        "do": [
+          {
+            "type": "notify",
+            "to": "$action_payload.cook_id",
+            "message": "Tomorrow is your night to cook – $action_payload.dish. Leave it on the porch and send a text – please do not ring the bell."
+          },
+          {
+            "type": "notify_contact",
+            "to_token": "$action_payload.cook_id",
+            "subject": "Your meal is tomorrow",
+            "message": "Tomorrow is the night you took on the meal train – $action_payload.dish. The address is on the event. Leave it on the porch and send a text – please do not ring the bell, the baby will be asleep."
+          }
+        ]
+      }
+    ],
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "normal",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Meal train",
+                "tone": "muted"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.intro",
+                "bind": "$state.intro",
+                "multiline": true,
+                "size": "lg",
+                "placeholder": "A line about who this is for and how long it runs…"
+              },
+              {
+                "type": "ProgressBar",
+                "source": "$state.meals",
+                "of": "$state.days",
+                "tone": "accent"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.open_days_count of the four weeks still need someone to cook."
+              }
+            ]
+          },
+          {
+            "type": "Container",
+            "visible_when": "$context.is_host",
+            "children": [
+              {
+                "type": "Alert",
+                "tone": "info",
+                "title": "Cooking slots to fill",
+                "content": "$state.soon_open_count of the next seven days still need a cook.",
+                "visible_when": "$state.show_reminder"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "food",
+            "eyebrow": "Before you cook",
+            "title": "What works in this house",
+            "children": [
+              {
+                "type": "Callout",
+                "tone": "accent",
+                "icon": "restaurant",
+                "title": "Please read this once, so nobody has to ask",
+                "children": [
+                  {
+                    "type": "EditInline",
+                    "value": "$state.food_note",
+                    "bind": "$state.food_note",
+                    "multiline": true,
+                    "placeholder": "What they can and cannot eat…"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "stuff",
+            "eyebrow": "Sign up",
+            "title": "Days still open",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.days_board",
+                "where": [
+                  {
+                    "field": "is_covered",
+                    "op": "eq",
+                    "value": false
+                  }
+                ],
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "iterator": "d",
+                "gap": "tight",
+                "paginate": 10,
+                "template": {
+                  "type": "ListRow",
+                  "icon": "calendar",
+                  "title": "$d.on | date:medium",
+                  "subtitle": "Nobody has this one yet",
+                  "actions": [
+                    {
+                      "label": "I can cook this day",
+                      "icon": "check",
+                      "action_id": "open_claim",
+                      "action_payload": {
+                        "id": "$d.id",
+                        "on": "$d.on",
+                        "at": "$d.at",
+                        "cook_name": "$d.cook_name",
+                        "dish": "$d.dish"
+                      }
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "check_circle",
+                  "title": "Every day is covered",
+                  "subtitle": "All four weeks are spoken for. Nothing more is needed right now – thank you."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Your days",
+            "title": "What you have said you will bring",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.my_meals",
+                "sort": {
+                  "by": "day_on",
+                  "order": "asc"
+                },
+                "iterator": "m",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "restaurant",
+                  "title": "$m.day_on | date:medium",
+                  "subtitle": "$m.dish",
+                  "actions": [
+                    {
+                      "label": "I cannot do this one",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "drop_day",
+                      "action_payload": "$m.id",
+                      "confirm": {
+                        "title": "Hand this day back?",
+                        "message": "It goes back on the open list so somebody else can take it. Better now than on the day.",
+                        "confirm_label": "Hand it back"
+                      }
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "restaurant",
+                  "title": "You have not taken a day yet",
+                  "subtitle": "Pick one from the open days above. Any single day you can manage helps."
+                }
+              }
+            ],
+            "role": "food"
+          },
+          {
+            "type": "Section",
+            "role": "location",
+            "eyebrow": "Drop-off",
+            "title": "Getting it to the door",
+            "children": [
+              {
+                "type": "Callout",
+                "tone": "warning",
+                "icon": "home",
+                "title": "Do not ring the bell",
+                "children": [
+                  {
+                    "type": "EditInline",
+                    "value": "$state.dropoff_note",
+                    "bind": "$state.dropoff_note",
+                    "multiline": true,
+                    "placeholder": "Where to leave it, who to text, what not to do…"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "content": "$context.event.address",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "content": "The address appears once the organizer has let you in.",
+                "tone": "muted",
+                "visible_when": "$context.event.locked"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "schedule",
+            "eyebrow": "The month",
+            "title": "Who is cooking, day by day",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "The nights somebody has taken, and what is coming – the open ones are above."
+              },
+              {
+                "type": "Agenda",
+                "data_source": "$state.days_board",
+                "where": [
+                  {
+                    "field": "is_covered",
+                    "op": "eq",
+                    "value": true
+                  }
+                ],
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "date_field": "at",
+                "title": "dish",
+                "subtitle": "cook_name",
+                "tone": "status",
+                "tone_map": {
+                  "open": "warning",
+                  "covered": "success"
+                },
+                "action_id": "open_claim",
+                "empty": {
+                  "icon": "calendar",
+                  "title": "Nobody has taken a night yet",
+                  "subtitle": "The first one taken shows here, with what is coming."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Seeing what other people are bringing is the easiest way to avoid three lasagnes in one week."
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thank you for every dinner"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Who cooked",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Every night that got covered, and who covered it.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Leaderboard",
+                "source": "$state.meals",
+                "group_by": "cook_name",
+                "sort": "value_desc",
+                "labels": {
+                  "value": "Meals"
+                },
+                "empty": {
+                  "icon": "restaurant",
+                  "title": "Nothing claimed yet",
+                  "subtitle": "The board fills as people take nights."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "What turned up at the door.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "claim": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "One day",
+            "title": "$local.claim_day_on | date:medium",
+            "back": true
+          },
+          {
+            "type": "Card",
+            "variant": "outlined",
+            "visible_when": "$local.claim_taken_by",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Cooking",
+                    "value": "$local.claim_taken_by"
+                  },
+                  {
+                    "label": "Bringing",
+                    "value": "$local.claim_dish"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "This one is covered. If it is yours and something has come up, hand it back from Your days on the first screen."
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Free this day up",
+            "variant": "subtle",
+            "action_id": "free_day",
+            "visible_when": "$context.is_host && $local.claim_taken_by",
+            "confirm": {
+              "title": "Take this cook off the day?",
+              "message": "The day goes back on the open list and they are no longer down for it.",
+              "confirm_label": "Free it up"
+            }
+          },
+          {
+            "type": "Callout",
+            "tone": "accent",
+            "icon": "restaurant",
+            "title": "Before you decide what to make",
+            "content": "$state.food_note",
+            "hidden_when": "$local.claim_taken_by"
+          },
+          {
+            "type": "CollectionForm",
+            "submit_action": "claim_day",
+            "submit_label": "Put me down for this day",
+            "reset_on_submit": true,
+            "hidden_when": "$local.claim_taken_by",
+            "fields": [
+              {
+                "key": "dish",
+                "label": "What you are planning to bring",
+                "type": "text",
+                "required": true,
+                "max_length": 80
+              },
+              {
+                "key": "note",
+                "label": "Anything they should know (optional)",
+                "type": "textarea"
+              }
+            ]
+          },
+          {
+            "type": "Text",
+            "size": "sm",
+            "tone": "muted",
+            "hidden_when": "$local.claim_taken_by",
+            "content": "Rough is fine – \"a chickpea stew\" is enough for everyone else to plan around."
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    },
+    "scheduled_actions": [
+      {
+        "id": "open_days_check",
+        "action_id": "nudge_organizer",
+        "at_minute": 600,
+        "only_if": "$state.soon_open_count > 0"
+      }
+    ]
+  },
+  "motif": {
+    "id": "meal-train",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M0 40 h120 M0 80 h120 M40 0 v120 M80 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><rect x=\"44\" y=\"44\" width=\"32\" height=\"32\" rx=\"6\" fill=\"accent\" fill-opacity=\"0.16\"/><rect x=\"84\" y=\"84\" width=\"32\" height=\"32\" rx=\"6\" fill=\"accent2\" fill-opacity=\"0.14\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M18 74 h64 a32 32 0 0 0 -64 0 z\" fill=\"accent\" fill-opacity=\"0.34\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.42\"/><path d=\"M12 78 h76\" stroke=\"ink\" stroke-width=\"2.4\" stroke-opacity=\"0.4\" fill=\"none\"/><circle cx=\"50\" cy=\"40\" r=\"3.4\" fill=\"accent2\" fill-opacity=\"0.7\"/><path d=\"M38 28 q5 -7 0 -14 M50 22 q5 -7 0 -14 M62 28 q5 -7 0 -14\" stroke=\"accent2\" stroke-width=\"1.8\" stroke-opacity=\"0.45\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M0 78 h300\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><path d=\"M118 74 h64 a32 32 0 0 0 -64 0 z\" fill=\"accent\" fill-opacity=\"0.34\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.42\"/><path d=\"M112 78 h76\" stroke=\"ink\" stroke-width=\"2.4\" stroke-opacity=\"0.4\" fill=\"none\"/><circle cx=\"150\" cy=\"40\" r=\"3.4\" fill=\"accent2\" fill-opacity=\"0.7\"/><path d=\"M138 28 q5 -7 0 -14 M150 22 q5 -7 0 -14 M162 28 q5 -7 0 -14\" stroke=\"accent2\" stroke-width=\"1.8\" stroke-opacity=\"0.45\" fill=\"none\"/><rect x=\"30\" y=\"52\" width=\"26\" height=\"26\" rx=\"5\" fill=\"accent\" fill-opacity=\"0.14\"/><rect x=\"244\" y=\"52\" width=\"26\" height=\"26\" rx=\"5\" fill=\"accent2\" fill-opacity=\"0.12\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "reminders",
+      "notify_someone",
+      "guestbook"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.commitments": "Thank you for cooking – {commitments}.",
+    "arc.round_wrap": "Thank you. That's another {round_label} of {title} covered",
+    "arc.series_wrap.last": "{title} has come to an end – thank you, truly, for every meal you brought.",
+    "arc.series_wrap.rounds": "{title} has come to a close after {rounds} {rounds_label}. Thank you, from all of us, for every dinner you brought.",
+    "asks.ask": "When you have a moment – for {title}, can you answer “{question}” on the event? It helps us look after them properly.",
+    "invite.email.intro": "{host} is organising meals through {title} and would be grateful for your help – {date_and_time} {place}. No account needed – tap below to answer.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} coordinate {event}.",
+    "nudge.reminder": "Thank you for taking a day – {commitments}. {when} {details}"
+  }
+}

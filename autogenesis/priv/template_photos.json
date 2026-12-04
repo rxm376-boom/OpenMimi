@@ -1,0 +1,357 @@
+{
+  "bake-sale": {
+    "id": "1099148",
+    "name": "Experience Africa Today",
+    "source": "https://www.pexels.com/photo/photography-of-cupcakes-on-tray-1099148/"
+  },
+  "band-practice": {
+    "id": "8041221",
+    "name": "ANTONI SHKRABA production",
+    "source": "https://www.pexels.com/photo/a-band-rehearsing-inside-a-dark-room-8041221/"
+  },
+  "bar-crawl": {
+    "id": "5858205",
+    "name": "Pavel Danilyuk",
+    "source": "https://www.pexels.com/photo/a-group-of-friends-drinking-beer-5858205/"
+  },
+  "big-days": {
+    "id": "7479192",
+    "name": "Nadezhda Moryak",
+    "source": "https://www.pexels.com/photo/a-calendar-surrounded-with-heart-shaped-paper-cut-outs-on-a-white-surface-7479192/"
+  },
+  "birthday-party": {
+    "id": "137485",
+    "name": "Matthias Zomer",
+    "source": "https://www.pexels.com/photo/lit-candles-on-cake-selective-focus-photography-137485/"
+  },
+  "book-club": {
+    "id": "3884170",
+    "name": "Andrea Piacquadio",
+    "source": "https://www.pexels.com/photo/cheerful-young-women-sitting-together-with-books-at-table-in-light-room-3884170/"
+  },
+  "bowling-night": {
+    "id": "7429588",
+    "name": "Pavel Danilyuk",
+    "source": "https://www.pexels.com/photo/ten-pins-in-the-bowling-pin-deck-7429588/"
+  },
+  "camping-weekend": {
+    "id": "2526025",
+    "name": "Matthew DeVries",
+    "source": "https://www.pexels.com/photo/two-lighted-dome-tent-during-nighttime-2526025/"
+  },
+  "carpool-crew": {
+    "id": "6182089",
+    "name": "Kampus Production",
+    "source": "https://www.pexels.com/photo/parents-inside-a-car-with-their-child-6182089/"
+  },
+  "chore-chart": {
+    "id": "3177257",
+    "name": "Ellie Burgin",
+    "source": "https://www.pexels.com/photo/cleaning-supplies-in-a-bucket-3177257/"
+  },
+  "cipher-night": {
+    "id": "5192037",
+    "name": "Modun Studio",
+    "source": "https://www.pexels.com/photo/close-up-of-padlock-with-code-5192037/"
+  },
+  "class-quiz": {
+    "id": "8199135",
+    "name": "Yan Krukau",
+    "source": "https://www.pexels.com/photo/students-raising-their-hands-8199135/"
+  },
+  "date-poll": {
+    "id": "9810172",
+    "name": "Towfiqu barbhuiya",
+    "source": "https://www.pexels.com/photo/close-up-photo-of-red-pins-on-a-calendar-9810172/"
+  },
+  "day-of": {
+    "id": "13204648",
+    "name": "Taha Samet Arslan",
+    "source": "https://www.pexels.com/photo/rings-on-wedding-planner-13204648/"
+  },
+  "egg-hunt": {
+    "id": "7726660",
+    "name": "Gabriel Țuțu",
+    "source": "https://www.pexels.com/photo/basket-with-colorful-easter-eggs-standing-in-grass-7726660/"
+  },
+  "event-rsvp": {
+    "id": "5705961",
+    "name": "kaboompics",
+    "source": "https://www.pexels.com/photo/pink-envelopes-and-balloon-5705961/"
+  },
+  "expense-splitter": {
+    "id": "4968388",
+    "name": "kaboompics",
+    "source": "https://www.pexels.com/photo/a-person-holding-a-wallet-4968388/"
+  },
+  "family-grocery-list": {
+    "id": "8422681",
+    "name": "Kampus Production",
+    "source": "https://www.pexels.com/photo/person-carrying-a-basket-full-of-vegetables-8422681/"
+  },
+  "food-truck": {
+    "id": "5398825",
+    "name": "Darya Sannikova",
+    "source": "https://www.pexels.com/photo/people-working-in-street-food-truck-5398825/"
+  },
+  "fundraiser": {
+    "id": "6348119",
+    "name": "Liza Summer",
+    "source": "https://www.pexels.com/photo/crop-anonymous-person-showing-donation-box-6348119/"
+  },
+  "game-day": {
+    "id": "36766081",
+    "name": "Vitaly Gariev",
+    "source": "https://www.pexels.com/photo/diverse-group-enjoying-soccer-in-living-room-36766081/"
+  },
+  "game-night": {
+    "id": "8111328",
+    "name": "Pavel Danilyuk",
+    "source": "https://www.pexels.com/photo/hands-playing-board-games-8111328/"
+  },
+  "gear-locker": {
+    "id": "4993235",
+    "name": "Rachel Claire",
+    "source": "https://www.pexels.com/photo/set-of-various-supplies-for-traveling-4993235/"
+  },
+  "gift-exchange": {
+    "id": "5979115",
+    "name": "kaboompics",
+    "source": "https://www.pexels.com/photo/people-exchanging-christmas-presents-5979115/"
+  },
+  "group-vote": {
+    "id": "17043072",
+    "name": "Caleb Oquendo",
+    "source": "https://www.pexels.com/photo/man-raising-hand-at-gathering-17043072/"
+  },
+  "indoor-soccer": {
+    "id": "13521967",
+    "name": "Sergio Geller",
+    "source": "https://www.pexels.com/photo/men-playing-indoor-soccer-13521967/"
+  },
+  "launch-party": {
+    "id": "5152571",
+    "name": "Maor Attias",
+    "source": "https://www.pexels.com/photo/group-of-people-watching-a-live-show-on-stage-5152571/"
+  },
+  "leaving-do": {
+    "id": "6405761",
+    "name": "Pavel Danilyuk",
+    "source": "https://www.pexels.com/photo/a-team-having-a-celebration-at-a-bar-6405761/"
+  },
+  "life-tracker": {
+    "id": "7708407",
+    "name": "Caleb Oquendo",
+    "source": "https://www.pexels.com/photo/collection-of-cards-for-trading-game-7708407/"
+  },
+  "listening-party": {
+    "id": "5764288",
+    "name": "Miguel Á. Padriñán",
+    "source": "https://www.pexels.com/photo/photo-of-playing-vinyl-record-5764288/"
+  },
+  "long-distance-manager": {
+    "id": "6265906",
+    "name": "Polina ⠀",
+    "source": "https://www.pexels.com/photo/a-couple-in-a-video-call-6265906/"
+  },
+  "looking-back": {
+    "id": "6274899",
+    "name": "Thiago José Amaral",
+    "source": "https://www.pexels.com/photo/old-pictures-on-photo-album-6274899/"
+  },
+  "match-day": {
+    "id": "9438088",
+    "name": "Anastasia Shuraeva",
+    "source": "https://www.pexels.com/photo/soccer-players-huddling-on-green-grass-field-9438088/"
+  },
+  "meal-train": {
+    "id": "4929706",
+    "name": "Justin Doherty",
+    "source": "https://www.pexels.com/photo/premade-meals-in-boxes-4929706/"
+  },
+  "mountain-hike": {
+    "id": "6415729",
+    "name": "Quang Nguyen Vinh",
+    "source": "https://www.pexels.com/photo/travelers-walking-on-hilltop-in-highlands-6415729/"
+  },
+  "move-day": {
+    "id": "7203775",
+    "name": "SHVETS production",
+    "source": "https://www.pexels.com/photo/piles-of-carton-containers-on-floor-in-new-house-7203775/"
+  },
+  "online-club": {
+    "id": "5486096",
+    "name": "cottonbro studio",
+    "source": "https://www.pexels.com/photo/a-group-of-people-chatting-in-a-video-call-in-a-laptop-5486096/"
+  },
+  "oops-exchange": {
+    "id": "6863252",
+    "name": "Nataliya Vaitkevich",
+    "source": "https://www.pexels.com/photo/coins-in-a-jar-6863252/"
+  },
+  "open-house": {
+    "id": "4473099",
+    "name": "Ketut Subiyanto",
+    "source": "https://www.pexels.com/photo/photo-of-wooden-signage-on-doorknob-4473099/"
+  },
+  "personal-blog": {
+    "id": "14436286",
+    "name": "Ylanite Koppens",
+    "source": "https://www.pexels.com/photo/notebook-on-a-map-14436286/"
+  },
+  "photo-wall": {
+    "id": "5531658",
+    "name": "Rachel Claire",
+    "source": "https://www.pexels.com/photo/close-up-of-polaroids-hung-on-a-string-5531658/"
+  },
+  "pickup-basketball": {
+    "id": "5560212",
+    "name": "Tima Miroshnichenko",
+    "source": "https://www.pexels.com/photo/group-playing-basketball-in-alleyway-5560212/"
+  },
+  "poker-night": {
+    "id": "269630",
+    "name": "Pixabay",
+    "source": "https://www.pexels.com/photo/playing-card-and-poker-chips-and-dices-269630/"
+  },
+  "popup": {
+    "id": "14470108",
+    "name": "Gustavo Trotta",
+    "source": "https://www.pexels.com/photo/popular-music-concert-with-red-stage-lighting-14470108/"
+  },
+  "potluck": {
+    "id": "3184177",
+    "name": "fauxels",
+    "source": "https://www.pexels.com/photo/sharing-food-3184177/"
+  },
+  "prediction-pool": {
+    "id": "10183975",
+    "name": "El gringo photo",
+    "source": "https://www.pexels.com/photo/stadium-bleachers-with-a-wide-screen-monitor-and-a-big-clock-10183975/"
+  },
+  "project-tracker": {
+    "id": "5990265",
+    "name": "cottonbro studio",
+    "source": "https://www.pexels.com/photo/close-up-photo-of-sticky-notes-on-whiteboard-5990265/"
+  },
+  "reunion": {
+    "id": "16934314",
+    "name": "Samuel Peter",
+    "source": "https://www.pexels.com/photo/woman-embracing-man-at-garden-party-16934314/"
+  },
+  "run-club": {
+    "id": "5319384",
+    "name": "cottonbro studio",
+    "source": "https://www.pexels.com/photo/a-people-running-on-the-asphalt-road-5319384/"
+  },
+  "score-keeper": {
+    "id": "899317",
+    "name": "Mat Brown",
+    "source": "https://www.pexels.com/photo/sets-won-2-sets-won-1-899317/"
+  },
+  "seated-dinner": {
+    "id": "5037369",
+    "name": "Cynthia Ortega Espinosa",
+    "source": "https://www.pexels.com/photo/table-decoration-with-kitchenware-and-flowers-5037369/"
+  },
+  "secret-ballot": {
+    "id": "7103169",
+    "name": "Edmond Dantès",
+    "source": "https://www.pexels.com/photo/person-putting-a-paper-in-white-ballot-box-7103169/"
+  },
+  "shell-day_of": {
+    "id": "2897776",
+    "name": "Andre Moura",
+    "source": "https://www.pexels.com/photo/metal-concert-stage-setup-2897776/"
+  },
+  "shell-decision": {
+    "id": "1059381",
+    "name": "Bich Tran",
+    "source": "https://www.pexels.com/photo/close-photo-of-may-calendar-book-1059381/"
+  },
+  "shell-gathering": {
+    "id": "5638815",
+    "name": "Askar Abayev",
+    "source": "https://www.pexels.com/photo/a-group-of-people-having-dinner-at-the-backyard-5638815/"
+  },
+  "shell-series": {
+    "id": "6140366",
+    "name": "William Fortunato",
+    "source": "https://www.pexels.com/photo/young-diverse-students-having-coffee-break-in-street-cafe-6140366/"
+  },
+  "shell-trip": {
+    "id": "16096878",
+    "name": "ZhiCheng Zhang",
+    "source": "https://www.pexels.com/photo/suitcase-with-stickers-on-railway-station-platform-16096878/"
+  },
+  "shift-board": {
+    "id": "6565760",
+    "name": "cottonbro studio",
+    "source": "https://www.pexels.com/photo/people-in-red-shirts-wearing-volunteer-lanyards-6565760/"
+  },
+  "showcase-day": {
+    "id": "8761325",
+    "name": "Pavel Danilyuk",
+    "source": "https://www.pexels.com/photo/a-group-of-people-listening-to-the-speaker-8761325/"
+  },
+  "silent-auction": {
+    "id": "13312438",
+    "name": "Reyhan .",
+    "source": "https://www.pexels.com/photo/men-during-art-auction-13312438/"
+  },
+  "sleepover": {
+    "id": "8790334",
+    "name": "Kampus Production",
+    "source": "https://www.pexels.com/photo/girls-sitting-on-floor-beside-gray-tent-8790334/"
+  },
+  "star-bank": {
+    "id": "8034585",
+    "name": "RDNE Stock project",
+    "source": "https://www.pexels.com/photo/a-group-of-kids-playing-jumping-rope-8034585/"
+  },
+  "table-tournament": {
+    "id": "3846048",
+    "name": "Anna Shvets",
+    "source": "https://www.pexels.com/photo/table-tennis-rackets-3846048/"
+  },
+  "tonight-guide": {
+    "id": "8652476",
+    "name": "hello aesthe",
+    "source": "https://www.pexels.com/photo/close-up-shot-of-popcorns-beside-a-vintage-video-recorder-8652476/"
+  },
+  "trail-race": {
+    "id": "10082240",
+    "name": "egemen dagistanli",
+    "source": "https://www.pexels.com/photo/woman-running-through-a-forest-10082240/"
+  },
+  "trip-planner": {
+    "id": "346820",
+    "name": "Porapak Apichodilok",
+    "source": "https://www.pexels.com/photo/person-holding-map-346820/"
+  },
+  "truth-or-dare": {
+    "id": "8551080",
+    "name": "Pavel Danilyuk",
+    "source": "https://www.pexels.com/photo/group-of-friends-having-a-party-8551080/"
+  },
+  "tutor-schedule": {
+    "id": "6990445",
+    "name": "Artem Podrez",
+    "source": "https://www.pexels.com/photo/a-woman-with-children-studying-together-6990445/"
+  },
+  "volunteer-day": {
+    "id": "5029811",
+    "name": "Anna Shvets",
+    "source": "https://www.pexels.com/photo/a-close-up-shot-of-a-person-picking-up-a-water-bottle-5029811/"
+  },
+  "workshop": {
+    "id": "9145541",
+    "name": "RAVI LAGES",
+    "source": "https://www.pexels.com/photo/close-up-shot-of-a-person-molding-clay-9145541/"
+  },
+  "yard-sale": {
+    "id": "16745969",
+    "name": "Emmanuel Codden",
+    "source": "https://www.pexels.com/photo/neighborhood-garage-sale-16745969/"
+  }
+}

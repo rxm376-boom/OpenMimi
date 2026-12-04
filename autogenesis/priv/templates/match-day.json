@@ -1,0 +1,2183 @@
+{
+ "slug": "match-day",
+ "subject_model": "open_guests",
+ "title": "Match Day",
+ "icon": "🥅",
+ "category": "day_of",
+ "description": "One fixture, run by the team that is actually playing it – meet time, warm-up, kick-off, half time, full time and the walk back to the clubhouse. Availability comes in on the RSVP with the lift question attached, so an away game sorts its own cars, and the manager names a starting XI and a bench out of whoever said yes. One person takes each match-day job – referee, running the line, scorer, teas – and each thing that has to come out of the kit bag: match balls, bibs, corner flags, the first-aid box. The score goes in as it happens, and the headline flips from the fixture to the result the moment the manager blows full time.",
+ "tags": [
+  "match",
+  "match day",
+  "matchday",
+  "fixture",
+  "game",
+  "kick off",
+  "kickoff",
+  "football",
+  "soccer",
+  "netball",
+  "hockey",
+  "rugby",
+  "cricket",
+  "five-a-side",
+  "sunday league",
+  "league",
+  "cup",
+  "tournament",
+  "round",
+  "squad",
+  "teamsheet",
+  "team sheet",
+  "starting xi",
+  "bench",
+  "subs",
+  "availability",
+  "ref",
+  "referee",
+  "linesman",
+  "running the line",
+  "scorer",
+  "timekeeper",
+  "kit",
+  "strip",
+  "kit bag",
+  "away game",
+  "home game",
+  "clubhouse",
+  "half time",
+  "full time",
+  "final score",
+  "club",
+  "team",
+  "coach",
+  "manager",
+  "warm up"
+ ],
+ "ast": {
+  "vibe": "stadium-bold",
+  "theme": {"heading_font": "Teko", "body_font": "Barlow"},
+  "state": {
+   "our_team": "Riverside FC",
+   "opponent": "Hartley Rangers",
+   "competition": "County League · Division Two",
+   "home_or_away": "away",
+   "venue_note": "Park on the road, not the club car park – that one is residents only. Changing rooms are the low building behind the clubhouse; the away one is on the left.",
+   "meet_at": "$event_date@12:30",
+   "strip": "Away strip – all white, black shorts, white socks. Bring the red one too in case they clash.",
+   "manager_note": "Hartley are third and they play it long, so we want the first ball and the second ball. Meet at the ground, not the clubhouse – boots on and out by 12:50.",
+   "match_status": "Kick-off 2:00pm · meet 12:30",
+   "score_line": "vs",
+   "our_score": 0,
+   "their_score": 0,
+   "match_live": false,
+   "full_time": false,
+   "headcount": 0,
+   "weather": {},
+   "updates": [],
+   "blocks": [
+    {
+     "id": "b1",
+     "at": "$event_date@12:30",
+     "title": "Meet at the ground",
+     "place": "Hartley Rec car park, Mill Lane",
+     "status": "upcoming"
+    },
+    {
+     "id": "b2",
+     "at": "$event_date@12:50",
+     "title": "Warm-up",
+     "place": "Far end of the pitch, behind the goal",
+     "status": "upcoming"
+    },
+    {
+     "id": "b3",
+     "at": "$event_date@13:35",
+     "title": "Teamsheet in and team talk",
+     "place": "Away changing room",
+     "status": "upcoming"
+    },
+    {
+     "id": "b4",
+     "at": "$event_date@14:00",
+     "title": "Kick-off",
+     "place": "Main pitch",
+     "status": "upcoming"
+    },
+    {
+     "id": "b5",
+     "at": "$event_date@14:45",
+     "title": "Half time",
+     "place": "Touchline – teas from the hatch",
+     "status": "upcoming"
+    },
+    {
+     "id": "b6",
+     "at": "$event_date@15:50",
+     "title": "Full time",
+     "place": "Handshakes, then kit into the bag",
+     "status": "upcoming"
+    },
+    {
+     "id": "b7",
+     "at": "$event_date@16:30",
+     "title": "Back to the clubhouse",
+     "place": "The Bell, Mill Lane – food on until six",
+     "status": "upcoming"
+    }
+   ],
+   "jobs": [
+    {
+     "id": "j1",
+     "role": "Referee",
+     "kind": "On the pitch",
+     "detail": "Whistle, cards and the match card are in the side pocket of the kit bag",
+     "taken_by": "",
+     "taken_by_name": "Marcus Reilly"
+    },
+    {
+     "id": "j2",
+     "role": "Running the line – our half",
+     "kind": "On the pitch",
+     "detail": "Flag from the ref's bag. Offside and throws down the near touchline",
+     "taken_by": "",
+     "taken_by_name": ""
+    },
+    {
+     "id": "j3",
+     "role": "Running the line – their half",
+     "kind": "On the pitch",
+     "detail": "Second flag. Hartley usually offer someone if we are short",
+     "taken_by": "",
+     "taken_by_name": ""
+    },
+    {
+     "id": "j4",
+     "role": "Scorer and timekeeper",
+     "kind": "On the pitch",
+     "detail": "Goals, cards and subs go on the match card, then into this event at half time",
+     "taken_by": "",
+     "taken_by_name": "Priya Nandra"
+    },
+    {
+     "id": "j5",
+     "role": "Half-time teas",
+     "kind": "Off the pitch",
+     "detail": "Two flasks and a bag of oranges. The hatch does not open until 2:30",
+     "taken_by": "",
+     "taken_by_name": ""
+    },
+    {
+     "id": "j6",
+     "role": "Kit wash",
+     "kind": "Off the pitch",
+     "detail": "Takes the full set home after the game and brings it back next Saturday",
+     "taken_by": "",
+     "taken_by_name": ""
+    },
+    {
+     "id": "j7",
+     "role": "Match balls (three, pumped)",
+     "kind": "Kit bag",
+     "detail": "Pump and a spare needle too – one of ours goes soft every week",
+     "taken_by": "",
+     "taken_by_name": "Dan Osei"
+    },
+    {
+     "id": "j8",
+     "role": "Bibs for the warm-up",
+     "kind": "Kit bag",
+     "detail": "The yellow set, at least twelve",
+     "taken_by": "",
+     "taken_by_name": ""
+    },
+    {
+     "id": "j9",
+     "role": "Corner flags",
+     "kind": "Kit bag",
+     "detail": "Hartley have their own, but bring ours in case the far corners are missing",
+     "taken_by": "",
+     "taken_by_name": ""
+    },
+    {
+     "id": "j10",
+     "role": "First-aid kit and ice packs",
+     "kind": "Kit bag",
+     "detail": "Restocked last week – tape, spray, two cold packs",
+     "taken_by": "",
+     "taken_by_name": ""
+    }
+   ],
+   "squad": [
+    {
+     "id": "s1",
+     "name": "Tom Whelan",
+     "number": 1,
+     "position": "Goalkeeper",
+     "status": "start"
+    },
+    {
+     "id": "s2",
+     "name": "Dan Osei",
+     "number": 2,
+     "position": "Right back",
+     "status": "start"
+    },
+    {
+     "id": "s3",
+     "name": "Callum Fraser",
+     "number": 5,
+     "position": "Centre back",
+     "status": "start"
+    },
+    {
+     "id": "s4",
+     "name": "Ade Balogun",
+     "number": 6,
+     "position": "Centre back",
+     "status": "start"
+    },
+    {
+     "id": "s5",
+     "name": "Rory Mackenzie",
+     "number": 3,
+     "position": "Left back",
+     "status": "start"
+    },
+    {
+     "id": "s6",
+     "name": "Sam Idowu",
+     "number": 4,
+     "position": "Holding midfield",
+     "status": "start"
+    },
+    {
+     "id": "s7",
+     "name": "Joe Hargreaves",
+     "number": 8,
+     "position": "Centre midfield",
+     "status": "start"
+    },
+    {
+     "id": "s8",
+     "name": "Nico Ferrari",
+     "number": 10,
+     "position": "Attacking midfield",
+     "status": "start"
+    },
+    {
+     "id": "s9",
+     "name": "Kwame Boateng",
+     "number": 7,
+     "position": "Right wing",
+     "status": "start"
+    },
+    {
+     "id": "s10",
+     "name": "Ollie Pritchard",
+     "number": 11,
+     "position": "Left wing",
+     "status": "start"
+    },
+    {
+     "id": "s11",
+     "name": "Marek Kowalski",
+     "number": 9,
+     "position": "Striker",
+     "status": "start"
+    },
+    {
+     "id": "s12",
+     "name": "Femi Adeyemi",
+     "number": 12,
+     "position": "Goalkeeper",
+     "status": "bench"
+    },
+    {
+     "id": "s13",
+     "name": "Louis Mbeki",
+     "number": 14,
+     "position": "Midfield",
+     "status": "bench"
+    },
+    {
+     "id": "s14",
+     "name": "Harry Sowden",
+     "number": 15,
+     "position": "Defender",
+     "status": "bench"
+    },
+    {
+     "id": "s15",
+     "name": "Zeke Almasi",
+     "number": 16,
+     "position": "Forward",
+     "status": "bench"
+    },
+    {
+     "id": "s16",
+     "name": "Ben Kirkbride",
+     "number": 17,
+     "position": "Centre back",
+     "status": "out"
+    },
+    {
+     "id": "s17",
+     "name": "Owen Rees",
+     "number": 18,
+     "position": "Winger",
+     "status": "out"
+    }
+   ],
+   "memories": []
+  },
+  "local": {
+   "new_time": "",
+   "new_title": "",
+   "new_place": "",
+   "new_role": "",
+   "new_role_kind": "Kit bag",
+   "new_role_detail": "",
+   "new_player": "",
+   "new_number": "",
+   "new_position": "",
+   "update_draft": ""
+  },
+  "derived_keys": {
+   "now_list": {
+    "from": "array_filter",
+    "source": "blocks",
+    "match_key": "status",
+    "match_value": "now"
+   },
+   "now_count": {
+    "from": "array_count",
+    "source": "now_list"
+   },
+   "upcoming_list": {
+    "from": "array_filter",
+    "source": "blocks",
+    "match_key": "status",
+    "match_value": "upcoming"
+   },
+   "upcoming_sorted": {
+    "from": "array_sort",
+    "source": "upcoming_list",
+    "key": "at",
+    "order": "asc"
+   },
+   "next_block": {
+    "from": "array_first",
+    "source": "upcoming_sorted"
+   },
+   "jobs_flagged": {
+    "from": "row_compute",
+    "source": "jobs",
+    "fields": {
+     "is_mine": "$item.taken_by == $context.caller_id",
+     "is_open": "$item.taken_by_name == ''",
+     "is_taken": "$item.taken_by_name != ''"
+    }
+   },
+   "open_jobs": {
+    "from": "array_filter",
+    "source": "jobs_flagged",
+    "match_key": "is_open",
+    "match_value": true
+   },
+   "open_job_count": {
+    "from": "array_count",
+    "source": "open_jobs"
+   },
+   "taken_jobs": {
+    "from": "array_filter",
+    "source": "jobs_flagged",
+    "match_key": "is_taken",
+    "match_value": true
+   },
+   "starting_xi": {
+    "from": "array_filter",
+    "source": "squad",
+    "match_key": "status",
+    "match_value": "start"
+   },
+   "starting_count": {
+    "from": "array_count",
+    "source": "starting_xi"
+   },
+   "bench_list": {
+    "from": "array_filter",
+    "source": "squad",
+    "match_key": "status",
+    "match_value": "bench"
+   },
+   "bench_count": {
+    "from": "array_count",
+    "source": "bench_list"
+   },
+   "out_list": {
+    "from": "array_filter",
+    "source": "squad",
+    "match_key": "status",
+    "match_value": "out"
+   },
+   "out_count": {
+    "from": "array_count",
+    "source": "out_list"
+   }
+  },
+  "actions": {
+   "load_weather": {
+    "type": "fetch_data",
+    "topic": "weather",
+    "target": "weather",
+    "params": {
+     "lat": "$context.event.lat",
+     "lon": "$context.event.lon",
+     "name": "$context.event.venue"
+    },
+    "open_to": "everyone"
+   },
+   "claim_job": {
+    "type": "sequence",
+    "open_to": "everyone",
+    "steps": [
+     {
+      "type": "array_update",
+      "target": "jobs",
+      "match": {
+       "id": "$action_payload",
+       "taken_by_name": ""
+      },
+      "update_payload": {
+       "taken_by": "$context.caller_id",
+       "taken_by_name": "$context.caller_name"
+      }
+     },
+     {
+      "type": "notify",
+      "to": "$owner",
+      "message": "🙌 $context.caller_name picked up a job for $state.our_team vs $state.opponent"
+     },
+     {
+      "type": "show_toast",
+      "message": "It's yours – thanks for picking it up 🙌",
+      "tone": "success"
+     }
+    ]
+   },
+   "drop_job": {
+    "type": "array_update",
+    "target": "jobs",
+    "match_key": "id",
+    "match_value": "$action_payload",
+    "update_payload": {
+     "taken_by": "",
+     "taken_by_name": ""
+    },
+    "open_to": "everyone",
+    "own_only": true,
+    "own_field": "taken_by"
+   },
+   "free_job": {
+    "type": "array_update",
+    "target": "jobs",
+    "match_key": "id",
+    "match_value": "$action_payload",
+    "update_payload": {
+     "taken_by": "",
+     "taken_by_name": ""
+    },
+    "host_only": true
+   },
+   "add_job": {
+    "type": "sequence",
+    "host_only": true,
+    "steps": [
+     {
+      "type": "array_push",
+      "target": "jobs",
+      "clear_bind": [
+       "$local.new_role",
+       "$local.new_role_detail"
+      ],
+      "value_source": {
+       "id": "$generate_id",
+       "role": "$local.new_role",
+       "kind": "$local.new_role_kind",
+       "detail": "$local.new_role_detail",
+       "taken_by": "",
+       "taken_by_name": ""
+      }
+     },
+     {
+      "type": "show_toast",
+      "message": "On the list – someone can pick it up now.",
+      "tone": "success"
+     }
+    ]
+   },
+   "remove_job": {
+    "type": "array_remove",
+    "target": "jobs",
+    "match_key": "id",
+    "match_value": "$action_payload",
+    "host_only": true
+   },
+   "add_block": {
+    "type": "sequence",
+    "host_only": true,
+    "steps": [
+     {
+      "type": "array_push",
+      "target": "blocks",
+      "clear_bind": [
+       "$local.new_time",
+       "$local.new_title",
+       "$local.new_place"
+      ],
+      "value_source": {
+       "id": "$generate_id",
+       "at": "$local.new_time",
+       "title": "$local.new_title",
+       "place": "$local.new_place",
+       "status": "upcoming"
+      }
+     },
+     {
+      "type": "show_toast",
+      "message": "On the running order 📋",
+      "tone": "success"
+     }
+    ]
+   },
+   "remove_block": {
+    "type": "array_remove",
+    "target": "blocks",
+    "match_key": "id",
+    "match_value": "$action_payload",
+    "host_only": true
+   },
+   "advance_block": {
+    "type": "array_set_field",
+    "target": "blocks",
+    "match_key": "id",
+    "match_value": "$action_payload.id",
+    "field": "status",
+    "value": "$action_payload.value",
+    "host_only": true
+   },
+   "add_player": {
+    "type": "sequence",
+    "host_only": true,
+    "steps": [
+     {
+      "type": "array_push",
+      "target": "squad",
+      "clear_bind": [
+       "$local.new_player",
+       "$local.new_number",
+       "$local.new_position"
+      ],
+      "value_source": {
+       "id": "$generate_id",
+       "name": "$local.new_player",
+       "number": "$local.new_number",
+       "position": "$local.new_position",
+       "status": "bench"
+      }
+     },
+     {
+      "type": "show_toast",
+      "message": "Added to the squad – move them up when you name the side.",
+      "tone": "success"
+     }
+    ]
+   },
+   "remove_player": {
+    "type": "array_remove",
+    "target": "squad",
+    "match_key": "id",
+    "match_value": "$action_payload",
+    "host_only": true
+   },
+   "set_player_status": {
+    "type": "array_set_field",
+    "target": "squad",
+    "match_key": "id",
+    "match_value": "$action_payload.id",
+    "field": "status",
+    "value": "$action_payload.value",
+    "host_only": true
+   },
+   "set_home_away": {
+    "type": "update_state",
+    "target": "home_or_away",
+    "value_source": "$action_payload.value",
+    "host_only": true
+   },
+   "set_our_score": {
+    "type": "sequence",
+    "host_only": true,
+    "steps": [
+     {
+      "type": "update_state",
+      "target": "our_score",
+      "value_source": "$action_payload.value"
+     },
+     {
+      "type": "format_string",
+      "target": "score_line",
+      "template": "$state.our_score–$state.their_score"
+     }
+    ]
+   },
+   "set_their_score": {
+    "type": "sequence",
+    "host_only": true,
+    "steps": [
+     {
+      "type": "update_state",
+      "target": "their_score",
+      "value_source": "$action_payload.value"
+     },
+     {
+      "type": "format_string",
+      "target": "score_line",
+      "template": "$state.our_score–$state.their_score"
+     }
+    ]
+   },
+   "kick_off": {
+    "type": "sequence",
+    "host_only": true,
+    "steps": [
+     {
+      "type": "array_set_field",
+      "target": "blocks",
+      "match_key": "id",
+      "match_value": "b4",
+      "field": "status",
+      "value": "now"
+     },
+     {
+      "type": "array_set_field",
+      "target": "blocks",
+      "match_key": "id",
+      "match_value": "b3",
+      "field": "status",
+      "value": "done"
+     },
+     {
+      "type": "update_state",
+      "target": "match_live",
+      "value_source": true
+     },
+     {
+      "type": "update_state",
+      "target": "match_status",
+      "value_source": "First half"
+     },
+     {
+      "type": "format_string",
+      "target": "score_line",
+      "template": "$state.our_score–$state.their_score"
+     },
+     {
+      "type": "show_toast",
+      "message": "We're under way ⚽",
+      "tone": "success"
+     }
+    ]
+   },
+   "call_half_time": {
+    "type": "update_state",
+    "target": "match_status",
+    "value_source": "Half time",
+    "host_only": true
+   },
+   "call_second_half": {
+    "type": "update_state",
+    "target": "match_status",
+    "value_source": "Second half",
+    "host_only": true
+   },
+   "blow_full_time": {
+    "type": "sequence",
+    "host_only": true,
+    "steps": [
+     {
+      "type": "array_set_field",
+      "target": "blocks",
+      "match_key": "id",
+      "match_value": "b6",
+      "field": "status",
+      "value": "now"
+     },
+     {
+      "type": "array_set_field",
+      "target": "blocks",
+      "match_key": "id",
+      "match_value": "b4",
+      "field": "status",
+      "value": "done"
+     },
+     {
+      "type": "update_state",
+      "target": "full_time",
+      "value_source": true
+     },
+     {
+      "type": "update_state",
+      "target": "match_status",
+      "value_source": "Full time"
+     },
+     {
+      "type": "format_string",
+      "target": "score_line",
+      "template": "$state.our_score–$state.their_score"
+     },
+     {
+      "type": "celebrate"
+     },
+     {
+      "type": "show_toast",
+      "message": "Full time – the result is on the board.",
+      "tone": "success"
+     }
+    ]
+   },
+   "reopen_match": {
+    "type": "sequence",
+    "host_only": true,
+    "steps": [
+     {
+      "type": "update_state",
+      "target": "full_time",
+      "value_source": false
+     },
+     {
+      "type": "update_state",
+      "target": "match_status",
+      "value_source": "Second half"
+     },
+     {
+      "type": "show_toast",
+      "message": "Back to live – the score is editable again.",
+      "tone": "info"
+     }
+    ]
+   },
+   "post_update": {
+    "type": "sequence",
+    "host_only": true,
+    "steps": [
+     {
+      "type": "array_push",
+      "target": "updates",
+      "clear_bind": "$local.update_draft",
+      "max_length": 40,
+      "value_source": {
+       "id": "$generate_id",
+       "text": "$local.update_draft",
+       "at": "$now"
+      }
+     },
+     {
+      "type": "show_toast",
+      "message": "Sent to the squad 📣",
+      "tone": "success"
+     }
+    ]
+   },
+   "remove_update": {
+    "type": "array_remove",
+    "target": "updates",
+    "match_key": "id",
+    "match_value": "$action_payload",
+    "host_only": true
+   },
+   "open_job_board": {
+    "type": "scroll_to",
+    "anchor": "kit"
+   },
+   "open_squad": {
+    "type": "navigate",
+    "screen": "squad"
+   },
+   "add_memory": {
+    "type": "sequence",
+    "open_to": "everyone",
+    "steps": [
+     {
+      "type": "collection_insert",
+      "collection": "memories",
+      "value_source": {
+       "image_url": "$local.memory_url",
+       "posted_by": "$context.caller_name"
+      },
+      "clear_bind": [
+       "$local.memory_url"
+      ]
+     },
+     {
+      "type": "show_toast",
+      "message": "Added",
+      "tone": "success"
+     }
+    ]
+   },
+   "load_memories": {
+    "type": "collection_query",
+    "collection": "memories",
+    "target": "memories",
+    "open_to": "everyone"
+   },
+   "nav_to_manage": {
+    "type": "navigate",
+    "screen": "manage",
+    "open_to": "everyone"
+   }
+  },
+  "initial_screen": "matchday",
+  "on_mount": [
+   "load_weather",
+   "load_memories"
+  ],
+  "pulse": "$state.our_team $state.score_line $state.opponent · $state.match_status",
+  "agenda": {
+   "source": "blocks",
+   "at": "at",
+   "title": "title",
+   "detail": "place"
+  },
+  "claims": {
+   "source": "jobs",
+   "item": "role",
+   "holder": "taken_by_name",
+   "holder_key": "taken_by",
+   "category": "kind"
+  },
+  "demo_rows": [
+   "squad"
+  ],
+  "screens": {
+   "matchday": {
+    "type": "Page",
+    "children": [
+     {
+      "type": "Band",
+      "background": "accent",
+      "pad_y": "loose",
+      "children": [
+       {
+        "type": "Flex",
+        "direction": "column",
+        "gap": "snug",
+        "align": "center",
+        "children": [
+         {
+          "type": "Overline",
+          "content": "$state.competition",
+          "tone": "neutral",
+          "align": "center"
+         },
+         {
+          "type": "Flex",
+          "direction": "row",
+          "justify": "between",
+          "align": "center",
+          "gap": "snug",
+          "children": [
+           {
+            "type": "Text",
+            "content": "$state.our_team",
+            "size": "lg",
+            "weight": "bold",
+            "align": "center",
+            "tone": "neutral",
+            "expanded": true
+           },
+           {
+            "type": "Heading",
+            "content": "$state.our_score – $state.their_score",
+            "level": 1,
+            "display": true,
+            "align": "center",
+            "tone": "neutral",
+            "visible_when": "$state.match_live"
+           },
+           {
+            "type": "Text",
+            "content": "vs",
+            "size": "lg",
+            "tone": "muted",
+            "align": "center",
+            "hidden_when": "$state.match_live"
+           },
+           {
+            "type": "Text",
+            "content": "$state.opponent",
+            "size": "lg",
+            "weight": "bold",
+            "align": "center",
+            "tone": "neutral",
+            "expanded": true
+           }
+          ]
+         },
+         {
+          "type": "Badge",
+          "content": "$state.match_status",
+          "variant": "soft",
+          "tone": "accent2"
+         },
+         {
+          "type": "Text",
+          "content": "$context.event.when",
+          "size": "sm",
+          "tone": "neutral",
+          "align": "center"
+         },
+         {
+          "type": "Countdown",
+          "to": "$context.event.date",
+          "label": "until kick-off",
+          "tone": "neutral",
+          "hidden_when": "$state.match_live",
+          "visible_when": "$context.event.date",
+          "align": "center"
+         },
+         {
+          "type": "EditInline",
+          "value": "$state.manager_note",
+          "bind": "$state.manager_note",
+          "multiline": true,
+          "placeholder": "A line to the squad before the game…",
+          "align": "center"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "Flex",
+      "direction": "row",
+      "wrap": true,
+      "gap": "snug",
+      "children": [
+       {
+        "type": "Button",
+        "label": "Run the match",
+        "icon": "settings",
+        "variant": "ghost",
+        "size": "sm",
+        "action_id": "nav_to_manage",
+        "visible_when": "$context.is_host"
+       }
+      ]
+     },
+     {
+      "type": "Banner",
+      "tone": "success",
+      "icon": "trophy",
+      "title": "Full time",
+      "content": "$state.our_team $state.score_line $state.opponent. Kit into the bag, then it's the clubhouse.",
+      "visible_when": "$state.full_time"
+     },
+     {
+      "type": "StatRow",
+      "items": [
+       {
+        "label": "Available",
+        "value": "$state.headcount",
+        "icon": "check_circle"
+       },
+       {
+        "label": "Named",
+        "value": "$state.starting_count",
+        "icon": "users"
+       },
+       {
+        "label": "Jobs open",
+        "value": "$state.open_job_count",
+        "icon": "flag"
+       }
+      ]
+     },
+     {
+      "type": "Card",
+      "variant": "accent",
+      "visible_when": "$state.now_count",
+      "children": [
+       {
+        "type": "Overline",
+        "content": "Happening now",
+        "tone": "neutral"
+       },
+       {
+        "type": "List",
+        "data_source": "$state.now_list",
+        "iterator": "n",
+        "gap": "tight",
+        "empty": {
+         "icon": "clock",
+         "title": "Nothing running",
+         "subtitle": "The next thing on the running order starts soon."
+        },
+        "template": {
+         "type": "ListRow",
+         "title": "$n.title",
+         "subtitle": "$n.place",
+         "meta": "$n.at | date:time"
+        }
+       }
+      ]
+     },
+     {
+      "type": "Card",
+      "variant": "outlined",
+      "visible_when": "$state.next_block",
+      "children": [
+       {
+        "type": "Overline",
+        "content": "Up next",
+        "tone": "muted"
+       },
+       {
+        "type": "Flex",
+        "direction": "row",
+        "justify": "between",
+        "align": "center",
+        "gap": "snug",
+        "children": [
+         {
+          "type": "Flex",
+          "direction": "column",
+          "gap": "xtight",
+          "expanded": true,
+          "children": [
+           {
+            "type": "Text",
+            "weight": "bold",
+            "content": "$state.next_block.title"
+           },
+           {
+            "type": "Text",
+            "size": "sm",
+            "tone": "muted",
+            "content": "$state.next_block.place"
+           }
+          ]
+         },
+         {
+          "type": "Badge",
+          "content": "$state.next_block.at | date:time",
+          "variant": "soft",
+          "tone": "accent"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "Section",
+      "eyebrow": "Availability",
+      "title": "Can you play?",
+      "children": [
+       {
+        "type": "Text",
+        "size": "sm",
+        "tone": "muted",
+        "content": "Say yes or no by Thursday night so the manager can name a side. It's an away game, so tell us how you're getting there – if you're driving with a spare seat, someone will be matched to it."
+       },
+       {
+        "type": "Rsvp",
+        "title": "Are you available?",
+        "headcount_target": "headcount",
+        "show_list": true,
+        "needs": false,
+        "transport": true,
+        "note_label": "Anything the manager should know?",
+        "empty": "Nobody has answered yet – be the first in."
+       },
+       {
+        "type": "Button",
+        "label": "See the teamsheet",
+        "icon": "users",
+        "variant": "secondary",
+        "action_id": "open_squad"
+       }
+      ],
+      "role": "people"
+     },
+     {
+      "type": "Section",
+      "eyebrow": "The kit",
+      "title": "What we're wearing",
+      "children": [
+       {
+        "type": "Callout",
+        "icon": "tag",
+        "title": "The strip",
+        "content": "$state.strip"
+       },
+       {
+        "type": "Text",
+        "size": "sm",
+        "tone": "muted",
+        "content": "Balls, bibs, flags and the first-aid kit are all on the page below – claim one so nothing arrives twice or not at all."
+       },
+       {
+        "type": "Button",
+        "label": "See the kit bag",
+        "icon": "list",
+        "variant": "secondary",
+        "action_id": "open_job_board"
+       }
+      ],
+      "role": "stuff"
+     },
+     {
+      "type": "Section",
+      "eyebrow": "Getting there",
+      "title": "Where and when",
+      "children": [
+       {
+        "type": "NextUp",
+        "title": "Kick-off",
+        "show_countdown": false
+       },
+       {
+        "type": "KeyValue",
+        "items": [
+         {
+          "label": "Meet",
+          "value": "$state.meet_at | date:time"
+         },
+         {
+          "label": "Competition",
+          "value": "$state.competition"
+         },
+         {
+          "label": "Home or away",
+          "value": "$state.home_or_away"
+         }
+        ]
+       },
+       {
+        "type": "EditInline",
+        "value": "$state.venue_note",
+        "bind": "$state.venue_note",
+        "multiline": true,
+        "placeholder": "Parking, changing rooms, which gate…"
+       }
+      ],
+      "role": "location"
+     },
+     {
+      "type": "Section",
+      "eyebrow": "Pitch-side",
+      "title": "Is it on?",
+      "children": [
+       {
+        "type": "WeatherCard",
+        "data_source": "$state.weather"
+       },
+       {
+        "type": "Text",
+        "size": "sm",
+        "tone": "muted",
+        "content": "Conditions where you're standing. If it's been raining all week, expect a pitch inspection – the manager will post here either way."
+       }
+      ]
+     },
+     {
+      "type": "Section",
+      "eyebrow": "The running order",
+      "title": "Meet to full time",
+      "children": [
+       {
+        "type": "Agenda",
+        "data_source": "$state.blocks",
+        "sort": {
+         "by": "at",
+         "order": "asc"
+        },
+        "date_field": "at",
+        "time_field": "at",
+        "title": "title",
+        "subtitle": "place",
+        "tone": "status",
+        "tone_map": {
+         "now": "accent",
+         "upcoming": "info",
+         "done": "neutral"
+        },
+        "action_id": "open_job_board",
+        "empty": {
+         "icon": "clock",
+         "title": "Nothing on the running order",
+         "subtitle": "The manager builds the day under Run the match – meet, warm-up, kick-off, half time, full time."
+        }
+       },
+       {
+        "type": "Text",
+        "size": "sm",
+        "tone": "muted",
+        "content": "Times move on the day. The manager marks each one done as it goes, so the top of this tab always says what's happening now."
+       }
+      ],
+      "role": "schedule"
+     },
+     {
+      "type": "Section",
+      "eyebrow": "From the manager",
+      "title": "Updates",
+      "children": [
+       {
+        "type": "List",
+        "data_source": "$state.updates",
+        "sort": {
+         "by": "at",
+         "order": "desc"
+        },
+        "iterator": "u",
+        "gap": "snug",
+        "empty": {
+         "icon": "bell",
+         "title": "No updates yet",
+         "subtitle": "Pitch inspections, late changes and the team news land here."
+        },
+        "template": {
+         "type": "Card",
+         "variant": "surface",
+         "children": [
+          {
+           "type": "Text",
+           "content": "$u.text"
+          },
+          {
+           "type": "Flex",
+           "direction": "row",
+           "justify": "between",
+           "align": "center",
+           "children": [
+            {
+             "type": "Text",
+             "size": "sm",
+             "tone": "muted",
+             "content": "$u.at | relative_time"
+            },
+            {
+             "type": "Button",
+             "label": "Remove",
+             "variant": "ghost",
+             "size": "sm",
+             "tone": "danger",
+             "visible_when": "$context.is_host",
+             "action_id": "remove_update",
+             "action_payload": "$u.id",
+             "confirm": "Remove this update?"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ],
+      "role": "updates"
+     },
+     {
+      "type": "Section",
+      "eyebrow": "Jobs & kit",
+      "title": "Who's bringing what",
+      "role": "stuff",
+      "children": [
+       {
+        "type": "Overline",
+        "content": "Yours",
+        "tone": "muted"
+       },
+       {
+        "type": "Text",
+        "size": "sm",
+        "tone": "muted",
+        "content": "$state.open_job_count still need someone – take one below and it has your name on it."
+       },
+       {
+        "type": "List",
+        "data_source": "$state.jobs_flagged",
+        "where": [
+         {
+          "field": "is_mine",
+          "op": "eq",
+          "value": true
+         }
+        ],
+        "iterator": "m",
+        "gap": "tight",
+        "empty": {
+         "icon": "star",
+         "title": "Nothing yet",
+         "subtitle": "Take one from Still open below and it shows up here."
+        },
+        "template": {
+         "type": "ListRow",
+         "title": "$m.role",
+         "subtitle": "$m.detail",
+         "meta": "$m.kind",
+         "tone": "accent",
+         "actions": [
+          {
+           "label": "Hand it back",
+           "action_id": "drop_job",
+           "action_payload": "$m.id",
+           "own_only": true,
+           "own_field": "taken_by"
+          }
+         ]
+        }
+       },
+       {
+        "type": "Overline",
+        "content": "Nobody has these yet",
+        "tone": "muted"
+       },
+       {
+        "type": "List",
+        "data_source": "$state.open_jobs",
+        "iterator": "j",
+        "gap": "tight",
+        "filter": {
+         "key": "kind"
+        },
+        "empty": {
+         "icon": "check_circle",
+         "title": "All covered",
+         "subtitle": "Every job and every bit of kit has a name against it. Dream team."
+        },
+        "template": {
+         "type": "ListRow",
+         "title": "$j.role",
+         "subtitle": "$j.detail",
+         "meta": "$j.kind",
+         "icon": "flag",
+         "actions": [
+          {
+           "label": "I've got it",
+           "icon": "check",
+           "tone": "success",
+           "action_id": "claim_job",
+           "action_payload": "$j.id"
+          }
+         ]
+        }
+       },
+       {
+        "type": "Overline",
+        "content": "Already covered",
+        "tone": "muted"
+       },
+       {
+        "type": "List",
+        "data_source": "$state.taken_jobs",
+        "iterator": "t",
+        "gap": "tight",
+        "empty": {
+         "icon": "users",
+         "title": "Nothing claimed yet",
+         "subtitle": "The first person to tap \"I've got it\" lands here."
+        },
+        "template": {
+         "type": "ListRow",
+         "title": "$t.role",
+         "subtitle": "$t.taken_by_name",
+         "meta": "$t.kind",
+         "icon": "check",
+         "tone": "success"
+        }
+       }
+      ],
+      "anchor": "kit"
+     }
+    ]
+   },
+   "after": {
+    "type": "Page",
+    "children": [
+     {
+      "type": "Band",
+      "background": "accent",
+      "pad_y": "loose",
+      "children": [
+       {
+        "type": "Flex",
+        "direction": "column",
+        "gap": "snug",
+        "align": "center",
+        "children": [
+         {
+          "type": "Overline",
+          "align": "center",
+          "content": "Thanks for coming",
+          "tone": "neutral"
+         },
+         {
+          "type": "Heading",
+          "level": 1,
+          "display": true,
+          "align": "center",
+          "content": "$context.event.title"
+         },
+         {
+          "type": "Text",
+          "align": "center",
+          "size": "md",
+          "content": "$context.event.when",
+          "visible_when": "$context.event.when",
+          "tone": "neutral"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "Section",
+      "title": "Full time",
+      "role": "memories",
+      "children": [
+       {
+        "type": "Stat",
+        "label": "Final score",
+        "value": "$state.score_line",
+        "caption": "$state.our_team vs $state.opponent"
+       },
+       {
+        "type": "Divider"
+       },
+       {
+        "type": "Text",
+        "content": "The warm-up, the goal, the huddle after.",
+        "tone": "muted"
+       },
+       {
+        "type": "PhotoGallery",
+        "data_source": "$state.memories",
+        "columns": 3,
+        "placeholder": "No pictures yet - add the first one."
+       },
+       {
+        "type": "FileInput",
+        "accept": "image",
+        "bind": "$local.memory_url",
+        "label": "Add a photo"
+       },
+       {
+        "type": "Button",
+        "label": "Put it up",
+        "variant": "primary",
+        "action_id": "add_memory",
+        "visible_when": "$local.memory_url"
+       }
+      ]
+     }
+    ]
+   },
+   "squad": {
+    "type": "Page",
+    "children": [
+     {
+      "type": "PageHeader",
+      "overline": "$state.our_team vs $state.opponent",
+      "title": "The teamsheet",
+      "subtitle": "$state.starting_count starting · $state.bench_count on the bench · $state.out_count unavailable"
+     },
+     {
+      "type": "Section",
+      "eyebrow": "Named",
+      "title": "Starting line-up",
+      "children": [
+       {
+        "type": "List",
+        "data_source": "$state.starting_xi",
+        "sort": {
+         "by": "number",
+         "order": "asc"
+        },
+        "iterator": "p",
+        "gap": "tight",
+        "empty": {
+         "icon": "users",
+         "title": "Nobody named yet",
+         "subtitle": "The manager picks the side under Run the match once availability is in."
+        },
+        "template": {
+         "type": "ListRow",
+         "title": "$p.name",
+         "subtitle": "$p.position",
+         "meta": "$p.number",
+         "icon": "check_circle",
+         "tone": "success",
+         "stripe": true
+        }
+       }
+      ]
+     },
+     {
+      "type": "Section",
+      "eyebrow": "Subs",
+      "title": "On the bench",
+      "children": [
+       {
+        "type": "List",
+        "data_source": "$state.bench_list",
+        "sort": {
+         "by": "number",
+         "order": "asc"
+        },
+        "iterator": "b",
+        "gap": "tight",
+        "empty": {
+         "icon": "users",
+         "title": "No bench",
+         "subtitle": "Anyone available and not in the eleven sits here."
+        },
+        "template": {
+         "type": "ListRow",
+         "title": "$b.name",
+         "subtitle": "$b.position",
+         "meta": "$b.number",
+         "icon": "bed",
+         "tone": "info"
+        }
+       }
+      ]
+     },
+     {
+      "type": "Section",
+      "eyebrow": "Missing",
+      "title": "Not available",
+      "children": [
+       {
+        "type": "List",
+        "data_source": "$state.out_list",
+        "sort": {
+         "by": "name",
+         "order": "asc"
+        },
+        "iterator": "o",
+        "gap": "tight",
+        "empty": {
+         "icon": "check",
+         "title": "Full squad",
+         "subtitle": "Everyone is available. Enjoy it, it won't last."
+        },
+        "template": {
+         "type": "ListRow",
+         "title": "$o.name",
+         "subtitle": "$o.position",
+         "icon": "x",
+         "tone": "muted"
+        }
+       },
+       {
+        "type": "Text",
+        "size": "sm",
+        "tone": "muted",
+        "content": "Answer the availability question and the manager moves you up or down from here."
+       }
+      ]
+     }
+    ]
+   },
+   "manage": {
+    "type": "Page",
+    "children": [
+     {
+      "type": "PageHeader",
+      "overline": "Manager's tools",
+      "title": "Run the match",
+      "subtitle": "Set the fixture, build the running order, name the side, and put the score in as it goes."
+     },
+     {
+      "type": "Section",
+      "eyebrow": "The fixture",
+      "title": "Who, where, when",
+      "children": [
+       {
+        "type": "Card",
+        "variant": "elevated",
+        "children": [
+         {
+          "type": "EditInline",
+          "value": "$state.our_team",
+          "bind": "$state.our_team",
+          "size": "md",
+          "placeholder": "Our team"
+         },
+         {
+          "type": "EditInline",
+          "value": "$state.opponent",
+          "bind": "$state.opponent",
+          "size": "md",
+          "placeholder": "Who we're playing"
+         },
+         {
+          "type": "EditInline",
+          "value": "$state.competition",
+          "bind": "$state.competition",
+          "placeholder": "League, cup, friendly…"
+         },
+         {
+          "type": "SegmentedControl",
+          "bind": "$state.home_or_away",
+          "write_action": "set_home_away",
+          "options": [
+           {
+            "value": "home",
+            "label": "Home"
+           },
+           {
+            "value": "away",
+            "label": "Away"
+           }
+          ]
+         },
+         {
+          "type": "DatePicker",
+          "bind": "$state.meet_at",
+          "mode": "datetime",
+          "minute_interval": 5,
+          "placeholder": "Meet time"
+         },
+         {
+          "type": "EditInline",
+          "value": "$state.strip",
+          "bind": "$state.strip",
+          "multiline": true,
+          "placeholder": "Which strip, and the change kit…"
+         }
+        ]
+       }
+      ],
+      "role": "schedule"
+     },
+     {
+      "type": "Section",
+      "eyebrow": "The score",
+      "title": "Move the match along",
+      "children": [
+       {
+        "type": "Text",
+        "size": "sm",
+        "tone": "muted",
+        "content": "The headline everyone sees follows these: the fixture before kick-off, the running score once you start it, the result after full time."
+       },
+       {
+        "type": "Card",
+        "variant": "elevated",
+        "children": [
+         {
+          "type": "Stepper",
+          "bind": "$state.our_score",
+          "write_action": "set_our_score",
+          "label": "$state.our_team",
+          "min": 0,
+          "max": 30,
+          "tone": "success"
+         },
+         {
+          "type": "Stepper",
+          "bind": "$state.their_score",
+          "write_action": "set_their_score",
+          "label": "$state.opponent",
+          "min": 0,
+          "max": 30,
+          "tone": "muted"
+         }
+        ]
+       },
+       {
+        "type": "Flex",
+        "direction": "row",
+        "gap": "snug",
+        "wrap": true,
+        "children": [
+         {
+          "type": "Button",
+          "label": "Kick-off",
+          "icon": "play",
+          "variant": "primary",
+          "action_id": "kick_off",
+          "hidden_when": "$state.match_live"
+         },
+         {
+          "type": "Button",
+          "label": "Half time",
+          "icon": "pause",
+          "variant": "secondary",
+          "action_id": "call_half_time",
+          "visible_when": "$state.match_live"
+         },
+         {
+          "type": "Button",
+          "label": "Second half",
+          "icon": "play",
+          "variant": "secondary",
+          "action_id": "call_second_half",
+          "visible_when": "$state.match_live"
+         },
+         {
+          "type": "Button",
+          "label": "Full time",
+          "icon": "trophy",
+          "variant": "primary",
+          "action_id": "blow_full_time",
+          "confirm": "Blow full time and put the result on the board?",
+          "hidden_when": "$state.full_time"
+         },
+         {
+          "type": "Button",
+          "label": "Back to live",
+          "variant": "ghost",
+          "action_id": "reopen_match",
+          "visible_when": "$state.full_time"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "Section",
+      "eyebrow": "The running order",
+      "title": "Build the day",
+      "children": [
+       {
+        "type": "Card",
+        "variant": "elevated",
+        "children": [
+         {
+          "type": "DatePicker",
+          "bind": "$local.new_time",
+          "mode": "datetime",
+          "minute_interval": 5,
+          "placeholder": "When it starts"
+         },
+         {
+          "type": "TextInput",
+          "bind": "$local.new_title",
+          "placeholder": "What happens, e.g. Warm-up"
+         },
+         {
+          "type": "TextInput",
+          "bind": "$local.new_place",
+          "placeholder": "Where, e.g. far end of the pitch"
+         },
+         {
+          "type": "Button",
+          "label": "Add to the running order",
+          "icon": "plus",
+          "variant": "primary",
+          "action_id": "add_block",
+          "requires": [
+           "$local.new_time",
+           "$local.new_title"
+          ]
+         }
+        ]
+       },
+       {
+        "type": "StatusFlow",
+        "data_source": "$state.blocks",
+        "status_field": "status",
+        "stages": [
+         {
+          "value": "upcoming",
+          "label": "Upcoming",
+          "tone": "info"
+         },
+         {
+          "value": "now",
+          "label": "Now",
+          "tone": "accent"
+         },
+         {
+          "value": "done",
+          "label": "Done",
+          "tone": "neutral"
+         }
+        ],
+        "advance_action": "advance_block",
+        "advance_visible_to": "owner",
+        "title_field": "title",
+        "subtitle_field": "place",
+        "empty": {
+         "icon": "clock",
+         "title": "Nothing on the running order",
+         "subtitle": "Add the first thing above – meeting at the ground is usually it."
+        }
+       },
+       {
+        "type": "List",
+        "data_source": "$state.blocks",
+        "sort": {
+         "by": "at",
+         "order": "asc"
+        },
+        "iterator": "r",
+        "gap": "tight",
+        "empty": {
+         "icon": "list",
+         "title": "Nothing to tidy yet",
+         "subtitle": "Anything you add above can be removed here."
+        },
+        "template": {
+         "type": "ListRow",
+         "title": "$r.at | date:time · $r.title",
+         "subtitle": "$r.place",
+         "actions": [
+          {
+           "label": "Remove",
+           "icon": "trash",
+           "tone": "danger",
+           "action_id": "remove_block",
+           "action_payload": "$r.id",
+           "confirm": "Take this off the running order?"
+          }
+         ]
+        }
+       }
+      ],
+      "role": "schedule"
+     },
+     {
+      "type": "Section",
+      "eyebrow": "The side",
+      "title": "Name the eleven",
+      "children": [
+       {
+        "type": "Text",
+        "size": "sm",
+        "tone": "muted",
+        "content": "Availability comes in as people answer. Move whoever said yes into the eleven, park the rest on the bench, and mark anyone who can't make it."
+       },
+       {
+        "type": "List",
+        "data_source": "$state.squad",
+        "sort": {
+         "by": "number",
+         "order": "asc"
+        },
+        "iterator": "sq",
+        "gap": "tight",
+        "searchable": true,
+        "empty": {
+         "icon": "users",
+         "title": "No squad yet",
+         "subtitle": "Add your players below – name, number and where they play."
+        },
+        "template": {
+         "type": "Card",
+         "variant": "surface",
+         "children": [
+          {
+           "type": "Flex",
+           "direction": "row",
+           "justify": "between",
+           "align": "center",
+           "gap": "snug",
+           "children": [
+            {
+             "type": "Flex",
+             "direction": "column",
+             "gap": "xtight",
+             "expanded": true,
+             "children": [
+              {
+               "type": "Text",
+               "content": "$sq.number · $sq.name",
+               "weight": "bold"
+              },
+              {
+               "type": "Text",
+               "content": "$sq.position",
+               "size": "sm",
+               "tone": "muted"
+              }
+             ]
+            },
+            {
+             "type": "StatusToggle",
+             "value": "$sq.status",
+             "action_id": "set_player_status",
+             "action_payload": "$sq.id",
+             "options": [
+              {
+               "value": "start",
+               "label": "Starting",
+               "tone": "success"
+              },
+              {
+               "value": "bench",
+               "label": "Bench",
+               "tone": "info"
+              },
+              {
+               "value": "out",
+               "label": "Out",
+               "tone": "danger"
+              }
+             ]
+            },
+            {
+             "type": "Button",
+             "label": "Remove",
+             "icon": "trash",
+             "variant": "ghost",
+             "size": "sm",
+             "tone": "danger",
+             "action_id": "remove_player",
+             "action_payload": "$sq.id",
+             "confirm": "Take this player off the squad list?"
+            }
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "type": "Card",
+        "variant": "elevated",
+        "children": [
+         {
+          "type": "TextInput",
+          "bind": "$local.new_player",
+          "placeholder": "Player's name"
+         },
+         {
+          "type": "NumberInput",
+          "bind": "$local.new_number",
+          "placeholder": "Shirt number"
+         },
+         {
+          "type": "TextInput",
+          "bind": "$local.new_position",
+          "placeholder": "Where they play, e.g. Centre back"
+         },
+         {
+          "type": "Button",
+          "label": "Add to the squad",
+          "icon": "plus",
+          "variant": "primary",
+          "action_id": "add_player",
+          "requires": [
+           "$local.new_player"
+          ]
+         }
+        ]
+       }
+      ],
+      "role": "people"
+     },
+     {
+      "type": "Section",
+      "eyebrow": "Jobs & kit",
+      "title": "What needs a person",
+      "children": [
+       {
+        "type": "Card",
+        "variant": "elevated",
+        "children": [
+         {
+          "type": "TextInput",
+          "bind": "$local.new_role",
+          "placeholder": "The job, e.g. Corner flags"
+         },
+         {
+          "type": "SegmentedControl",
+          "bind": "$local.new_role_kind",
+          "options": [
+           {
+            "value": "On the pitch",
+            "label": "On the pitch"
+           },
+           {
+            "value": "Off the pitch",
+            "label": "Off the pitch"
+           },
+           {
+            "value": "Kit bag",
+            "label": "Kit bag"
+           }
+          ]
+         },
+         {
+          "type": "TextInput",
+          "bind": "$local.new_role_detail",
+          "placeholder": "One line of detail (optional)"
+         },
+         {
+          "type": "Button",
+          "label": "Add the job",
+          "icon": "plus",
+          "variant": "primary",
+          "action_id": "add_job",
+          "requires": [
+           "$local.new_role"
+          ]
+         }
+        ]
+       },
+       {
+        "type": "List",
+        "data_source": "$state.jobs_flagged",
+        "iterator": "jm",
+        "gap": "tight",
+        "filter": {
+         "key": "kind"
+        },
+        "empty": {
+         "icon": "list",
+         "title": "No jobs yet",
+         "subtitle": "Add the referee, the line, the teas and everything that comes out of the kit bag."
+        },
+        "template": {
+         "type": "ListRow",
+         "title": "$jm.role",
+         "subtitle": "$jm.taken_by_name",
+         "meta": "$jm.kind",
+         "trailing_badge": "Open",
+         "badge_when": "$jm.is_open",
+         "actions": [
+          {
+           "label": "Free it up",
+           "icon": "refresh",
+           "action_id": "free_job",
+           "action_payload": "$jm.id",
+           "visible_when": "$jm.is_taken",
+           "confirm": "Take this back off whoever has it?"
+          },
+          {
+           "label": "Remove",
+           "icon": "trash",
+           "tone": "danger",
+           "action_id": "remove_job",
+           "action_payload": "$jm.id",
+           "confirm": "Remove this job from the list?"
+          }
+         ]
+        }
+       }
+      ],
+      "role": "stuff"
+     },
+     {
+      "type": "Section",
+      "eyebrow": "Tell the squad",
+      "title": "Post an update",
+      "children": [
+       {
+        "type": "TextArea",
+        "bind": "$local.update_draft",
+        "placeholder": "e.g. Pitch passed the inspection – we're on. Meet 12:30 as planned.",
+        "rows": 2
+       },
+       {
+        "type": "Button",
+        "label": "Post update",
+        "icon": "bell",
+        "variant": "primary",
+        "action_id": "post_update",
+        "requires": [
+         "$local.update_draft"
+        ]
+       }
+      ],
+      "role": "updates"
+     }
+    ]
+   }
+  },
+  "schemas": {
+   "memories": {
+    "fields": {
+     "image_url": "image",
+     "posted_by": "text"
+    }
+   }
+  },
+  "memories": {
+   "source": "memories",
+   "media": "image_url",
+   "at": "created_at"
+  }
+ },
+ "motif": {
+  "id": "match-day",
+  "variant": "subject",
+  "card": {
+   "panel": "band"
+  },
+  "layers": [
+   {
+    "role": "ground",
+    "kind": "tile",
+    "box": {
+     "w": 120,
+     "h": 120
+    },
+    "weight": 0.9,
+    "svg": "<g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
+   },
+   {
+    "role": "figure",
+    "kind": "scale",
+    "box": {
+     "w": 100,
+     "h": 100
+    },
+    "weight": 1.0,
+    "anchor": "center",
+    "svg": "<g><path d=\"M26 92 A24 24 0 0 1 74 92\" fill=\"none\" stroke=\"accent\" stroke-width=\"2.2\" stroke-opacity=\"0.7\"/><path d=\"M8 92 A42 42 0 0 1 92 92\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2.2\" stroke-opacity=\"0.57\"/><path d=\"M-10 92 A60 60 0 0 1 110 92\" fill=\"none\" stroke=\"accent\" stroke-width=\"2.2\" stroke-opacity=\"0.44\"/><path d=\"M-28 92 A78 78 0 0 1 128 92\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2.2\" stroke-opacity=\"0.31\"/><circle cx=\"50\" cy=\"92\" r=\"8\" fill=\"accent\" fill-opacity=\"0.5\"/></g>"
+   },
+   {
+    "role": "figure_wide",
+    "kind": "scale",
+    "box": {
+     "w": 300,
+     "h": 100
+    },
+    "weight": 1.0,
+    "anchor": "center",
+    "svg": "<g><path d=\"M126 92 A24 24 0 0 1 174 92\" fill=\"none\" stroke=\"accent\" stroke-width=\"2.2\" stroke-opacity=\"0.7\"/><path d=\"M108 92 A42 42 0 0 1 192 92\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2.2\" stroke-opacity=\"0.57\"/><path d=\"M90 92 A60 60 0 0 1 210 92\" fill=\"none\" stroke=\"accent\" stroke-width=\"2.2\" stroke-opacity=\"0.44\"/><path d=\"M72 92 A78 78 0 0 1 228 92\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2.2\" stroke-opacity=\"0.31\"/><circle cx=\"150\" cy=\"92\" r=\"8\" fill=\"accent\" fill-opacity=\"0.5\"/></g>"
+   }
+  ]
+ },
+ "motif_variant": "subject",
+ "mimi_ideas": {
+  "cards": [
+   "map_pick",
+   "poll",
+   "notify_someone"
+  ],
+  "media": [],
+  "theme": null
+ },
+ "mimi_voice": {
+  "arc.commitments": "Your match-day job – {commitments}.",
+  "arc.d0": "🎉 Up the team – {title} is {how_soon}",
+  "arc.d1": "⏰ Boots cleaned? {title} is {how_soon}",
+  "arc.d7": "📅 Get the legs ready – {title} is {how_soon}.",
+  "arc.wrap": "Full time. Thank you for everything you gave at {title}",
+  "ask.early": "Are you available for {title}? Tap Going, Maybe or Can't so we can pick the side.",
+  "ask.halfway": "Still picking the squad – can you play in {title}?",
+  "ask.last": "Last call for {title} – {closes}. Are you available?",
+  "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the team.",
+  "invite.email.intro": "{host} wants you in the squad for {title} – {date_and_time} {place}. No account needed – tap below to say if you're available.",
+  "maybes.ask": "Can you let us know if you're available for {title}? It helps us name the side.",
+  "met.headcount": "{title} is on – we've got a full side. Thanks for saying yes, see you at the ground.",
+  "nudge.reminder": "Ahead of kick-off – {commitments}. {when} {details}",
+  "roundup.plan": "Match plan: {when} {details} {schedule} {still_to_sort} {rides} Let's have a good one.",
+  "transport.ask": "{short} players still need a lift to {title} – if you've room in your car, say so on the event."
+ }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "cup-steam",
+  "motion": {
+    "effect": "float",
+    "seconds": 30,
+    "count": 4
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "gathering",
+      "series"
+    ],
+    "keywords": [
+      "coffee",
+      "cafe",
+      "catch-up",
+      "morning",
+      "breakfast",
+      "latte",
+      "pastry"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><circle cx=\"26\" cy=\"28\" r=\"9\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.28\" stroke-width=\"2\"/><circle cx=\"26\" cy=\"28\" r=\"4\" fill=\"accent\" fill-opacity=\"0.18\"/><circle cx=\"84\" cy=\"66\" r=\"8\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.26\" stroke-width=\"2\"/><circle cx=\"52\" cy=\"94\" r=\"7\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.16\" stroke-width=\"1.8\"/><path d=\"M96 20 C 101 14, 92 10, 97 4\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.16\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M10 66 C 15 60, 6 56, 11 50\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.2\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><path d=\"M43 38 C 48 32, 39 29, 44 24\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.32\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M57 38 C 62 32, 53 29, 58 24\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.22\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M29 44 L71 44 L66 68 C 65 73, 59 76, 50 76 C 41 76, 35 73, 34 68 Z\" fill=\"accent\" fill-opacity=\"0.85\"/><path d=\"M34 49 L66 49 L63 66 C 62 69, 57 71, 50 71 C 43 71, 38 69, 37 66 Z\" fill=\"surface\"/><ellipse cx=\"50\" cy=\"50\" rx=\"14\" ry=\"3.6\" fill=\"accent2\" fill-opacity=\"0.9\"/><path d=\"M71 49 C 80 49, 80 62, 71 62\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.85\" stroke-width=\"4\" stroke-linecap=\"round\"/></g>",
+      "fit": {
+        "x": 29.0,
+        "y": 24.0,
+        "w": 48.75,
+        "h": 52.0
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(150,52) scale(0.78)\"><path d=\"M-8 -26 C -3 -32, -12 -36, -7 -42\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.3\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M7 -26 C 12 -32, 3 -36, 8 -42\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.22\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M-22 -14 L22 -14 L17 16 C 16 22, 10 26, 0 26 C -10 26, -16 22, -17 16 Z\" fill=\"accent\" fill-opacity=\"0.85\"/><path d=\"M-17 -8 L17 -8 L14 13 C 13 17, 8 20, 0 20 C -8 20, -13 17, -14 13 Z\" fill=\"surface\"/><ellipse cx=\"0\" cy=\"-7\" rx=\"15\" ry=\"4\" fill=\"accent2\" fill-opacity=\"0.9\"/><path d=\"M22 -8 C 32 -8, 32 8, 22 8\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.85\" stroke-width=\"4.4\" stroke-linecap=\"round\"/></g><circle cx=\"96\" cy=\"56\" r=\"13\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.45\" stroke-width=\"3\"/><circle cx=\"206\" cy=\"52\" r=\"11\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.4\" stroke-width=\"3\"/></g>",
+      "fit": {
+        "x": 83.0,
+        "y": 19.24,
+        "w": 134.0,
+        "h": 53.04
+      }
+    }
+  ]
+}

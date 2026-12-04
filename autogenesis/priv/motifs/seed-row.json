@@ -1,0 +1,75 @@
+{
+  "id": "seed-row",
+  "motion": {
+    "effect": "float",
+    "seconds": 30,
+    "count": 4
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "series",
+      "gathering"
+    ],
+    "keywords": [
+      "gardening",
+      "allotment",
+      "planting",
+      "seedlings",
+      "harvest",
+      "greenhouse",
+      "compost",
+      "veg patch"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(24,30)\"><path d=\"M0 10 L0 -2\" stroke=\"accent\" stroke-opacity=\"0.3\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M0 0 C -7 -3, -9 -9, -3 -9 C 0 -9, 0 -4, 0 0\" fill=\"accent\" fill-opacity=\"0.26\"/><path d=\"M0 2 C 7 -1, 9 -7, 3 -7 C 0 -7, 0 -2, 0 2\" fill=\"accent2\" fill-opacity=\"0.26\"/></g><g transform=\"translate(82,66)\"><path d=\"M0 9 L0 -2\" stroke=\"accent2\" stroke-opacity=\"0.28\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><path d=\"M0 0 C -6 -3, -8 -8, -3 -8 C 0 -8, 0 -3, 0 0\" fill=\"accent2\" fill-opacity=\"0.24\"/></g><g transform=\"translate(50,98)\"><path d=\"M0 8 L0 -2\" stroke=\"ink\" stroke-opacity=\"0.16\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M0 1 C 6 -2, 8 -7, 3 -7 C 0 -7, 0 -2, 0 1\" fill=\"ink\" fill-opacity=\"0.12\"/></g><line x1=\"0\" y1=\"46\" x2=\"120\" y2=\"46\" stroke=\"ink\" stroke-opacity=\"0.1\" stroke-width=\"1.4\" stroke-dasharray=\"5 7\"/><line x1=\"0\" y1=\"82\" x2=\"120\" y2=\"82\" stroke=\"ink\" stroke-opacity=\"0.08\" stroke-width=\"1.4\" stroke-dasharray=\"5 7\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><path d=\"M50 74 L50 44\" stroke=\"accent\" stroke-opacity=\"0.9\" stroke-width=\"4.4\" stroke-linecap=\"round\"/><path d=\"M50 50 C 33 44, 26 30, 40 28 C 50 27, 50 42, 50 50 Z\" fill=\"accent\" fill-opacity=\"0.85\"/><path d=\"M50 54 C 67 47, 74 33, 60 32 C 50 31, 50 46, 50 54 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/><path d=\"M28 74 L72 74\" stroke=\"ink\" stroke-opacity=\"0.28\" stroke-width=\"3.4\" stroke-linecap=\"round\"/></g>",
+      "fit": {
+        "x": 28.0,
+        "y": 27.95,
+        "w": 44.0,
+        "h": 46.05
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(150,50) scale(0.84)\"><path d=\"M0 28 L0 -6\" stroke=\"accent\" stroke-opacity=\"0.9\" stroke-width=\"4.6\" stroke-linecap=\"round\"/><path d=\"M0 0 C -17 -6, -24 -20, -10 -22 C 0 -23, 0 -8, 0 0 Z\" fill=\"accent\" fill-opacity=\"0.85\"/><path d=\"M0 4 C 17 -3, 24 -17, 10 -18 C 0 -19, 0 -4, 0 4 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/></g><g transform=\"translate(100,58) scale(0.5)\"><path d=\"M0 28 L0 -6\" stroke=\"accent\" stroke-opacity=\"0.5\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M0 0 C -17 -6, -24 -20, -10 -22 C 0 -23, 0 -8, 0 0 Z\" fill=\"accent\" fill-opacity=\"0.45\"/></g><g transform=\"translate(204,60) scale(0.44)\"><path d=\"M0 28 L0 -6\" stroke=\"accent2\" stroke-opacity=\"0.5\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M0 4 C 17 -3, 24 -17, 10 -18 C 0 -19, 0 -4, 0 4 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/></g><line x1=\"72\" y1=\"76\" x2=\"228\" y2=\"76\" stroke=\"ink\" stroke-opacity=\"0.24\" stroke-width=\"3\" stroke-linecap=\"round\"/></g>",
+      "fit": {
+        "x": 72.0,
+        "y": 31.48,
+        "w": 156.0,
+        "h": 44.52
+      }
+    }
+  ]
+}

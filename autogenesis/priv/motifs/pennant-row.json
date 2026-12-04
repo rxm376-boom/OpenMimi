@@ -1,0 +1,78 @@
+{
+  "id": "pennant-row",
+  "motion": {
+    "effect": "float",
+    "seconds": 34,
+    "count": 3
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "day_of",
+      "gathering",
+      "series"
+    ],
+    "keywords": [
+      "match",
+      "game day",
+      "football",
+      "soccer",
+      "basketball",
+      "watch party",
+      "tailgate",
+      "final",
+      "league",
+      "sports"
+    ],
+    "language": "geometric"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><path d=\"M0 22 C 30 34, 66 34, 120 20\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.16\" stroke-width=\"1.4\"/><path d=\"M20 27 L30 26 L25 40 Z\" fill=\"accent\" fill-opacity=\"0.3\"/><path d=\"M46 31 L56 31 L51 45 Z\" fill=\"accent2\" fill-opacity=\"0.32\"/><path d=\"M74 30 L84 28 L79 43 Z\" fill=\"accent\" fill-opacity=\"0.24\"/><path d=\"M0 82 C 34 92, 70 90, 120 78\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.13\" stroke-width=\"1.4\"/><path d=\"M32 88 L42 88 L37 101 Z\" fill=\"accent2\" fill-opacity=\"0.24\"/><path d=\"M62 89 L72 88 L67 102 Z\" fill=\"accent\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><line x1=\"30\" y1=\"26\" x2=\"30\" y2=\"76\" stroke=\"ink\" stroke-opacity=\"0.42\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M32 28 L82 41 L32 54 Z\" fill=\"accent\" fill-opacity=\"0.72\"/><path d=\"M32 34 L60 41 L32 48 Z\" fill=\"accent2\" fill-opacity=\"0.8\"/><circle cx=\"30\" cy=\"26\" r=\"3.6\" fill=\"accent2\" fill-opacity=\"0.85\"/></g>",
+      "fit": {
+        "x": 26.4,
+        "y": 22.4,
+        "w": 55.6,
+        "h": 53.6
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><path d=\"M70 24 C 118 40, 182 40, 230 22\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.34\" stroke-width=\"2.2\"/><path d=\"M86 31 L100 30 L93 52 Z\" fill=\"accent\" fill-opacity=\"0.7\"/><path d=\"M114 35 L128 35 L121 57 Z\" fill=\"accent2\" fill-opacity=\"0.78\"/><path d=\"M142 37 L156 37 L149 59 Z\" fill=\"accent\" fill-opacity=\"0.62\"/><path d=\"M170 36 L184 36 L177 58 Z\" fill=\"accent2\" fill-opacity=\"0.7\"/><path d=\"M198 32 L212 31 L205 53 Z\" fill=\"accent\" fill-opacity=\"0.55\"/></g>",
+      "fit": {
+        "x": 70.0,
+        "y": 22.0,
+        "w": 160.0,
+        "h": 37.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,701 @@
+{
+  "slug": "volunteer-day",
+  "title": "Volunteer Day",
+  "icon": "🤝",
+  "category": "day_of",
+  "subject_model": "open_guests",
+  "description": "A day of hands – a park clean-up, a build day, a shelter shift, a river tidy. Every job on the day is a block on the runsheet AND a slot people put their name against, so the schedule and the sign-up sheet are the same list instead of two that disagree. Where to meet, who to find when you get there, and what to turn up wearing.",
+  "tags": [
+    "volunteer",
+    "volunteering",
+    "clean up",
+    "cleanup",
+    "build day",
+    "work day",
+    "community day",
+    "charity",
+    "shelter",
+    "litter pick",
+    "park",
+    "shifts",
+    "sign up",
+    "helpers",
+    "crew"
+  ],
+  "motif_variant": "ground",
+  "motif": {
+    "id": "volunteer-day",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M60 40 l10 10 l-10 10 l-10 -10 z\" fill=\"accent\" fill-opacity=\"0.18\"/><path d=\"M0 100 h120\" stroke=\"accent2\" stroke-width=\"0.7\" stroke-opacity=\"0.2\" fill=\"none\"/><circle cx=\"24\" cy=\"84\" r=\"1.6\" fill=\"ink\" fill-opacity=\"0.16\"/><circle cx=\"96\" cy=\"20\" r=\"1.6\" fill=\"ink\" fill-opacity=\"0.16\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M50 74 c-16 -12 -28 -20 -28 -32 a13 13 0 0 1 28 -7 a13 13 0 0 1 28 7 c0 12 -12 20 -28 32 z\" fill=\"accent\" fill-opacity=\"0.42\" stroke=\"ink\" stroke-width=\"1.3\" stroke-opacity=\"0.35\"/><path d=\"M14 86 h72\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.55\" fill=\"none\"/><circle cx=\"22\" cy=\"26\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"80\" cy=\"22\" r=\"2.2\" fill=\"accent2\" fill-opacity=\"0.4\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M150 74 c-16 -12 -28 -20 -28 -32 a13 13 0 0 1 28 -7 a13 13 0 0 1 28 7 c0 12 -12 20 -28 32 z\" fill=\"accent\" fill-opacity=\"0.42\" stroke=\"ink\" stroke-width=\"1.3\" stroke-opacity=\"0.35\"/><path d=\"M14 86 h272\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.55\" fill=\"none\"/><circle cx=\"122\" cy=\"26\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"180\" cy=\"22\" r=\"2.2\" fill=\"accent2\" fill-opacity=\"0.4\"/></g>"
+      }
+    ]
+  },
+  "ast": {
+    "vibe": "paper-press",
+    "theme": {"heading_font": "Arvo", "body_font": "Open Sans"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "Park Clean-up",
+      "pitch": "Two hours, forty pairs of hands, one very tidy park.",
+      "meet_line": "The bandstand, Victoria Park",
+      "coordinator": "Ask for Dami in the yellow hi-vis",
+      "wear_note": "Old clothes and closed shoes. Gloves and pickers are provided – bring your own if you'd rather.",
+      "shifts": [
+        {
+          "id": "s1",
+          "at": "$event_date@09:00",
+          "title": "Set up the station",
+          "detail": "Tables, bags, sign-in sheet",
+          "needed": 4
+        },
+        {
+          "id": "s2",
+          "at": "$event_date@10:00",
+          "title": "North end sweep",
+          "detail": "The path and the treeline",
+          "needed": 10
+        },
+        {
+          "id": "s3",
+          "at": "$event_date@11:30",
+          "title": "Sorting and weighing",
+          "detail": "By the bandstand",
+          "needed": 6
+        },
+        {
+          "id": "s4",
+          "at": "$event_date@12:30",
+          "title": "Pack down",
+          "detail": "Everything back in the van",
+          "needed": 4
+        }
+      ],
+      "signed_up": [],
+      "questions": [],
+      "headcount": 0,
+      "memories": []
+    },
+    "local": {
+      "line_draft": ""
+    },
+    "schemas": {
+      "signed_up": {
+        "fields": {
+          "shift_id": "text",
+          "name": "text",
+          "user_id": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "url": "image",
+          "kind": "text",
+          "name": "text",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {
+      "places_filled": {
+        "from": "array_count",
+        "source": "signed_up"
+      },
+      "day_photos": {
+        "from": "array_filter",
+        "source": "memories",
+        "match_key": "kind",
+        "match_value": "image"
+      },
+      "day_files": {
+        "from": "array_filter",
+        "source": "memories",
+        "match_key": "kind",
+        "match_value": "file"
+      }
+    },
+    "pulse": "$state.headcount coming · $state.places_filled slots taken",
+    "agenda": {
+      "source": "shifts",
+      "at": "at",
+      "title": "title",
+      "detail": "detail"
+    },
+    "claims": {
+      "source": "shifts",
+      "item": "title",
+      "needed": "needed",
+      "at": "at",
+      "via": {
+        "source": "signed_up",
+        "key": "shift_id",
+        "who": "name",
+        "who_key": "user_id"
+      }
+    },
+    "on_mount": [
+      "load_signed_up",
+      "load_questions",
+      "load_memories"
+    ],
+    "actions": {
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "load_signed_up": {
+        "type": "collection_query",
+        "collection": "signed_up",
+        "target": "signed_up",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "claim_line": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "signed_up",
+            "value_source": {
+              "shift_id": "$action_payload.shift_id",
+              "name": "$context.caller_name",
+              "user_id": "$context.caller_id"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Got it – that's yours.",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_line": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "signed_up",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Off your list.",
+            "tone": "info"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "add_day_photo": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "url": "$local.memory_url",
+              "kind": "image",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_day_file": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "url": "$local.handout_url",
+              "kind": "file",
+              "posted_by": "$context.caller_name",
+              "name": "$local.handout_name"
+            },
+            "clear_bind": [
+              "$local.handout_url",
+              "$local.handout_name"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Filed",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "A day of hands",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the day",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the day…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until we start",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where",
+            "title": "Where to meet",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Meet",
+                    "value": "$state.meet_line",
+                    "visible_when": "!$context.is_owner"
+                  },
+                  {
+                    "label": "Find",
+                    "value": "$state.coordinator",
+                    "visible_when": "!$context.is_owner"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.meet_line",
+                "value": "$state.meet_line",
+                "placeholder": "Where to meet…",
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.coordinator",
+                "value": "$state.coordinator",
+                "placeholder": "Who to ask for…",
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Are you coming?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Coming?",
+                "headcount_target": "headcount",
+                "plus_ones": true,
+                "note_label": "Anything we should know? (only we see it)",
+                "empty": "Nobody's answered yet – be the first.",
+                "asks": [
+                  {
+                    "key": "shirt",
+                    "label": "T-shirt size",
+                    "kind": "choice",
+                    "options": [
+                      "XS",
+                      "S",
+                      "M",
+                      "L",
+                      "XL",
+                      "XXL"
+                    ],
+                    "required": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The runsheet",
+            "title": "The day, hour by hour",
+            "role": "schedule",
+            "children": [
+              {
+                "type": "Agenda",
+                "data_source": "$state.shifts",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "date_field": "at",
+                "time_field": "at",
+                "title": "title",
+                "subtitle": "detail",
+                "empty": {
+                  "icon": "list",
+                  "title": "Nothing on the runsheet yet",
+                  "subtitle": "The host adds the day's blocks here."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Sign up",
+            "title": "Put your name to a job",
+            "role": "people",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.shifts",
+                "iterator": "i",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "➕",
+                  "title": "$i.title",
+                  "subtitle": "$i.detail",
+                  "meta": "$i.at | date:weekday_date · $i.at | date:time",
+                  "trailing": "$i._have of $i.needed",
+                  "progress": "$i._fill",
+                  "trailing_badge": "Full",
+                  "badge_when": "$i._full",
+                  "action_id": "claim_line",
+                  "action_payload": {
+                    "shift_id": "$i.id"
+                  }
+                },
+                "empty": {
+                  "icon": "check_circle",
+                  "title": "No jobs yet",
+                  "subtitle": "The organizer builds the runsheet above."
+                }
+              },
+              {
+                "type": "List",
+                "data_source": "$state.signed_up",
+                "iterator": "b",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "🤝",
+                  "title": "$b.name",
+                  "subtitle": "$b._item",
+                  "actions": [
+                    {
+                      "label": "Can't make that one",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "unclaim_line",
+                      "action_payload": "$b.id",
+                      "confirm": "Come off this job?"
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "inventory",
+                  "title": "Nobody signed up yet",
+                  "subtitle": "Tap a job above and your name goes against it."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Turn up in",
+            "title": "What to wear",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.wear_note",
+                "tone": "muted",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.wear_note",
+                "value": "$state.wear_note",
+                "placeholder": "What to wear, what's provided…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "role": "updates",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "data_source": "$state.questions",
+                "placeholder": "Ask anything…",
+                "empty": {
+                  "icon": "help",
+                  "title": "No questions yet",
+                  "subtitle": "Ask and the host answers here for everyone."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the day",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "What we got done",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The crew, and anything the next organiser will want.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.day_photos",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_day_photo",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "Papers from the day",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "AttachmentList",
+                "data_source": "$state.day_files",
+                "empty": {
+                  "icon": "folder",
+                  "title": "Nothing filed yet",
+                  "subtitle": "The tally, the brief, the sign-in sheet."
+                }
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.handout_name",
+                "placeholder": "What is it? (e.g. Sign-in sheet)"
+              },
+              {
+                "type": "FileInput",
+                "accept": "file",
+                "bind": "$local.handout_url",
+                "label": "Add a file"
+              },
+              {
+                "type": "Button",
+                "label": "File it",
+                "variant": "secondary",
+                "action_id": "add_day_file",
+                "visible_when": "$local.handout_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "url",
+      "kind": "kind",
+      "at": "created_at"
+    }
+  },
+  "mimi_ideas": {
+    "cards": [
+      "weather",
+      "signature",
+      "reminders"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d1": "Check the meeting place"
+  },
+  "mimi_voice": {
+    "arc.commitments": "Your part on the day – {commitments}. Thank you for giving your time.",
+    "arc.d0": "🎉 Let's get to work – {title} is {how_soon}",
+    "arc.d1": "⏰ Check where we meet – {title} is {how_soon}",
+    "arc.d7": "📅 Gloves and good boots – {title} is {how_soon}.",
+    "arc.wrap": "Look what we got done together. Thank you for giving your day to {title}",
+    "ask.early": "Can you join us for {title}? Tap Going, Maybe or Can't so we know how many hands we'll have.",
+    "ask.halfway": "Could you spare the day for {title}? We'd love the help.",
+    "ask.last": "Last call for {title} – {closes}. Can you join the crew?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us get the day organised.",
+    "guests.ask": "Who's volunteering with you at {title}? Add their names on the event so we can plan for them.",
+    "invite.email.intro": "{host} is gathering helpers for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is close – can you let us know if you're coming? It helps us plan tools and tasks.",
+    "nudge.reminder": "Thank you for signing up – {commitments}. {when} {details}",
+    "roundup.plan": "Plan for the day: {when} {details} {schedule} {still_to_sort} {rides} Wear clothes you don't mind getting dirty.",
+    "transport.ask": "{short} volunteers still need a lift to {title} – if you've a spare seat, please say so on the event."
+  },
+  "samples": [
+    "meet_line",
+    "coordinator"
+  ]
+}

@@ -1,0 +1,899 @@
+{
+  "slug": "showcase-day",
+  "title": "Showcase Day",
+  "icon": "🎤",
+  "category": "day_of",
+  "channel_flexible": true,
+  "subject_model": "open_guests",
+  "description": "An afternoon of short talks – a school showcase, a demo day, a lab's seminar, a club's talks night. Presenters put their talk in and tap every slot they could take; the host opens a slot, sees exactly who said they could do that time, and hands it to one of them. The running order is the day's schedule, so it reaches everyone's countdown, the calendar file and the day-of nudge without anybody retyping it.",
+  "tags": [
+    "showcase",
+    "demo day",
+    "presentation",
+    "presentations",
+    "talks",
+    "talks night",
+    "lightning talks",
+    "seminar",
+    "research",
+    "science fair",
+    "project fair",
+    "school",
+    "class",
+    "students",
+    "speakers",
+    "presenters",
+    "running order",
+    "line-up",
+    "lineup",
+    "slots",
+    "availability",
+    "who can present",
+    "schedule",
+    "agenda",
+    "run of show",
+    "conference",
+    "meetup",
+    "pitch day"
+  ],
+  "ast": {
+    "vibe": "varsity-crest",
+    "theme": {"heading_font": "Space Grotesk", "body_font": "IBM Plex Sans"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "Spring Showcase",
+      "day_note": "Six short talks, one afternoon. Say which slots you could present in and the running order builds itself from the overlap.",
+      "room_note": "The lecture hall, second floor. Doors at 12:45, first talk at 1 sharp – the clock is the whole point.",
+      "slots": [
+        {
+          "id": "slot1",
+          "at": "$event_date@13:00",
+          "time_label": "1:00",
+          "presenter_id": "",
+          "presenter_name": ""
+        },
+        {
+          "id": "slot2",
+          "at": "$event_date@13:30",
+          "time_label": "1:30",
+          "presenter_id": "",
+          "presenter_name": ""
+        },
+        {
+          "id": "slot3",
+          "at": "$event_date@14:00",
+          "time_label": "2:00",
+          "presenter_id": "",
+          "presenter_name": ""
+        },
+        {
+          "id": "slot4",
+          "at": "$event_date@14:30",
+          "time_label": "2:30",
+          "presenter_id": "",
+          "presenter_name": ""
+        },
+        {
+          "id": "slot5",
+          "at": "$event_date@15:00",
+          "time_label": "3:00",
+          "presenter_id": "",
+          "presenter_name": ""
+        },
+        {
+          "id": "slot6",
+          "at": "$event_date@15:30",
+          "time_label": "3:30",
+          "presenter_id": "",
+          "presenter_name": ""
+        }
+      ],
+      "marks": [],
+      "talks": [],
+      "headcount": 0,
+      "memories": []
+    },
+    "local": {
+      "talk_title": "",
+      "talk_blurb": "",
+      "assign_slot_id": "",
+      "assign_time": "",
+      "assign_taken": ""
+    },
+    "schemas": {
+      "talks": {
+        "fields": {
+          "presenter_id": "text",
+          "presenter_name": "text",
+          "title": "text",
+          "blurb": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {
+      "order": {
+        "from": "array_lookup_field",
+        "source": "slots",
+        "lookup_source": "talks",
+        "source_key": "presenter_id",
+        "lookup_key": "presenter_id",
+        "bring": "title",
+        "as": "talk_title",
+        "default": "Speaker to be confirmed"
+      },
+      "order_flagged": {
+        "from": "row_compute",
+        "source": "order",
+        "fields": {
+          "is_open": "$item.presenter_id == ''"
+        }
+      },
+      "order_board": {
+        "from": "array_map_field",
+        "source": "order_flagged",
+        "field": "is_open",
+        "cases": {
+          "true": "open",
+          "false": "set"
+        },
+        "default": "open",
+        "as": "slot_state"
+      },
+      "open_count": {
+        "from": "array_count_where",
+        "source": "order_flagged",
+        "match_key": "is_open",
+        "match_value": true
+      },
+      "marks_titled": {
+        "from": "array_lookup_field",
+        "source": "marks",
+        "lookup_source": "talks",
+        "source_key": "member",
+        "lookup_key": "presenter_id",
+        "bring": "title",
+        "as": "talk_title",
+        "default": "No talk title yet"
+      }
+    },
+    "pulse": "$state.open_count slots still need a speaker · $state.headcount coming",
+    "agenda": {
+      "source": "order",
+      "at": "at",
+      "title": "talk_title",
+      "detail": "presenter_name"
+    },
+    "claims": {
+      "source": "slots",
+      "item": "time_label",
+      "holder": "presenter_name",
+      "holder_key": "presenter_id"
+    },
+    "on_mount": [
+      "load_talks",
+      "load_memories"
+    ],
+    "actions": {
+      "load_talks": {
+        "type": "collection_query",
+        "collection": "talks",
+        "target": "talks",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "save_talk": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_upsert",
+            "collection": "talks",
+            "match_key": "presenter_id",
+            "match_value": "$context.caller_id",
+            "value_source": {
+              "presenter_id": "$context.caller_id",
+              "presenter_name": "$context.caller_name",
+              "title": "$local.talk_title",
+              "blurb": "$local.talk_blurb"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Talk saved – now mark the slots you could take.",
+            "tone": "success"
+          }
+        ]
+      },
+      "mark_slot": {
+        "type": "array_upsert",
+        "target": "marks",
+        "open_to": "everyone",
+        "match": {
+          "slot": "$action_payload.slot",
+          "member": "$context.caller_id"
+        },
+        "value_source": {
+          "slot": "$action_payload.slot",
+          "name": "$context.caller_name",
+          "member": "$context.caller_id"
+        }
+      },
+      "unmark_slot": {
+        "type": "array_remove",
+        "target": "marks",
+        "open_to": "everyone",
+        "match": {
+          "slot": "$action_payload.slot",
+          "member": "$context.caller_id"
+        }
+      },
+      "open_assign": {
+        "type": "set_local_fields",
+        "fields": {
+          "assign_slot_id": "$action_payload.id",
+          "assign_time": "$action_payload.time_label",
+          "assign_taken": "$action_payload.taken"
+        },
+        "then_navigate": "assign"
+      },
+      "assign_slot": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "slots",
+            "match_key": "id",
+            "match_value": "$local.assign_slot_id",
+            "update_payload": {
+              "presenter_id": "$action_payload.member",
+              "presenter_name": "$action_payload.name"
+            }
+          },
+          {
+            "type": "notify",
+            "to": "$action_payload.member",
+            "message": "🎤 You're on the running order for $state.event_name – you're up at $local.assign_time."
+          },
+          {
+            "type": "show_toast",
+            "message": "On the running order.",
+            "tone": "success"
+          },
+          {
+            "type": "navigate",
+            "screen": "order"
+          }
+        ]
+      },
+      "clear_slot": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "slots",
+            "match_key": "id",
+            "match_value": "$local.assign_slot_id",
+            "update_payload": {
+              "presenter_id": "",
+              "presenter_name": ""
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Slot is open again.",
+            "tone": "info"
+          },
+          {
+            "type": "navigate",
+            "screen": "order"
+          }
+        ]
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "order"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "normal",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Presentation day",
+                "tone": "muted"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.event_name",
+                "bind": "$state.event_name",
+                "variant": "h1",
+                "placeholder": "Name the day"
+              },
+              {
+                "type": "Text",
+                "content": "$context.event.when",
+                "size": "lg",
+                "tone": "muted"
+              },
+              {
+                "type": "Countdown",
+                "to": "$context.event.date",
+                "label": "until the first talk",
+                "visible_when": "$context.event.date"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.day_note",
+                "bind": "$state.day_note",
+                "multiline": true,
+                "placeholder": "A line about the day…"
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Build the running order",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "action_id": "open_manage",
+            "visible_when": "$context.is_host"
+          },
+          {
+            "type": "Banner",
+            "tone": "warning",
+            "icon": "mic",
+            "title": "Still looking for speakers",
+            "content": "$state.open_count slots have nobody on them yet. Open Slots and mark the times you could take.",
+            "visible_when": "$state.open_count"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Are you coming?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Coming along?",
+                "headcount_target": "headcount",
+                "plus_ones": true,
+                "needs": "access",
+                "note_label": "Anything we should know? (only the host sees this)",
+                "asks": [
+                  {
+                    "key": "presenting",
+                    "label": "Are you hoping to present?",
+                    "kind": "yes_no"
+                  }
+                ],
+                "empty": "Nobody's answered yet – be the first."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The order",
+            "title": "Who's up, and when",
+            "role": "schedule",
+            "children": [
+              {
+                "type": "Agenda",
+                "data_source": "$state.order_board",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "date_field": "at",
+                "time_field": "at",
+                "title": "talk_title",
+                "subtitle": "presenter_name",
+                "tone": "slot_state",
+                "tone_map": {
+                  "open": "muted",
+                  "set": "accent"
+                },
+                "empty": {
+                  "icon": "calendar",
+                  "title": "The order is empty",
+                  "subtitle": "The host sets the day's slots up in their host tools."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Grey slots are still open. The host fills each one from the people who marked that time."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where",
+            "title": "Where it happens",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "When",
+                    "value": "$context.event.when"
+                  },
+                  {
+                    "label": "First talk",
+                    "value": "$context.event.date | date:time"
+                  }
+                ]
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.room_note",
+                "bind": "$state.room_note",
+                "multiline": true,
+                "placeholder": "Which room, how to find it…"
+              },
+              {
+                "type": "Text",
+                "content": "$context.event.address",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "content": "The address shows once you've RSVP'd.",
+                "tone": "muted",
+                "visible_when": "$context.event.locked"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Your talk",
+            "title": "What are you presenting?",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Put your talk in, then mark every slot that works for you. The running order is built out of the overlap."
+              },
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.talk_title",
+                    "placeholder": "Talk title, e.g. What lives in the river",
+                    "max_length": 80
+                  },
+                  {
+                    "type": "TextArea",
+                    "bind": "$local.talk_blurb",
+                    "placeholder": "One line about it (optional)",
+                    "rows": 2
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Save my talk",
+                    "icon": "check",
+                    "variant": "primary",
+                    "action_id": "save_talk",
+                    "requires": [
+                      "$local.talk_title"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Saving again updates your entry – one talk per person."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Availability",
+            "title": "Which slots could you take?",
+            "children": [
+              {
+                "type": "AvailabilityGrid",
+                "data_source": "$state.marks",
+                "days": [
+                  "Showcase Day"
+                ],
+                "times": [
+                  "1:00",
+                  "1:30",
+                  "2:00",
+                  "2:30",
+                  "3:00",
+                  "3:30"
+                ],
+                "slot_field": "slot",
+                "name_field": "name",
+                "member_field": "member",
+                "mark_action": "mark_slot",
+                "unmark_action": "unmark_slot",
+                "title": "Tap every time that works for you",
+                "empty": {
+                  "icon": "calendar",
+                  "title": "Nobody has marked a time yet",
+                  "subtitle": "Tap a slot and you're first on the board."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Mark as many as you honestly can – the more overlap, the easier the day is to order. Tap one again to take it back."
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The line-up",
+            "title": "Talks offered so far",
+            "role": "people",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.talks",
+                "iterator": "t",
+                "gap": "tight",
+                "sort": {
+                  "by": "created_at",
+                  "order": "asc"
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "mic",
+                  "title": "$t.title",
+                  "subtitle": "$t.presenter_name",
+                  "meta": "$t.blurb"
+                },
+                "empty": {
+                  "icon": "mic",
+                  "title": "No talks yet",
+                  "subtitle": "Add yours in the box above and it lands here for everyone."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "What everyone showed",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The running order, as it went.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Timeline",
+                "data_source": "$state.talks",
+                "title": "title",
+                "subtitle": "presenter_name"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The room, the screens, whoever was presenting.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "order": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Organizer",
+            "title": "Build the running order",
+            "subtitle": "$state.open_count slots still need a speaker. Tap a slot to see who said they could take it."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The day",
+            "title": "Slot by slot",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.order_board",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "iterator": "o",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "clock",
+                  "title": "$o.time_label",
+                  "subtitle": "$o.talk_title",
+                  "trailing": "$o.presenter_name",
+                  "action_id": "open_assign",
+                  "action_payload": {
+                    "id": "$o.id",
+                    "time_label": "$o.time_label",
+                    "taken": "$o.presenter_name"
+                  }
+                },
+                "empty": {
+                  "icon": "calendar",
+                  "title": "No slots",
+                  "subtitle": "The day's slots come with the page."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Tap a slot to see everyone who marked that time, then hand it to one of them. They get a notification with their time."
+              }
+            ]
+          }
+        ]
+      },
+      "assign": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Running order",
+            "title": "Who takes $local.assign_time?",
+            "subtitle": "Everyone here marked this slot as one they could do.",
+            "back": true
+          },
+          {
+            "type": "List",
+            "data_source": "$state.marks_titled",
+            "where": [
+              {
+                "field": "slot",
+                "op": "contains",
+                "value": "$local.assign_time"
+              }
+            ],
+            "sort": {
+              "by": "name",
+              "order": "asc"
+            },
+            "iterator": "a",
+            "gap": "tight",
+            "template": {
+              "type": "ListRow",
+              "icon": "mic",
+              "title": "$a.name",
+              "subtitle": "$a.talk_title",
+              "actions": [
+                {
+                  "label": "Give them this slot",
+                  "icon": "check",
+                  "tone": "success",
+                  "action_id": "assign_slot",
+                  "action_payload": {
+                    "member": "$a.member",
+                    "name": "$a.name"
+                  }
+                }
+              ]
+            },
+            "empty": {
+              "icon": "calendar",
+              "title": "Nobody marked this time",
+              "subtitle": "Leave it open for now – someone may still mark it."
+            }
+          },
+          {
+            "type": "Button",
+            "label": "Leave this slot open",
+            "variant": "subtle",
+            "action_id": "clear_slot",
+            "visible_when": "$local.assign_taken",
+            "confirm": "Take this speaker off the slot?"
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "showcase-day",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M0 40 h120 M0 80 h120\" stroke=\"accent\" stroke-width=\"0.7\" stroke-opacity=\"0.2\" fill=\"none\"/><rect x=\"12\" y=\"12\" width=\"16\" height=\"16\" rx=\"3\" fill=\"accent2\" fill-opacity=\"0.3\"/><rect x=\"52\" y=\"52\" width=\"16\" height=\"16\" rx=\"3\" fill=\"accent\" fill-opacity=\"0.22\"/><rect x=\"92\" y=\"92\" width=\"16\" height=\"16\" rx=\"3\" fill=\"accent2\" fill-opacity=\"0.18\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M28 88 h44 l-6 -30 h-32 z\" fill=\"accent\" fill-opacity=\"0.32\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/><path d=\"M34 58 h32\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.35\" fill=\"none\"/><circle cx=\"50\" cy=\"34\" r=\"9\" fill=\"accent2\" fill-opacity=\"0.55\"/><path d=\"M62 24 l26 -14 M62 24 l26 14\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.35\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M128 88 h44 l-6 -30 h-32 z\" fill=\"accent\" fill-opacity=\"0.32\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/><path d=\"M134 58 h32\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.35\" fill=\"none\"/><circle cx=\"150\" cy=\"34\" r=\"9\" fill=\"accent2\" fill-opacity=\"0.55\"/><path d=\"M162 24 l26 -14 M162 24 l26 14\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.35\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "questions_box",
+      "poll",
+      "reactions"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d7": "Polish your slides"
+  },
+  "mimi_voice": {
+    "arc.commitments": "Your slot at the showcase – {commitments}.",
+    "arc.d0": "🎉 Talks start soon – {title} is {how_soon}",
+    "arc.d1": "⏰ Laptops charged – {title} is {how_soon}",
+    "arc.d7": "📅 Polish those slides – {title} is {how_soon}.",
+    "arc.wrap": "Great talks all round. Thank you for being part of {title}",
+    "ask.early": "Will you be at {title}? Tap Going, Maybe or Can't so we can plan the room.",
+    "ask.halfway": "We'd love a full room – are you coming to {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you join us for the talks?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us build the running order.",
+    "invite.email.intro": "{host} is lining up the talks for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is close – can you let us know if you're coming? It helps us set up the room.",
+    "nudge.reminder": "Ahead of the showcase – {commitments}. {when} {details}",
+    "roundup.plan": "Running order and all: {when} {details} {schedule} {still_to_sort} {rides} Good luck to everyone presenting."
+  }
+}

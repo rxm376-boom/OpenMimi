@@ -1,0 +1,448 @@
+{
+  "slug": "open-house",
+  "title": "Open House",
+  "icon": "🚪",
+  "category": "gathering",
+  "subject_model": "open_guests",
+  "description": "The afternoon with a door rather than a start time – a housewarming you drop into, a studio open day, a shop launch, an open rehearsal. Guests say roughly when they'll come by, so you can see the flow across the window instead of everyone arriving at once. The address, a countdown to the doors opening, and a Q&A so the same question is answered once.",
+  "tags": [
+    "open house",
+    "open day",
+    "drop in",
+    "drop by",
+    "housewarming",
+    "studio open",
+    "come and go",
+    "any time between",
+    "stop by",
+    "opening",
+    "viewing",
+    "open door",
+    "window",
+    "flow"
+  ],
+  "motif_variant": "ground",
+  "motif": {
+    "id": "open-house",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M20 20 h80 v80 h-80 z\" fill=\"none\" stroke=\"accent\" stroke-width=\"0.9\" stroke-opacity=\"0.24\"/><path d=\"M0 0 h20 v20 h-20 z M100 100 h20 v20 h-20 z\" fill=\"accent2\" fill-opacity=\"0.14\"/><circle cx=\"60\" cy=\"60\" r=\"1.6\" fill=\"ink\" fill-opacity=\"0.2\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M18 46 L50 20 L82 46 v40 h-64 z\" fill=\"accent\" fill-opacity=\"0.16\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.4\"/><path d=\"M42 86 v-26 h16 v26\" fill=\"accent2\" fill-opacity=\"0.5\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.35\"/><path d=\"M58 60 l16 -10 v36 z\" fill=\"accent2\" fill-opacity=\"0.22\"/><path d=\"M6 86 h88\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.6\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M118 46 L150 20 L182 46 v40 h-64 z\" fill=\"accent\" fill-opacity=\"0.16\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.4\"/><path d=\"M142 86 v-26 h16 v26\" fill=\"accent2\" fill-opacity=\"0.5\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.35\"/><path d=\"M158 60 l16 -10 v36 z\" fill=\"accent2\" fill-opacity=\"0.22\"/><path d=\"M14 86 h272\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.6\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "ast": {
+    "vibe": "paper-press",
+    "theme": {"heading_font": "Young Serif", "body_font": "Work Sans"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "Our Open House",
+      "pitch": "Come by whenever suits – the door's open all afternoon.",
+      "window_line": "Doors open 2pm, last ones out around 6.",
+      "place_line": "43 Rowan Street, the blue door",
+      "what_note": "There's a tour if you want one, and nowhere to park out front – the lot behind the church is fine.",
+      "questions": [],
+      "headcount": 0,
+      "memories": [],
+      "visitors": []
+    },
+    "local": {},
+    "derived_keys": {},
+    "pulse": "$state.headcount dropping by",
+    "on_mount": [
+      "load_questions",
+      "load_memories",
+      "load_visitors"
+    ],
+    "actions": {
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_visitors": {
+        "type": "collection_query",
+        "collection": "visitors",
+        "target": "visitors",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "The door's open",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the day",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the day…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.window_line",
+                    "value": "$state.window_line",
+                    "placeholder": "The window, in your words…",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until the doors open",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where",
+            "title": "Where to find us",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Where",
+                    "value": "$state.place_line",
+                    "visible_when": "!$context.is_owner"
+                  },
+                  {
+                    "label": "When",
+                    "value": "$state.window_line"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.place_line",
+                "value": "$state.place_line",
+                "placeholder": "Add the address…",
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "When will you come by?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Coming by?",
+                "headcount_target": "headcount",
+                "plus_ones": true,
+                "note_label": "Anything we should know? (only we see it)",
+                "asks": [
+                  {
+                    "key": "arriving",
+                    "label": "Roughly when?",
+                    "kind": "choice",
+                    "options": [
+                      "Early – around 2",
+                      "Middle – around 3 or 4",
+                      "Late – around 5",
+                      "Not sure yet"
+                    ],
+                    "required": true
+                  }
+                ],
+                "empty": "Nobody's answered yet – be the first."
+              },
+              {
+                "type": "Text",
+                "content": "Nobody has to be on time – the answer just tells us when the room will be busy.",
+                "tone": "muted",
+                "size": "sm"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "While you're here",
+            "title": "What's on",
+            "role": "schedule",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.what_note",
+                "tone": "muted",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.what_note",
+                "value": "$state.what_note",
+                "placeholder": "Parking, the tour, anything else…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "role": "updates",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "data_source": "$state.questions",
+                "placeholder": "Ask anything…",
+                "empty": {
+                  "icon": "help",
+                  "title": "No questions yet",
+                  "subtitle": "Ask and the host answers here for everyone."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the day",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Who came by",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Guestbook",
+                "collection": "visitors",
+                "data_source": "$state.visitors",
+                "title": "Sign the book",
+                "placeholder": "Say hello, and what you thought…",
+                "empty": {
+                  "icon": "mail",
+                  "title": "Nobody has signed yet",
+                  "subtitle": "Be the first through the door."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The rooms, before and after everyone arrived.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "mimi_ideas": {
+    "cards": [
+      "day_of",
+      "bring_list",
+      "event_playlist"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 The door's nearly open – {title} is {how_soon}",
+    "arc.d1": "⏰ The kettle's nearly on – {title} is {how_soon}",
+    "arc.d7": "📅 Drop in when you can – {title} is {how_soon}.",
+    "arc.wrap": "The place was better for having you. Thank you for dropping by {title}",
+    "ask.early": "Will you drop by {title}? Tap Going, Maybe or Can't so we can spread the visits.",
+    "ask.halfway": "We'd love to see you – are you dropping by {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you pop in?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us get ready for you.",
+    "guests.ask": "Who's dropping by with you for {title}? Add their names on the event so we can say hello.",
+    "invite.email.intro": "{host} is opening the door for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is almost here – can you let us know if you'll drop by? It helps us plan the day.",
+    "roundup.plan": "Open house plan: {when} {details} {schedule} {still_to_sort} {rides} Drop in whenever suits."
+  },
+  "samples": [
+    "place_line"
+  ]
+}

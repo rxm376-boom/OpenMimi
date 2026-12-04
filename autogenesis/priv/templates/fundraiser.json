@@ -1,0 +1,1173 @@
+{
+  "slug": "fundraiser",
+  "subject_model": "open_guests",
+  "title": "Fundraiser",
+  "icon": "🎯",
+  "category": "gathering",
+  "outcome_kind": "amount",
+  "description": "A fundraiser that lives on one link: the goal and the money pledged so far as a big progress bar up top, one-tap amounts plus a custom pledge with a message, a wall of supporters (anonymous if they like), organizer updates, and an optional deadline countdown. Every supporter pays the organizer directly through their Mimi pay handle, and the organizer marks pledges received from a private tab – no fake payment processing, no card forms. Built for the school drive, the team's away-trip fund, the memorial collection, the 'help us fix the van' push.",
+  "tags": [
+    "fundraiser",
+    "fundraising",
+    "donate",
+    "donation",
+    "donations",
+    "pledge",
+    "pledges",
+    "goal",
+    "target",
+    "raise money",
+    "collection",
+    "chip in",
+    "gofundme",
+    "crowdfund",
+    "crowdfunding",
+    "campaign",
+    "drive",
+    "charity",
+    "sponsor",
+    "sponsorship",
+    "contribute",
+    "contribution",
+    "support",
+    "supporters",
+    "progress",
+    "thermometer",
+    "pool money",
+    "whip-round",
+    "kitty",
+    "memorial fund",
+    "team fund"
+  ],
+  "ast": {
+    "vibe": "sage-garden",
+    "theme": {"heading_font": "Abril Fatface", "body_font": "Source Sans 3"},
+    "state": {
+      "event_name": "New turf for the field",
+      "pitch": "The old pitch floods every spring. This relays the drainage and the turf before the season starts, and every pledge shows up on the bar the second it lands.",
+      "goal": 4000,
+      "pledges": [],
+      "updates": [],
+      "memories": [],
+      "thanks": []
+    },
+    "local": {
+      "amount": "",
+      "message": "",
+      "anonymous": false,
+      "update_draft": ""
+    },
+    "derived_keys": {
+      "raised": {
+        "from": "array_sum",
+        "source": "pledges",
+        "field": "amount"
+      },
+      "is_funded": {
+        "from": "compute",
+        "expression": "$state.raised >= $state.goal"
+      },
+      "my_pledges": {
+        "from": "mine",
+        "source": "pledges"
+      }
+    },
+    "schemas": {
+      "pledges": {
+        "fields": {
+          "user_id": "text",
+          "name": "text",
+          "src": "text",
+          "amount": "number",
+          "message": "text",
+          "anonymous": "boolean",
+          "paid": "boolean",
+          "at": "datetime"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_pledges": {
+        "type": "collection_query",
+        "collection": "pledges",
+        "target": "pledges",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "set_amount": {
+        "type": "update_state",
+        "target": "$local.amount",
+        "value_source": "$action_payload"
+      },
+      "pledge": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "pledges",
+            "value_source": {
+              "user_id": "$context.caller_id",
+              "name": "$context.caller_name",
+              "src": "$context.caller_avatar",
+              "amount": "$local.amount",
+              "message": "$local.message",
+              "anonymous": "$local.anonymous",
+              "paid": false,
+              "at": "$now"
+            },
+            "clear_bind": [
+              "$local.amount",
+              "$local.message"
+            ]
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "💛 $context.caller_name pledged $local.amount to $state.event_name"
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "Thank you! Send it with the Pay button below so the organizer can mark it received.",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_my_pledge": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "pledges",
+            "match": {
+              "id": "$action_payload",
+              "paid": false
+            },
+            "own_only": true,
+            "conflict_message": "The organizer already has that one – ask them if it needs to come back."
+          },
+          {
+            "type": "show_toast",
+            "message": "Pledge withdrawn.",
+            "tone": "info"
+          }
+        ]
+      },
+      "toggle_paid": {
+        "type": "collection_toggle_field",
+        "collection": "pledges",
+        "match_value": "$action_payload",
+        "field": "paid",
+        "host_only": true
+      },
+      "remove_pledge": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "pledges",
+            "match_key": "id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "show_toast",
+            "message": "Pledge removed.",
+            "tone": "info"
+          }
+        ],
+        "host_only": true
+      },
+      "post_update": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "updates",
+            "clear_bind": "$local.update_draft",
+            "max_length": 50,
+            "value_source": {
+              "id": "$generate_id",
+              "text": "$local.update_draft",
+              "author": "$context.caller_name",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Update posted.",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "remove_update": {
+        "type": "array_remove",
+        "target": "updates",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "owner_only": true
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "export_pledges": {
+        "type": "export_data",
+        "collection": "pledges",
+        "filename": "pledges",
+        "host_only": true,
+        "columns": [
+          {
+            "key": "name",
+            "header": "Who"
+          },
+          {
+            "key": "amount",
+            "header": "Amount"
+          },
+          {
+            "key": "paid",
+            "header": "Received"
+          },
+          {
+            "key": "at",
+            "header": "Pledged"
+          },
+          {
+            "key": "message",
+            "header": "Message"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_thanks": {
+        "type": "collection_query",
+        "collection": "thanks",
+        "target": "thanks",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      }
+    },
+    "triggers": [
+      {
+        "when": "$state.is_funded",
+        "do": [
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🎯 Goal reached! $state.event_name is fully pledged."
+          }
+        ]
+      }
+    ],
+    "on_mount": [
+      "load_pledges",
+      "load_memories",
+      "load_thanks"
+    ],
+    "initial_screen": "home",
+    "pulse": "$state.raised of $state.goal pledged",
+    "goal_target": "goal",
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Fundraiser",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "What are you raising money for?",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.pitch",
+                    "bind": "$state.pitch",
+                    "multiline": true,
+                    "placeholder": "Why it matters, in a sentence or two…",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "days left to pledge",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run the drive",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "action_id": "open_manage",
+            "visible_when": "$context.is_host"
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Heading",
+                    "level": 2,
+                    "content": "$state.raised | currency"
+                  },
+                  {
+                    "type": "Text",
+                    "tone": "muted",
+                    "content": "of $state.goal | currency"
+                  }
+                ]
+              },
+              {
+                "type": "ProgressBar",
+                "value": "$state.raised",
+                "max": "$state.goal",
+                "tone": "accent",
+                "size": "lg"
+              },
+              {
+                "type": "StatRow",
+                "items": [
+                  {
+                    "label": "Supporters",
+                    "value": "$state.pledges | count",
+                    "icon": "users"
+                  },
+                  {
+                    "label": "Received",
+                    "source": "$state.pledges",
+                    "where": {
+                      "paid": true
+                    },
+                    "sum": "amount",
+                    "icon": "check_circle"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Banner",
+            "tone": "success",
+            "icon": "trophy",
+            "title": "We did it!",
+            "content": "The goal is fully pledged. Extra pledges still count – every bit helps.",
+            "visible_when": "$state.is_funded"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Chip in",
+            "title": "Make a pledge",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "ChipGroup",
+                    "children": [
+                      {
+                        "type": "Chip",
+                        "label": "$10",
+                        "action_id": "set_amount",
+                        "action_payload": 10,
+                        "tone": "accent"
+                      },
+                      {
+                        "type": "Chip",
+                        "label": "$25",
+                        "action_id": "set_amount",
+                        "action_payload": 25,
+                        "tone": "accent"
+                      },
+                      {
+                        "type": "Chip",
+                        "label": "$50",
+                        "action_id": "set_amount",
+                        "action_payload": 50,
+                        "tone": "accent"
+                      },
+                      {
+                        "type": "Chip",
+                        "label": "$100",
+                        "action_id": "set_amount",
+                        "action_payload": 100,
+                        "tone": "accent"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "NumberInput",
+                    "bind": "$local.amount",
+                    "placeholder": "Or any amount, in dollars",
+                    "min": 1
+                  },
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.message",
+                    "placeholder": "A message for the wall (optional)"
+                  },
+                  {
+                    "type": "Toggle",
+                    "bind": "$local.anonymous",
+                    "label": "Keep my name off the wall"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Pledge",
+                    "icon": "heart",
+                    "variant": "primary",
+                    "full_width": true,
+                    "action_id": "pledge",
+                    "requires": [
+                      "$local.amount"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Your pledges",
+            "title": "Send it to the organizer",
+            "show": "$state.my_pledges",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.my_pledges",
+                "iterator": "p",
+                "gap": "tight",
+                "template": {
+                  "type": "Card",
+                  "variant": "outlined",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "content": "$p.amount | currency"
+                        },
+                        {
+                          "type": "Match",
+                          "value": "$p.paid",
+                          "cases": {
+                            "true": {
+                              "type": "Badge",
+                              "content": "Received",
+                              "tone": "success",
+                              "variant": "solid"
+                            }
+                          },
+                          "default": {
+                            "type": "Badge",
+                            "content": "Not yet received",
+                            "tone": "warning"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "gap": "snug",
+                      "wrap": true,
+                      "hidden_when": "$p.paid",
+                      "children": [
+                        {
+                          "type": "PayButton",
+                          "amount": "$p.amount",
+                          "note": "Pledge for $state.event_name",
+                          "label": "Pay now"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Withdraw",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "action_id": "remove_my_pledge",
+                          "action_payload": "$p.id",
+                          "confirm": "Withdraw this pledge?"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "visible_when": "$p.paid",
+                      "content": "The organizer has it – thank you."
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "From the organizer",
+            "title": "Updates",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.updates",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "u",
+                "gap": "snug",
+                "empty": {
+                  "icon": "📣",
+                  "title": "No updates yet",
+                  "subtitle": "Progress notes from the organizer land here."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "children": [
+                    {
+                      "type": "Text",
+                      "content": "$u.text"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "size": "sm",
+                          "tone": "muted",
+                          "content": "$u.author · $u.at | relative_time"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Remove",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "show": "$context.is_owner",
+                          "action_id": "remove_update",
+                          "action_payload": "$u.id",
+                          "confirm": "Remove this update?"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "updates"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Thank you",
+            "title": "The wall",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.pledges | count pledges · $state.raised | currency so far"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.pledges",
+                "iterator": "s",
+                "gap": "tight",
+                "empty": {
+                  "icon": "heart",
+                  "title": "No pledges yet",
+                  "subtitle": "Be the first name on the wall – pledge at the top of the page."
+                },
+                "template": {
+                  "type": "Match",
+                  "value": "$s.anonymous",
+                  "cases": {
+                    "true": {
+                      "type": "ListRow",
+                      "icon": "heart",
+                      "title": "Anonymous",
+                      "subtitle": "$s.message",
+                      "trailing": "$s.amount | currency",
+                      "meta": "$s.at | relative_time"
+                    }
+                  },
+                  "default": {
+                    "type": "ListRow",
+                    "image": "$s.src",
+                    "icon": "heart",
+                    "title": "$s.name",
+                    "subtitle": "$s.message",
+                    "trailing": "$s.amount | currency",
+                    "meta": "$s.at | relative_time"
+                  }
+                }
+              }
+            ],
+            "role": "money"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "What are you raising money for?",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run the drive",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "action_id": "open_manage",
+            "visible_when": "$context.is_host"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Your pledges",
+            "title": "Where yours stands",
+            "show": "$state.my_pledges",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.my_pledges",
+                "iterator": "p",
+                "gap": "tight",
+                "template": {
+                  "type": "Card",
+                  "variant": "outlined",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "content": "$p.amount | currency"
+                        },
+                        {
+                          "type": "Match",
+                          "value": "$p.paid",
+                          "cases": {
+                            "true": {
+                              "type": "Badge",
+                              "content": "Received",
+                              "tone": "success",
+                              "variant": "solid"
+                            }
+                          },
+                          "default": {
+                            "type": "Badge",
+                            "content": "Not yet received",
+                            "tone": "warning"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "gap": "snug",
+                      "wrap": true,
+                      "hidden_when": "$p.paid",
+                      "children": [
+                        {
+                          "type": "PayButton",
+                          "amount": "$p.amount",
+                          "note": "Pledge for $state.event_name",
+                          "label": "Pay now"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Withdraw",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "action_id": "remove_my_pledge",
+                          "action_payload": "$p.id",
+                          "confirm": "Withdraw this pledge?"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "visible_when": "$p.paid",
+                      "content": "The organizer has it – thank you."
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "title": "What we raised",
+            "role": "memories",
+            "children": [
+              {
+                "type": "StatRow",
+                "items": [
+                  {
+                    "label": "Pledged",
+                    "value": "$state.raised | currency",
+                    "icon": "heart"
+                  },
+                  {
+                    "label": "Received",
+                    "source": "$state.pledges",
+                    "where": {
+                      "paid": true
+                    },
+                    "sum": "amount",
+                    "icon": "check_circle",
+                    "tone": "success"
+                  },
+                  {
+                    "label": "Goal",
+                    "value": "$state.goal | currency",
+                    "icon": "trophy"
+                  }
+                ]
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "And thank the people who got it there.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Guestbook",
+                "collection": "thanks",
+                "data_source": "$state.thanks",
+                "title": "Thank-yous",
+                "placeholder": "Say something to the people who chipped in…",
+                "empty": {
+                  "icon": "heart",
+                  "title": "Nothing said yet",
+                  "subtitle": "Somebody should say it."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "What the money was for, and the day itself.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Organizer tools",
+            "title": "Run the drive",
+            "subtitle": "Set the goal, post updates, and mark pledges as they land in your account."
+          },
+          {
+            "type": "StatRow",
+            "items": [
+              {
+                "label": "Pledged",
+                "value": "$state.raised | currency",
+                "icon": "heart"
+              },
+              {
+                "label": "Received",
+                "source": "$state.pledges",
+                "where": {
+                  "paid": true
+                },
+                "sum": "amount",
+                "icon": "check_circle",
+                "tone": "success"
+              },
+              {
+                "label": "Outstanding",
+                "source": "$state.pledges",
+                "where": {
+                  "paid": false
+                },
+                "sum": "amount",
+                "icon": "clock"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Goal",
+            "title": "The target",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "Text",
+                    "content": "Current goal: $state.goal | currency",
+                    "weight": "bold"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Set the target in Make it yours – Who, then The goal – and the bar here follows."
+                  }
+                ]
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Deadline",
+            "title": "Optional cutoff",
+            "children": [
+              {
+                "type": "NextUp",
+                "title": "Pledges close",
+                "empty": "No deadline – the drive runs until you close it. Setting one in Settings puts a countdown on the page and nudges the people who've been meaning to pledge."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Updates",
+            "title": "Post progress",
+            "children": [
+              {
+                "type": "Accordion",
+                "title": "➕ Write an update",
+                "children": [
+                  {
+                    "type": "TextArea",
+                    "bind": "$local.update_draft",
+                    "placeholder": "e.g. Halfway there – the contractor is booked for the 14th!",
+                    "rows": 2
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Post update",
+                    "icon": "plus",
+                    "variant": "primary",
+                    "action_id": "post_update",
+                    "requires": [
+                      "$local.update_draft"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "role": "updates"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Pledges",
+            "title": "Mark received",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Tap the check when a pledge shows up in your account – that's the only source of truth for 'received'."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.pledges",
+                "iterator": "pl",
+                "gap": "tight",
+                "searchable": true,
+                "empty": {
+                  "icon": "inbox",
+                  "title": "No pledges yet",
+                  "subtitle": "Share the drive to get the first one."
+                },
+                "template": {
+                  "type": "Match",
+                  "value": "$pl.paid",
+                  "cases": {
+                    "true": {
+                      "type": "ListRow",
+                      "icon": "check_circle",
+                      "title": "$pl.name",
+                      "subtitle": "$pl.message",
+                      "trailing": "$pl.amount | currency",
+                      "tone": "success",
+                      "actions": [
+                        {
+                          "label": "Undo",
+                          "action_id": "toggle_paid",
+                          "action_payload": "$pl.id"
+                        },
+                        {
+                          "icon": "trash",
+                          "label": "Remove",
+                          "tone": "danger",
+                          "action_id": "remove_pledge",
+                          "action_payload": "$pl.id",
+                          "confirm": "This one is marked received. Remove it only if the money went back."
+                        }
+                      ]
+                    }
+                  },
+                  "default": {
+                    "type": "ListRow",
+                    "icon": "clock",
+                    "title": "$pl.name",
+                    "subtitle": "$pl.message",
+                    "trailing": "$pl.amount | currency",
+                    "tone": "warning",
+                    "actions": [
+                      {
+                        "icon": "check",
+                        "label": "Received",
+                        "tone": "success",
+                        "action_id": "toggle_paid",
+                        "action_payload": "$pl.id"
+                      },
+                      {
+                        "icon": "trash",
+                        "label": "Remove",
+                        "tone": "danger",
+                        "action_id": "remove_pledge",
+                        "action_payload": "$pl.id",
+                        "confirm": "Remove this pledge from the drive?"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "Button",
+                "label": "Download as CSV",
+                "icon": "download",
+                "variant": "secondary",
+                "size": "sm",
+                "action_id": "export_pledges"
+              }
+            ],
+            "role": "money"
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "fundraiser",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><circle cx=\"60\" cy=\"60\" r=\"20\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.6\" stroke-opacity=\"0.4\"/><circle cx=\"60\" cy=\"60\" r=\"9\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.4\"/><circle cx=\"0\" cy=\"0\" r=\"3\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"120\" cy=\"0\" r=\"3\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"0\" cy=\"120\" r=\"3\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"120\" cy=\"120\" r=\"3\" fill=\"accent\" fill-opacity=\"0.35\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M26 92 A24 24 0 0 1 74 92\" fill=\"none\" stroke=\"accent\" stroke-width=\"2.2\" stroke-opacity=\"0.7\"/><path d=\"M8 92 A42 42 0 0 1 92 92\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2.2\" stroke-opacity=\"0.57\"/><path d=\"M-10 92 A60 60 0 0 1 110 92\" fill=\"none\" stroke=\"accent\" stroke-width=\"2.2\" stroke-opacity=\"0.44\"/><path d=\"M-28 92 A78 78 0 0 1 128 92\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2.2\" stroke-opacity=\"0.31\"/><circle cx=\"50\" cy=\"92\" r=\"8\" fill=\"accent\" fill-opacity=\"0.5\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M126 92 A24 24 0 0 1 174 92\" fill=\"none\" stroke=\"accent\" stroke-width=\"2.2\" stroke-opacity=\"0.7\"/><path d=\"M108 92 A42 42 0 0 1 192 92\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2.2\" stroke-opacity=\"0.57\"/><path d=\"M90 92 A60 60 0 0 1 210 92\" fill=\"none\" stroke=\"accent\" stroke-width=\"2.2\" stroke-opacity=\"0.44\"/><path d=\"M72 92 A78 78 0 0 1 228 92\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2.2\" stroke-opacity=\"0.31\"/><circle cx=\"150\" cy=\"92\" r=\"8\" fill=\"accent\" fill-opacity=\"0.5\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "must_watch",
+      "celebrate",
+      "notify_someone",
+      "export_csv"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 This is it – {title} is {how_soon}",
+    "arc.d1": "⏰ The final stretch – {title} is {how_soon}",
+    "arc.d7": "📅 Mark your calendar – {title} is {how_soon}.",
+    "arc.wrap": "Every pledge counted. Thank you for standing behind {title}",
+    "ask.early": "Can we count on you at {title}? Tap Going, Maybe or Can't so we can plan the day.",
+    "ask.halfway": "Will you be joining us for {title}? We'd love to have you there.",
+    "ask.last": "Last call for {title} – {closes}. Will you join us?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the drive.",
+    "invite.email.intro": "{host} is raising money with {title} and would love your support – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is nearly here – can you let us know if you'll join us? It helps us plan for everyone.",
+    "met.amount": "{title} has hit the goal at {total} – thank you to everyone who gave. We couldn't have done it without you.",
+    "roundup.plan": "The plan for the day: {when} {details} {schedule} {still_to_sort} {rides} Thank you for showing up for this."
+  }
+}

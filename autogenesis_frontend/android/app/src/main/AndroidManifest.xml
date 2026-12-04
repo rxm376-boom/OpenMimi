@@ -1,0 +1,103 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Voice: speech_to_text (dictation) + record (in-app voice messages). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Push notifications (FCM). Required on Android 13+ (API 33) for any
+         notification to be shown; firebase_messaging's requestPermission()
+         prompts for it at runtime only when it's declared here. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Invite from contacts: read-only, asked for at the moment the host taps
+         "Invite from contacts" and never on launch. Nothing is uploaded — only
+         the name and address of whoever they pick. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
+    <!-- Saving event photos and videos to the gallery (gal). Only needed up to
+         Android 10; newer versions add to the gallery without it. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"/>
+    <application
+        android:label="Mimi"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:requestLegacyExternalStorage="true">
+        <activity
+            android:name="com.example.mimi.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- EVENTS PIVOT (Phase 1): verified App Links — a tapped share
+                 link opens inside Mimi. Covers login links (/verify),
+                 page links (/e/...), and slug subdomains.
+
+                 VERIFICATION NEEDS THE RELEASE KEY'S SHA-256 in the server's
+                 assetlinks.json. That is now read from config rather than
+                 hardcoded, and an unconfigured RELEASE logs an error at boot
+                 saying so (UX-AUDIT-9 M3): set
+                 config :autogenesis, :android_app_links,
+                   sha256_cert_fingerprints: ["AA:BB:…"]
+                 with Play App Signing's key when Google holds it — the upload
+                 key's fingerprint is not the one that ships, and using it
+                 fails verification exactly as silently as the placeholder
+                 that used to live here. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="${mimiWebDomain}"/>
+                <data android:host="*.${mimiWebDomain}"/>
+                <data android:pathPrefix="/e/"/>
+                <data android:pathPrefix="/verify"/>
+                <!-- ADDRESS-PLAN: an event address, /<handle>/<event>. A dot
+                     is never in either segment, so /privacy/index.html and the
+                     app's own assets stay in the browser. (API 31+; older
+                     devices open the address in the browser, which works.) -->
+                <data android:pathAdvancedPattern="/[A-Za-z0-9_]+/[a-z0-9-]+/?"/>
+            </intent-filter>
+        </activity>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- url_launcher: open http/https links (e.g. news source links) in a
+             browser / in-app browser tab. Required for visibility on Android 11+. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="http" />
+        </intent>
+        <!-- speech_to_text: discover the on-device speech recognizer (Android 11+). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+</manifest>

@@ -1,0 +1,902 @@
+{
+  "ast": {
+    "actions": {
+      "add_bring_item": {
+        "steps": [
+          {
+            "clear_bind": "$local.new_item",
+            "target": "bring_items",
+            "type": "array_push",
+            "value_source": {
+              "claimed": false,
+              "claimed_by": "",
+              "claimed_by_name": "",
+              "id": "$generate_id",
+              "label": "$local.new_item"
+            }
+          },
+          {
+            "message": "Added to the bring list.",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence",
+        "host_only": true
+      },
+      "claim_item": {
+        "open_to": "everyone",
+        "steps": [
+          {
+            "match": {
+              "id": "$action_payload",
+              "claimed_by_name": ""
+            },
+            "target": "bring_items",
+            "type": "array_update",
+            "update_payload": {
+              "claimed": true,
+              "claimed_by": "$context.caller_id",
+              "claimed_by_name": "$context.caller_name"
+            }
+          },
+          {
+            "message": "It's yours – thanks for bringing it! 🙌",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "post_announcement": {
+        "steps": [
+          {
+            "clear_bind": "$local.announcement_draft",
+            "max_length": 50,
+            "target": "announcements",
+            "type": "array_push",
+            "value_source": {
+              "at": "$now",
+              "author": "$context.caller_name",
+              "id": "$generate_id",
+              "text": "$local.announcement_draft"
+            }
+          },
+          {
+            "message": "Announcement posted.",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence",
+        "host_only": true
+      },
+      "remove_announcement": {
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "owner_only": true,
+        "target": "announcements",
+        "type": "array_remove"
+      },
+      "remove_bring_item": {
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "target": "bring_items",
+        "type": "array_remove",
+        "host_only": true
+      },
+      "unclaim_item": {
+        "open_to": "everyone",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "target": "bring_items",
+        "type": "array_update",
+        "update_payload": {
+          "claimed": false,
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        "own_only": true,
+        "own_field": "claimed_by"
+      },
+      "load_waitlist": {
+        "type": "collection_query",
+        "collection": "waitlist",
+        "target": "waitlist"
+      },
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_thanks": {
+        "type": "collection_query",
+        "collection": "thanks",
+        "target": "thanks",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      }
+    },
+    "derived_keys": {
+      "bring_items_flagged": {
+        "fields": {
+          "is_my_claim": "$item.claimed_by == $context.caller_id"
+        },
+        "from": "row_compute",
+        "source": "bring_items"
+      }
+    },
+    "initial_screen": "home",
+    "local": {
+      "announcement_draft": "",
+      "new_item": "",
+      "plus_ones": 0,
+      "rsvp_note": ""
+    },
+    "on_mount": [
+      "load_waitlist",
+      "load_questions",
+      "load_memories",
+      "load_thanks"
+    ],
+    "schemas": {
+      "waitlist": {
+        "fields": {
+          "name": "text",
+          "note": "text",
+          "customer_token": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "claims": {
+      "source": "bring_items",
+      "item": "label",
+      "holder": "claimed_by_name",
+      "holder_key": "claimed_by"
+    },
+    "scopes": {
+      "waitlist": {
+        "hide_fields": {
+          "note": {
+            "read_roles": [
+              "owner"
+            ]
+          }
+        }
+      }
+    },
+    "screens": {
+      "home": {
+        "children": [
+          {
+            "background": "accent",
+            "children": [
+              {
+                "align": "center",
+                "children": [
+                  {
+                    "align": "center",
+                    "content": "You're invited",
+                    "tone": "neutral",
+                    "type": "Overline"
+                  },
+                  {
+                    "bind": "$state.event_name",
+                    "placeholder": "Name your event",
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "align": "center",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "type": "Text"
+                  },
+                  {
+                    "align": "center",
+                    "content": "$context.event.venue",
+                    "size": "md",
+                    "tone": "neutral",
+                    "type": "Text",
+                    "visible_when": "$context.event.venue"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "$context.event.arrival_note",
+                    "visible_when": "$context.event.arrival_note"
+                  },
+                  {
+                    "label": "until doors open",
+                    "to": "$context.event.date",
+                    "tone": "neutral",
+                    "type": "Countdown",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  },
+                  {
+                    "bind": "$state.host_note",
+                    "multiline": true,
+                    "placeholder": "A note from the host…",
+                    "type": "EditInline",
+                    "value": "$state.host_note",
+                    "align": "center"
+                  }
+                ],
+                "direction": "column",
+                "gap": "snug",
+                "type": "Flex"
+              }
+            ],
+            "pad_y": "loose",
+            "type": "Band"
+          },
+          {
+            "type": "Button",
+            "label": "Manage the event",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Are you in?",
+                "note_label": "Anything the host should know? (only they see it)",
+                "headcount_target": "headcount",
+                "waitlist": "waitlist",
+                "empty": "Nobody's answered yet – be the first.",
+                "show_list": true
+              }
+            ],
+            "eyebrow": "RSVP",
+            "title": "Are you in?",
+            "type": "Section",
+            "role": "people"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Waitlist",
+            "title": "Next in line",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "When the spots are gone, the RSVP block offers the waitlist – this is the line, in order. The host clears a name as a spot opens."
+              },
+              {
+                "type": "Waitlist",
+                "collection": "waitlist",
+                "title": "Waiting for a spot",
+                "cta_label": "Join the waitlist",
+                "note_label": "Anything the host should know?",
+                "empty": {
+                  "icon": "star",
+                  "title": "Waitlist is clear",
+                  "subtitle": "There's still room – go say you're in."
+                }
+              }
+            ],
+            "visible_when": "$state.waitlist",
+            "role": "people"
+          },
+          {
+            "children": [
+              {
+                "data_source": "$state.announcements",
+                "empty": {
+                  "icon": "bell",
+                  "subtitle": "Anything the host announces lands here.",
+                  "title": "No announcements yet"
+                },
+                "gap": "snug",
+                "iterator": "a",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "template": {
+                  "children": [
+                    {
+                      "content": "$a.text",
+                      "type": "Text"
+                    },
+                    {
+                      "align": "center",
+                      "children": [
+                        {
+                          "content": "$a.author · $a.at | relative_time",
+                          "size": "sm",
+                          "tone": "muted",
+                          "type": "Text"
+                        },
+                        {
+                          "action_id": "remove_announcement",
+                          "action_payload": "$a.id",
+                          "confirm": "Remove this announcement?",
+                          "label": "Remove",
+                          "show": "$context.is_owner",
+                          "size": "sm",
+                          "tone": "danger",
+                          "type": "Button",
+                          "variant": "ghost"
+                        }
+                      ],
+                      "direction": "row",
+                      "justify": "between",
+                      "type": "Flex"
+                    }
+                  ],
+                  "type": "Card",
+                  "variant": "surface"
+                },
+                "type": "List"
+              }
+            ],
+            "eyebrow": "From the host",
+            "title": "Announcements",
+            "type": "Section",
+            "role": "updates"
+          },
+          {
+            "children": [
+              {
+                "of": "$state.bring_items",
+                "source": "$state.bring_items",
+                "tone": "accent",
+                "type": "ProgressBar",
+                "where": {
+                  "claimed": true
+                }
+              },
+              {
+                "content": "Claim one and be a hero – everyone sees who's covering what.",
+                "size": "sm",
+                "tone": "muted",
+                "type": "Text"
+              },
+              {
+                "data_source": "$state.bring_items_flagged",
+                "empty": {
+                  "icon": "cart",
+                  "subtitle": "Nothing to bring yet – the host is still working it out.",
+                  "title": "Nothing on the list yet"
+                },
+                "gap": "tight",
+                "iterator": "b",
+                "template": {
+                  "children": [
+                    {
+                      "align": "center",
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "content": "$b.label",
+                              "type": "Text",
+                              "weight": "semibold"
+                            },
+                            {
+                              "content": "$b.claimed_by_name is on it",
+                              "show": "$b.claimed",
+                              "size": "sm",
+                              "tone": "muted",
+                              "type": "Text"
+                            }
+                          ],
+                          "direction": "column",
+                          "expanded": true,
+                          "gap": "xtight",
+                          "type": "Flex"
+                        },
+                        {
+                          "action_id": "claim_item",
+                          "action_payload": "$b.id",
+                          "hidden_when": "$b.claimed",
+                          "label": "I'll bring it",
+                          "size": "sm",
+                          "type": "Button",
+                          "variant": "secondary"
+                        },
+                        {
+                          "action_id": "unclaim_item",
+                          "action_payload": "$b.id",
+                          "label": "Hand it back",
+                          "show": "$b.is_my_claim",
+                          "size": "sm",
+                          "type": "Button",
+                          "variant": "ghost",
+                          "own_only": true,
+                          "own_field": "claimed_by"
+                        }
+                      ],
+                      "direction": "row",
+                      "gap": "snug",
+                      "justify": "between",
+                      "type": "Flex"
+                    }
+                  ],
+                  "padding": "snug",
+                  "type": "Card",
+                  "variant": "surface"
+                },
+                "type": "List"
+              }
+            ],
+            "eyebrow": "Bring list",
+            "title": "What to bring",
+            "type": "Section",
+            "role": "stuff"
+          },
+          {
+            "children": [
+              {
+                "items": [
+                  {
+                    "label": "When",
+                    "value": "$context.event.when"
+                  },
+                  {
+                    "label": "Where",
+                    "value": "$context.event.venue"
+                  },
+                  {
+                    "label": "Doors",
+                    "value": "$state.doors_note"
+                  },
+                  {
+                    "label": "Parking",
+                    "value": "$state.parking_note"
+                  }
+                ],
+                "type": "KeyValue"
+              },
+              {
+                "content": "The host hasn't set the venue yet – the map lands here when they do.",
+                "hidden_when": "$context.event.venue || $context.event.channel == 'virtual'",
+                "size": "sm",
+                "tone": "muted",
+                "type": "Text"
+              },
+              {
+                "height": 240,
+                "markers": "$context.event.markers",
+                "type": "Map",
+                "visible_when": "$context.event.address"
+              }
+            ],
+            "eyebrow": "Day-of info",
+            "title": "Getting there",
+            "type": "Section",
+            "role": "location"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "placeholder": "Parking? Kids? What time does it finish?",
+                "empty": {
+                  "icon": "chat",
+                  "title": "No questions yet",
+                  "subtitle": "Ask one and the answer shows here for everyone."
+                }
+              }
+            ],
+            "role": "updates"
+          }
+        ],
+        "type": "Page"
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "bind": "$state.event_name",
+                    "placeholder": "Name your event",
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The photos",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Whatever anybody caught – add yours.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "And a word to whoever put it on.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Guestbook",
+                "collection": "thanks",
+                "data_source": "$state.thanks",
+                "title": "Notes for the host",
+                "placeholder": "Say thanks, or what you will remember…",
+                "empty": {
+                  "icon": "mail",
+                  "title": "Nothing said yet",
+                  "subtitle": "The host is reading."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "manage": {
+        "children": [
+          {
+            "overline": "Host tools",
+            "subtitle": "Set the venue and the cap, post announcements, build the bring list, and promote off the waitlist.",
+            "title": "Manage the event",
+            "type": "PageHeader"
+          },
+          {
+            "type": "Callout",
+            "tone": "accent",
+            "icon": "users",
+            "title": "Guest list, capacity and RSVP deadline",
+            "content": "Answers, plus-ones and the headcount live in the RSVP block on the event page. Set the capacity, the RSVP deadline and plus-ones in Event details (the hub), and close or reopen answers from the RSVP block – nothing to wire here."
+          },
+          {
+            "children": [
+              {
+                "type": "NextUp",
+                "title": "When & where",
+                "show_countdown": false
+              }
+            ],
+            "eyebrow": "Venue",
+            "title": "Where it's happening",
+            "type": "Section",
+            "role": "location"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "bind": "$local.announcement_draft",
+                    "placeholder": "e.g. Moved to the north rooftop – same time!",
+                    "rows": 2,
+                    "type": "TextArea"
+                  },
+                  {
+                    "action_id": "post_announcement",
+                    "icon": "plus",
+                    "label": "Post announcement",
+                    "requires": [
+                      "$local.announcement_draft"
+                    ],
+                    "type": "Button",
+                    "variant": "primary"
+                  }
+                ],
+                "title": "➕ Write an update",
+                "type": "Accordion"
+              }
+            ],
+            "eyebrow": "Announce",
+            "title": "Post an update",
+            "type": "Section",
+            "role": "updates"
+          },
+          {
+            "children": [
+              {
+                "align": "center",
+                "children": [
+                  {
+                    "bind": "$local.new_item",
+                    "expanded": true,
+                    "placeholder": "e.g. Cups and napkins",
+                    "type": "TextInput"
+                  },
+                  {
+                    "action_id": "add_bring_item",
+                    "icon": "plus",
+                    "label": "Add",
+                    "requires": [
+                      "$local.new_item"
+                    ],
+                    "type": "Button",
+                    "variant": "secondary"
+                  }
+                ],
+                "direction": "row",
+                "gap": "snug",
+                "type": "Flex"
+              },
+              {
+                "data_source": "$state.bring_items",
+                "empty": {
+                  "icon": "cart",
+                  "subtitle": "Add the first thing guests can claim using the box above.",
+                  "title": "Nothing on the list"
+                },
+                "gap": "tight",
+                "iterator": "bi",
+                "template": {
+                  "actions": [
+                    {
+                      "action_id": "remove_bring_item",
+                      "action_payload": "$bi.id",
+                      "confirm": "Remove this item from the bring list?",
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger"
+                    }
+                  ],
+                  "subtitle": "$bi.claimed_by_name",
+                  "title": "$bi.label",
+                  "type": "ListRow"
+                },
+                "type": "List"
+              }
+            ],
+            "eyebrow": "Bring list",
+            "title": "What guests should cover",
+            "type": "Section",
+            "role": "stuff"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Waitlist",
+            "title": "Who's waiting for a spot",
+            "children": [
+              {
+                "type": "Waitlist",
+                "collection": "waitlist",
+                "title": "Waiting list",
+                "empty": {
+                  "icon": "star",
+                  "title": "Nobody's waiting",
+                  "subtitle": "Every Going answer got a spot."
+                }
+              }
+            ],
+            "role": "people"
+          }
+        ],
+        "type": "Page"
+      }
+    },
+    "state": {
+      "announcements": [],
+      "bring_items": [],
+      "doors_note": "Doors open half an hour before – come on up.",
+      "event_name": "Rooftop Summer Party",
+      "host_note": "Golden hour drinks, snacks on the roof, sunset playlist. Bring a layer for later!",
+      "parking_note": "Street parking nearby, or take the train and skip the hunt.",
+      "headcount": 0,
+      "waitlist": [],
+      "questions": [],
+      "memories": [],
+      "thanks": []
+    },
+    "vibe": "sunset-social",
+    "theme": {"heading_font": "Fraunces", "body_font": "Inter"},
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "category": "gathering",
+  "description": "Invite page with the platform RSVP – going / maybe / can't, plus-ones, a live headcount the host can close at capacity – a bring list guests claim, host announcements, venue map and a waitlist for when the spots are gone.",
+  "icon": "🎟️",
+  "slug": "event-rsvp",
+  "subject_model": "open_guests",
+  "tags": [
+    "rsvp",
+    "rsvps",
+    "event",
+    "events",
+    "party",
+    "invite",
+    "invitation",
+    "guest list",
+    "guestlist",
+    "waitlist",
+    "wait list",
+    "capacity",
+    "signup",
+    "sign up",
+    "sign-up",
+    "registration",
+    "register",
+    "plus one",
+    "potluck",
+    "bring list",
+    "announcements",
+    "countdown",
+    "attendance",
+    "attendees",
+    "headcount",
+    "meetup",
+    "workshop",
+    "birthday",
+    "housewarming",
+    "seats",
+    "spots",
+    "reservation"
+  ],
+  "title": "Event RSVP",
+  "motif": {
+    "id": "event-rsvp",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M30 20 L33 29 L42 32 L33 35 L30 44 L27 35 L18 32 L27 29 Z\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M90 80 L92 87 L99 89 L92 91 L90 98 L88 91 L81 89 L88 87 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"92\" cy=\"28\" r=\"1.8\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"26\" cy=\"92\" r=\"1.8\" fill=\"accent2\" fill-opacity=\"0.32\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M50 8 L58.8 39.2 L90 48 L58.8 56.8 L50 88 L41.2 56.8 L10 48 L41.2 39.2 Z\" fill=\"accent\" fill-opacity=\"0.7\"/><path d=\"M-6 18 L-2.48 30.48 L10 34 L-2.48 37.52 L-6 50 L-9.52 37.52 L-22 34 L-9.52 30.48 Z\" fill=\"accent2\" fill-opacity=\"0.5\"/><path d=\"M110 42 L114.4 57.6 L130 62 L114.4 66.4 L110 82 L105.6 66.4 L90 62 L105.6 57.6 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"50\" cy=\"48\" r=\"10\" fill=\"ink\" fill-opacity=\"0.18\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M150 8 L158.8 39.2 L190 48 L158.8 56.8 L150 88 L141.2 56.8 L110 48 L141.2 39.2 Z\" fill=\"accent\" fill-opacity=\"0.7\"/><path d=\"M94 18 L97.52 30.48 L110 34 L97.52 37.52 L94 50 L90.48 37.52 L78 34 L90.48 30.48 Z\" fill=\"accent2\" fill-opacity=\"0.5\"/><path d=\"M210 42 L214.4 57.6 L230 62 L214.4 66.4 L210 82 L205.6 66.4 L190 62 L205.6 57.6 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"150\" cy=\"48\" r=\"10\" fill=\"ink\" fill-opacity=\"0.18\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "day_of",
+      "reminders",
+      "event_playlist"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Get ready – {title} is {how_soon}",
+    "arc.d1": "⏰ Almost time – {title} is {how_soon}",
+    "arc.d7": "📅 Save the date – {title} is {how_soon}.",
+    "arc.wrap": "Thank you for being part of {title}",
+    "ask.early": "Are you in for {title}? Tap Going, Maybe or Can't so we can plan for you.",
+    "ask.halfway": "We'd love to know – will you be at {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will we see you?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us get things right.",
+    "guests.ask": "Your plus-ones for {title} – who are they? Add their names on the event so they're on the list.",
+    "invite.email.intro": "You're invited: {host} is hosting {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you let us know if you're in for {title}? It helps us plan the numbers.",
+    "roundup.plan": "Everything in one place: {when} {details} {schedule} {still_to_sort} {rides} See you soon."
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "balloon-cluster",
+  "motion": {
+    "effect": "float",
+    "seconds": 26,
+    "count": 5
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "gathering",
+      "day_of"
+    ],
+    "keywords": [
+      "kids",
+      "children",
+      "school",
+      "family",
+      "playdate",
+      "sleepover",
+      "class party"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(26,24)\"><ellipse cx=\"0\" cy=\"0\" rx=\"7\" ry=\"8.6\" fill=\"accent\" fill-opacity=\"0.28\"/><path d=\"M0 9 C 3 15, -3 19, 0 25\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.16\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></g><g transform=\"translate(82,58)\"><ellipse cx=\"0\" cy=\"0\" rx=\"6\" ry=\"7.4\" fill=\"accent2\" fill-opacity=\"0.3\"/><path d=\"M0 8 C 3 13, -3 17, 0 22\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.14\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></g><g transform=\"translate(48,92)\"><ellipse cx=\"0\" cy=\"0\" rx=\"5.4\" ry=\"6.6\" fill=\"accent\" fill-opacity=\"0.2\"/></g><circle cx=\"104\" cy=\"18\" r=\"2.6\" fill=\"accent2\" fill-opacity=\"0.22\"/><circle cx=\"12\" cy=\"66\" r=\"2.4\" fill=\"accent\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><ellipse cx=\"50\" cy=\"44\" rx=\"20\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.9\"/><ellipse cx=\"43\" cy=\"36\" rx=\"5.4\" ry=\"7\" fill=\"surface\" fill-opacity=\"0.5\"/><path d=\"M46 68 L54 68 L50 74 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M50 74 C 56 82, 44 86, 50 94\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.9\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></g>",
+      "fit": {
+        "x": 30.0,
+        "y": 20.0,
+        "w": 40.0,
+        "h": 74.0
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(150,42) scale(0.86)\"><ellipse cx=\"0\" cy=\"0\" rx=\"20\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.9\"/><ellipse cx=\"-7\" cy=\"-8\" rx=\"5.4\" ry=\"7\" fill=\"surface\" fill-opacity=\"0.5\"/><path d=\"M-4 24 L4 24 L0 30 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M0 30 C 6 40, -6 46, 0 56\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.85\" stroke-width=\"2.8\" stroke-linecap=\"round\"/></g><g transform=\"translate(102,50) scale(0.62)\"><ellipse cx=\"0\" cy=\"0\" rx=\"20\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.72\"/><path d=\"M-4 24 L4 24 L0 30 Z\" fill=\"accent2\" fill-opacity=\"0.72\"/><path d=\"M0 30 C 6 40, -6 46, 0 54\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.6\" stroke-width=\"3.2\" stroke-linecap=\"round\"/></g><g transform=\"translate(200,46) scale(0.54)\"><ellipse cx=\"0\" cy=\"0\" rx=\"20\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.6\"/><path d=\"M-4 24 L4 24 L0 30 Z\" fill=\"accent\" fill-opacity=\"0.6\"/><path d=\"M0 30 C 6 40, -6 46, 0 54\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.55\" stroke-width=\"3.4\" stroke-linecap=\"round\"/></g></g>",
+      "fit": {
+        "x": 89.6,
+        "y": 21.36,
+        "w": 121.2,
+        "h": 68.8
+      }
+    }
+  ]
+}

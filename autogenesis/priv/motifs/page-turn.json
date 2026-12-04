@@ -1,0 +1,74 @@
+{
+  "id": "page-turn",
+  "motion": {
+    "effect": "float",
+    "seconds": 34,
+    "count": 3
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "series",
+      "gathering"
+    ],
+    "keywords": [
+      "book club",
+      "reading",
+      "books",
+      "library",
+      "poetry",
+      "story",
+      "novel"
+    ],
+    "language": "geometric"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(18,20)\"><line x1=\"0\" y1=\"0\" x2=\"34\" y2=\"0\" stroke=\"ink\" stroke-opacity=\"0.22\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"0\" y1=\"7\" x2=\"26\" y2=\"7\" stroke=\"ink\" stroke-opacity=\"0.16\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"0\" y1=\"14\" x2=\"31\" y2=\"14\" stroke=\"ink\" stroke-opacity=\"0.12\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><g transform=\"translate(70,62)\"><line x1=\"0\" y1=\"0\" x2=\"30\" y2=\"0\" stroke=\"accent\" stroke-opacity=\"0.34\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"0\" y1=\"7\" x2=\"22\" y2=\"7\" stroke=\"ink\" stroke-opacity=\"0.16\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"0\" y1=\"14\" x2=\"27\" y2=\"14\" stroke=\"ink\" stroke-opacity=\"0.12\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><g transform=\"translate(26,92)\"><line x1=\"0\" y1=\"0\" x2=\"24\" y2=\"0\" stroke=\"accent2\" stroke-opacity=\"0.3\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"0\" y1=\"7\" x2=\"32\" y2=\"7\" stroke=\"ink\" stroke-opacity=\"0.14\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><path d=\"M50 34 C 37 26, 22 26, 11 30 L11 73 C 22 69, 37 69, 50 77 Z\" fill=\"accent\" fill-opacity=\"0.85\"/><path d=\"M50 34 C 63 26, 78 26, 89 30 L89 73 C 78 69, 63 69, 50 77 Z\" fill=\"accent\" fill-opacity=\"0.85\"/><path d=\"M50 37 C 39 31, 26 31, 16 34 L16 69 C 26 66, 39 66, 50 72 Z\" fill=\"surface\"/><path d=\"M50 37 C 61 31, 74 31, 84 34 L84 69 C 74 66, 61 66, 50 72 Z\" fill=\"surface\"/><path d=\"M50 34 L50 77\" stroke=\"accent2\" stroke-opacity=\"0.95\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><path d=\"M24 44 L42 47\" stroke=\"ink\" stroke-opacity=\"0.2\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M24 52 L38 54\" stroke=\"ink\" stroke-opacity=\"0.15\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M76 44 L58 47\" stroke=\"ink\" stroke-opacity=\"0.2\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g>",
+      "fit": {
+        "x": 11.0,
+        "y": 27.37,
+        "w": 78.0,
+        "h": 49.63
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(150,50) scale(0.62)\"><path d=\"M0 -18 C -12 -25, -26 -25, -36 -21 L-36 20 C -26 16, -12 16, 0 23 Z\" fill=\"accent\" fill-opacity=\"0.85\"/><path d=\"M0 -18 C 12 -25, 26 -25, 36 -21 L36 20 C 26 16, 12 16, 0 23 Z\" fill=\"accent\" fill-opacity=\"0.85\"/><path d=\"M0 -15 C -10 -21, -22 -21, -31 -18 L-31 16 C -22 13, -10 13, 0 19 Z\" fill=\"surface\"/><path d=\"M0 -15 C 10 -21, 22 -21, 31 -18 L31 16 C 22 13, 10 13, 0 19 Z\" fill=\"surface\"/><path d=\"M0 -18 L0 23\" stroke=\"accent2\" stroke-opacity=\"0.95\" stroke-width=\"3\" stroke-linecap=\"round\"/></g><g transform=\"translate(88,58)\"><rect x=\"-13\" y=\"-16\" width=\"26\" height=\"32\" rx=\"3\" fill=\"accent2\" fill-opacity=\"0.32\"/><line x1=\"-13\" y1=\"-8\" x2=\"13\" y2=\"-8\" stroke=\"ink\" stroke-opacity=\"0.18\" stroke-width=\"1.4\"/></g><g transform=\"translate(212,56) rotate(6)\"><rect x=\"-12\" y=\"-18\" width=\"24\" height=\"36\" rx=\"3\" fill=\"accent\" fill-opacity=\"0.28\"/><line x1=\"-12\" y1=\"-9\" x2=\"12\" y2=\"-9\" stroke=\"ink\" stroke-opacity=\"0.16\" stroke-width=\"1.4\"/></g></g>",
+      "fit": {
+        "x": 75.0,
+        "y": 35.3,
+        "w": 150.82,
+        "h": 39.85
+      }
+    }
+  ]
+}

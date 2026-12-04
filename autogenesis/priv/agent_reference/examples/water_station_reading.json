@@ -1,0 +1,52 @@
+{
+  "initial_screen": "home",
+  "screens": {
+    "home": {
+      "type": "Page",
+      "children": [
+        {"type": "Heading", "content": "Watershed walk"},
+        {"type": "Button", "label": "Open sampling stations", "action_id": "open_stations"}
+      ]
+    },
+    "stations": {
+      "type": "Page",
+      "children": [
+        {"type": "Heading", "content": "Sampling stations"},
+        {"type": "NumberInput", "bind": "$local.reading", "label": "Water clarity (cm)", "min": 0, "max": 100},
+        {
+          "type": "List", "data_source": "$state.stations", "iterator": "station",
+          "template": {
+            "type": "Flex", "direction": "column", "children": [
+              {"type": "Text", "content": "$station.label"},
+              {
+                "type": "Button", "label": "Record clarity", "action_id": "record_reading",
+                "requires": ["$local.reading"],
+                "action_payload": {"reading": "$local.reading", "station_id": "$station.id"},
+                "agent_interaction": {
+                  "description": "Record the water clarity measured at this sampling station.",
+                  "inputs": {"reading": {"type": "number", "minimum": 0, "maximum": 100}},
+                  "row_label": "label",
+                  "result": {"kind": "created_record", "collection": "water_readings"}
+                }
+              }
+            ]
+          }
+        },
+        {"type": "List", "data_source": "$state.water_readings", "iterator": "sample",
+         "template": {"type": "Text", "content": "$sample.reading"}}
+      ]
+    }
+  },
+  "actions": {
+    "open_stations": {"type": "navigate", "screen": "stations", "open_to": "everyone"},
+    "record_reading": {
+      "type": "collection_insert", "open_to": "everyone", "collection": "water_readings",
+      "value_source": {"id": "$generate_id", "reading": "$action_payload.reading", "station_id": "$action_payload.station_id", "created_by": "$context.caller_id"}
+    },
+    "load_readings": {"type": "collection_query", "collection": "water_readings", "target": "water_readings"}
+  },
+  "state": {"stations": [{"id": "north", "label": "North bend"}, {"id": "marsh", "label": "Marsh landing"}], "water_readings": []},
+  "local": {"reading": 0},
+  "schemas": {"water_readings": {"fields": {"reading": "number", "station_id": "text"}}},
+  "on_mount": ["load_readings"]
+}

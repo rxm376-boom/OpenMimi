@@ -1,0 +1,1349 @@
+{
+  "about": "A guest opens a date poll – an event with no day yet.",
+  "expect": {
+    "event": {
+      "address": "",
+      "archetype": "decision",
+      "arrival_note": "",
+      "cadence": "",
+      "capacity": null,
+      "channel": "",
+      "cost": "",
+      "currency": "",
+      "date": "",
+      "day_by": "guests",
+      "day_number": 0,
+      "day_tba": "",
+      "days": 1,
+      "end_date": "",
+      "end_time": "",
+      "floor": "",
+      "join_locked": "",
+      "join_service": "",
+      "join_url": "",
+      "lat": null,
+      "lifecycle": "tbd",
+      "locked": "",
+      "locked_line": "",
+      "lon": null,
+      "next_date": "",
+      "next_is_override": false,
+      "payment": "",
+      "payment_required": false,
+      "phase": "before",
+      "reveal_at": "",
+      "round_day": "",
+      "rsvp_deadline": "",
+      "setting": "unknown",
+      "start_time": "",
+      "starts_at": "",
+      "title": "Pick a Date",
+      "venue": "",
+      "when": "Date to be picked"
+    },
+    "is_owner": false,
+    "title": "Pick a Date",
+    "viewer_tier": "external"
+  },
+  "reply": {
+    "$members": {
+      "7001": {
+        "avatar": "",
+        "locale": "",
+        "name": "",
+        "pronouns": "",
+        "timezone": ""
+      }
+    },
+    "$memories": {
+      "can_add": false,
+      "items": [],
+      "offered": false,
+      "on": false
+    },
+    "ast": {
+      "actions": {
+        "add_bring_item": {
+          "clear_bind": "$local.new_item",
+          "host_only": true,
+          "target": "bring_items",
+          "toast": "Added to the bring list",
+          "type": "array_add",
+          "value_source": {
+            "claimed": false,
+            "claimed_by": "",
+            "claimed_by_name": "",
+            "label": "$local.new_item"
+          }
+        },
+        "add_memory": {
+          "open_to": "everyone",
+          "steps": [
+            {
+              "clear_bind": [
+                "$local.memory_url"
+              ],
+              "collection": "memories",
+              "type": "collection_insert",
+              "value_source": {
+                "image_url": "$local.memory_url",
+                "posted_by": "$context.caller_name"
+              }
+            },
+            {
+              "message": "Added",
+              "tone": "success",
+              "type": "show_toast"
+            }
+          ],
+          "type": "sequence"
+        },
+        "claim_item": {
+          "open_to": "everyone",
+          "steps": [
+            {
+              "match": {
+                "claimed_by_name": "",
+                "id": "$action_payload"
+              },
+              "target": "bring_items",
+              "type": "array_update",
+              "update_payload": {
+                "claimed": true,
+                "claimed_by": "$context.caller_id",
+                "claimed_by_name": "$context.caller_name"
+              }
+            },
+            {
+              "message": "It's yours – thanks for bringing it! 🙌",
+              "tone": "success",
+              "type": "show_toast"
+            }
+          ],
+          "type": "sequence"
+        },
+        "edit_event_name": {
+          "host_only": true,
+          "target": "event_name",
+          "type": "update_state",
+          "value_source": "$action_payload.value"
+        },
+        "edit_event_time": {
+          "host_only": true,
+          "target": "event_time",
+          "type": "update_state",
+          "value_source": "$action_payload.value"
+        },
+        "edit_pitch": {
+          "host_only": true,
+          "target": "pitch",
+          "type": "update_state",
+          "value_source": "$action_payload.value"
+        },
+        "load_memories": {
+          "collection": "memories",
+          "open_to": "everyone",
+          "target": "memories",
+          "type": "collection_query"
+        },
+        "load_votes": {
+          "collection": "date_votes",
+          "open_to": "everyone",
+          "target": "date_votes",
+          "type": "collection_query"
+        },
+        "open_manage": {
+          "open_to": "everyone",
+          "screen": "manage",
+          "type": "navigate"
+        },
+        "remove_bring_item": {
+          "host_only": true,
+          "match_key": "id",
+          "match_value": "$action_payload",
+          "target": "bring_items",
+          "type": "array_remove"
+        },
+        "remove_date": {
+          "host_only": true,
+          "match_key": "value",
+          "match_value": "$action_payload",
+          "target": "candidate_dates",
+          "type": "array_remove"
+        },
+        "unclaim_item": {
+          "match_key": "id",
+          "match_value": "$action_payload",
+          "open_to": "everyone",
+          "own_field": "claimed_by",
+          "own_only": true,
+          "target": "bring_items",
+          "type": "array_update",
+          "update_payload": {
+            "claimed": false,
+            "claimed_by": "",
+            "claimed_by_name": ""
+          }
+        }
+      },
+      "claims": {
+        "holder": "claimed_by_name",
+        "holder_key": "claimed_by",
+        "item": "label",
+        "source": "bring_items"
+      },
+      "derived_keys": {
+        "bring_items_flagged": {
+          "fields": {
+            "is_my_claim": "$item.claimed_by == $context.caller_id"
+          },
+          "from": "row_compute",
+          "source": "bring_items"
+        },
+        "vote_count": {
+          "from": "array_count",
+          "source": "date_votes"
+        }
+      },
+      "initial_screen": "home",
+      "local": {
+        "memory_url": "",
+        "new_item": "",
+        "rsvp_note": ""
+      },
+      "memories": {
+        "at": "created_at",
+        "media": "image_url",
+        "source": "memories"
+      },
+      "on_mount": [
+        "load_votes",
+        "load_memories"
+      ],
+      "pulse": "$state.headcount in · $state.vote_count date votes",
+      "schemas": {
+        "date_votes": {
+          "fields": {
+            "date": "date",
+            "name": "text",
+            "voter_key": "text"
+          }
+        },
+        "memories": {
+          "fields": {
+            "image_url": "image",
+            "posted_by": "text"
+          }
+        }
+      },
+      "screens": {
+        "after": {
+          "children": [
+            {
+              "background": "accent",
+              "children": [
+                {
+                  "align": "center",
+                  "children": [
+                    {
+                      "align": "center",
+                      "content": "$state._c0",
+                      "nid": "nid064",
+                      "tone": "neutral",
+                      "type": "Overline"
+                    },
+                    {
+                      "action_id": "edit_event_name",
+                      "align": "center",
+                      "nid": "nid065",
+                      "placeholder": "Name the occasion",
+                      "type": "EditInline",
+                      "value": "$state.event_name",
+                      "variant": "display"
+                    },
+                    {
+                      "align": "center",
+                      "content": "$context.event.when",
+                      "nid": "nid066",
+                      "size": "md",
+                      "tone": "neutral",
+                      "type": "Text",
+                      "visible_when": "$context.event.when"
+                    }
+                  ],
+                  "direction": "column",
+                  "gap": "snug",
+                  "nid": "nid067",
+                  "type": "Flex"
+                }
+              ],
+              "nid": "nid068",
+              "pad_y": "loose",
+              "type": "Band"
+            },
+            {
+              "children": [
+                {
+                  "caption": "$state.event_name",
+                  "label": "$state._c2",
+                  "nid": "nid069",
+                  "type": "Stat",
+                  "value": "$state.event_date"
+                },
+                {
+                  "nid": "nid070",
+                  "type": "Divider"
+                },
+                {
+                  "content": "$state._c3",
+                  "nid": "nid071",
+                  "tone": "muted",
+                  "type": "Text"
+                },
+                {
+                  "columns": 3,
+                  "data_source": "$state.memories",
+                  "nid": "nid072",
+                  "placeholder": "No pictures yet - add the first one.",
+                  "type": "PhotoGallery"
+                },
+                {
+                  "accept": "image",
+                  "bind": "$local.memory_url",
+                  "label": "Add a photo",
+                  "nid": "nid073",
+                  "type": "FileInput"
+                },
+                {
+                  "action_id": "add_memory",
+                  "label": "$state._c4",
+                  "nid": "nid074",
+                  "type": "Button",
+                  "variant": "primary",
+                  "visible_when": "$local.memory_url"
+                }
+              ],
+              "nid": "nid075",
+              "role": "memories",
+              "title": "$state._c1",
+              "type": "Section"
+            }
+          ],
+          "nid": "nid076",
+          "type": "Page"
+        },
+        "home": {
+          "children": [
+            {
+              "background": "accent",
+              "children": [
+                {
+                  "align": "center",
+                  "children": [
+                    {
+                      "align": "center",
+                      "content": "$state._c5",
+                      "hidden_when": "$state.event_date",
+                      "nid": "nid077",
+                      "tone": "neutral",
+                      "type": "Overline"
+                    },
+                    {
+                      "align": "center",
+                      "content": "$state._c6",
+                      "nid": "nid078",
+                      "tone": "neutral",
+                      "type": "Overline",
+                      "visible_when": "$state.event_date"
+                    },
+                    {
+                      "action_id": "edit_event_name",
+                      "align": "center",
+                      "nid": "nid079",
+                      "placeholder": "Name the occasion",
+                      "type": "EditInline",
+                      "value": "$state.event_name",
+                      "variant": "display"
+                    },
+                    {
+                      "action_id": "edit_pitch",
+                      "align": "center",
+                      "multiline": true,
+                      "nid": "nid080",
+                      "placeholder": "A line from the host…",
+                      "type": "EditInline",
+                      "value": "$state.pitch"
+                    },
+                    {
+                      "align": "center",
+                      "label": "$state._c7",
+                      "nid": "nid081",
+                      "to": "$state.event_date",
+                      "tone": "neutral",
+                      "type": "Countdown",
+                      "visible_when": "$state.event_date"
+                    }
+                  ],
+                  "direction": "column",
+                  "gap": "snug",
+                  "nid": "nid082",
+                  "type": "Flex"
+                }
+              ],
+              "nid": "nid083",
+              "pad_y": "loose",
+              "type": "Band"
+            },
+            {
+              "action_id": "open_manage",
+              "icon": "settings",
+              "label": "$state._c8",
+              "nid": "nid084",
+              "size": "sm",
+              "type": "Button",
+              "variant": "ghost",
+              "visible_when": "$context.is_host"
+            },
+            {
+              "items": [
+                {
+                  "icon": "calendar",
+                  "label": "$state._c9",
+                  "value": "$state.vote_count"
+                },
+                {
+                  "icon": "clock",
+                  "label": "$state._c10",
+                  "value": "$state.candidate_dates | count"
+                }
+              ],
+              "nid": "nid085",
+              "type": "StatRow"
+            },
+            {
+              "children": [
+                {
+                  "content": "$state._c13",
+                  "nid": "nid086",
+                  "size": "sm",
+                  "tone": "muted",
+                  "type": "Text"
+                },
+                {
+                  "collection": "date_votes",
+                  "date_target": "event_date",
+                  "empty": {
+                    "icon": "calendar",
+                    "subtitle": "The host is still picking days to put forward.",
+                    "title": "No days proposed yet"
+                  },
+                  "nid": "nid087",
+                  "options": "$state.candidate_dates",
+                  "title": "Days on the table",
+                  "type": "DatePoll"
+                }
+              ],
+              "eyebrow": "$state._c12",
+              "hidden_when": "$state.event_date",
+              "nid": "nid088",
+              "role": "schedule",
+              "title": "$state._c11",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "content": "$state.event_date | date:long",
+                      "nid": "nid089",
+                      "size": "lg",
+                      "type": "Text",
+                      "weight": "bold"
+                    },
+                    {
+                      "action_id": "edit_event_time",
+                      "nid": "nid090",
+                      "placeholder": "Add a start time, e.g. 7:00 PM",
+                      "type": "EditInline",
+                      "value": "$state.event_time"
+                    },
+                    {
+                      "content": "$context.event.venue",
+                      "nid": "nid091",
+                      "tone": "muted",
+                      "type": "Text",
+                      "visible_when": "$context.event.venue"
+                    },
+                    {
+                      "content": "$context.event.arrival_note",
+                      "nid": "nid092",
+                      "size": "sm",
+                      "tone": "muted",
+                      "type": "Text",
+                      "visible_when": "$context.event.arrival_note"
+                    },
+                    {
+                      "content": "$state._c16",
+                      "hidden_when": "$context.event.venue",
+                      "nid": "nid093",
+                      "size": "sm",
+                      "tone": "muted",
+                      "type": "Text"
+                    }
+                  ],
+                  "nid": "nid094",
+                  "type": "Card",
+                  "variant": "elevated"
+                },
+                {
+                  "height": 220,
+                  "markers": "$context.event.markers",
+                  "nid": "nid095",
+                  "type": "Map",
+                  "visible_when": "$context.event.address"
+                }
+              ],
+              "eyebrow": "$state._c15",
+              "nid": "nid096",
+              "role": "location",
+              "title": "$state._c14",
+              "type": "Section",
+              "visible_when": "$state.event_date"
+            },
+            {
+              "children": [
+                {
+                  "empty": "Nobody's said yet – count yourself in.",
+                  "headcount_target": "headcount",
+                  "nid": "nid097",
+                  "note_label": "Anything the host should know?",
+                  "show_list": true,
+                  "title": "Are you in?",
+                  "type": "Rsvp"
+                }
+              ],
+              "eyebrow": "$state._c18",
+              "nid": "nid098",
+              "role": "people",
+              "title": "$state._c17",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "data_source": "$state.bring_items_flagged",
+                  "empty": {
+                    "icon": "🧺",
+                    "subtitle": "Nothing to claim yet – the host is still building the list.",
+                    "title": "Nothing to claim yet"
+                  },
+                  "gap": "tight",
+                  "iterator": "b",
+                  "nid": "nid099",
+                  "template": {
+                    "cases": {
+                      "true": {
+                        "cases": {
+                          "true": {
+                            "actions": [
+                              {
+                                "action_id": "unclaim_item",
+                                "action_payload": "$b.id",
+                                "label": "Unclaim",
+                                "own_field": "claimed_by",
+                                "own_only": true
+                              }
+                            ],
+                            "icon": "check_circle",
+                            "nid": "nid100",
+                            "subtitle": "You've got this one",
+                            "title": "$b.label",
+                            "tone": "success",
+                            "type": "ListRow"
+                          }
+                        },
+                        "default": {
+                          "icon": "check",
+                          "nid": "nid101",
+                          "subtitle": "$b.claimed_by_name is bringing it",
+                          "title": "$b.label",
+                          "tone": "neutral",
+                          "type": "ListRow"
+                        },
+                        "nid": "nid102",
+                        "type": "Match",
+                        "value": "$b.is_my_claim"
+                      }
+                    },
+                    "default": {
+                      "actions": [
+                        {
+                          "action_id": "claim_item",
+                          "action_payload": "$b.id",
+                          "label": "I'll bring it",
+                          "tone": "accent"
+                        }
+                      ],
+                      "icon": "plus",
+                      "nid": "nid103",
+                      "subtitle": "Still needs someone",
+                      "title": "$b.label",
+                      "type": "ListRow"
+                    },
+                    "nid": "nid104",
+                    "type": "Match",
+                    "value": "$b.claimed"
+                  },
+                  "type": "List"
+                }
+              ],
+              "eyebrow": "$state._c20",
+              "nid": "nid105",
+              "role": "stuff",
+              "title": "$state._c19",
+              "type": "Section"
+            }
+          ],
+          "nid": "nid106",
+          "type": "Page"
+        },
+        "manage": {
+          "children": [
+            {
+              "nid": "nid107",
+              "overline": "$state._c21",
+              "subtitle": "$state._c23",
+              "title": "$state._c22",
+              "type": "PageHeader"
+            },
+            {
+              "children": [
+                {
+                  "data_source": "$state.candidate_dates",
+                  "empty": {
+                    "icon": "calendar",
+                    "subtitle": "Add the first candidate day above.",
+                    "title": "No days proposed"
+                  },
+                  "gap": "tight",
+                  "iterator": "d",
+                  "nid": "nid108",
+                  "template": {
+                    "actions": [
+                      {
+                        "action_id": "remove_date",
+                        "action_payload": "$d",
+                        "confirm": {
+                          "message": "Remove this day from the poll? Votes for it stay recorded but stop showing.",
+                          "tone": "danger"
+                        },
+                        "icon": "trash",
+                        "label": "Remove",
+                        "tone": "danger"
+                      }
+                    ],
+                    "icon": "calendar",
+                    "nid": "nid109",
+                    "title": "$d | date:long",
+                    "type": "ListRow"
+                  },
+                  "type": "List",
+                  "variant": "grouped"
+                },
+                {
+                  "content": "$state._c26",
+                  "nid": "nid110",
+                  "title": "$state._c27",
+                  "tone": "accent",
+                  "type": "Callout"
+                }
+              ],
+              "eyebrow": "$state._c25",
+              "nid": "nid111",
+              "title": "$state._c24",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "nid": "nid112",
+                  "show_countdown": false,
+                  "title": "When & where",
+                  "type": "NextUp"
+                }
+              ],
+              "eyebrow": "$state._c29",
+              "nid": "nid113",
+              "role": "location",
+              "title": "$state._c28",
+              "type": "Section"
+            },
+            {
+              "children": [
+                {
+                  "align": "center",
+                  "children": [
+                    {
+                      "bind": "$local.new_item",
+                      "expanded": true,
+                      "nid": "nid114",
+                      "placeholder": "e.g. Ice, cups, a dessert",
+                      "type": "TextInput"
+                    },
+                    {
+                      "action_id": "add_bring_item",
+                      "icon": "plus",
+                      "label": "$state._c32",
+                      "nid": "nid115",
+                      "requires": [
+                        "$local.new_item"
+                      ],
+                      "show": "$context.is_host",
+                      "type": "Button",
+                      "variant": "secondary"
+                    }
+                  ],
+                  "direction": "row",
+                  "gap": "snug",
+                  "nid": "nid116",
+                  "type": "Flex"
+                },
+                {
+                  "data_source": "$state.bring_items",
+                  "empty": {
+                    "icon": "🧺",
+                    "subtitle": "Add the first item guests can claim.",
+                    "title": "Nothing on the list"
+                  },
+                  "gap": "tight",
+                  "iterator": "bi",
+                  "nid": "nid117",
+                  "template": {
+                    "actions": [
+                      {
+                        "action_id": "remove_bring_item",
+                        "action_payload": "$bi.id",
+                        "confirm": {
+                          "message": "Remove this item from the bring list?",
+                          "tone": "danger"
+                        },
+                        "icon": "trash",
+                        "label": "Remove",
+                        "tone": "danger"
+                      }
+                    ],
+                    "nid": "nid118",
+                    "subtitle": "$bi.claimed_by_name",
+                    "title": "$bi.label",
+                    "type": "ListRow"
+                  },
+                  "type": "List"
+                }
+              ],
+              "eyebrow": "$state._c31",
+              "nid": "nid119",
+              "title": "$state._c30",
+              "type": "Section"
+            }
+          ],
+          "nid": "nid120",
+          "type": "Page"
+        }
+      },
+      "state": {
+        "_c0": "Thanks for coming",
+        "_c1": "The day itself",
+        "_c10": "Days in play",
+        "_c11": "Which days work for you?",
+        "_c12": "The poll",
+        "_c13": "Tap every day you could make – tap again to take it back. The host locks one in when the picture is clear.",
+        "_c14": "The plan",
+        "_c15": "Locked in",
+        "_c16": "The host hasn't set a venue yet.",
+        "_c17": "Are you in?",
+        "_c18": "Headcount",
+        "_c19": "Claim something",
+        "_c2": "We went with",
+        "_c20": "Who's bringing what",
+        "_c21": "Host tools",
+        "_c22": "Run the poll",
+        "_c23": "Add days, lock the date in from the poll itself, set the venue, and build the bring list.",
+        "_c24": "Days on the table",
+        "_c25": "Candidate days",
+        "_c26": "Tap Lock in beside the winning day on the event page. That sets the event's date for everyone, starts the countdown, and arms the reminders.",
+        "_c27": "Locking the date",
+        "_c28": "Where it's happening",
+        "_c29": "Venue",
+        "_c3": "What the day everyone argued about turned out like.",
+        "_c30": "What guests should cover",
+        "_c31": "Bring list",
+        "_c32": "Add",
+        "_c4": "Put it up",
+        "_c5": "Help pick the date",
+        "_c6": "It's official",
+        "_c7": "days to go",
+        "_c8": "Run the poll",
+        "_c9": "Date votes",
+        "bring_items": [],
+        "candidate_dates": [
+          "$today+8d",
+          "$today+9d",
+          "$today+15d"
+        ],
+        "date_votes": [],
+        "event_date": "",
+        "event_name": "Pick a Date",
+        "event_time": "",
+        "headcount": 0,
+        "memories": [],
+        "pitch": "The group chat couldn't pick a night, so this will. Tap every day you can make."
+      },
+      "theme": {
+        "accent": "#F97316",
+        "accent2": "#E11D48",
+        "body_font": "DM Sans",
+        "density": "comfortable",
+        "font": "humanist",
+        "heading_font": "DM Serif Display",
+        "mode": "light",
+        "radius": "pill",
+        "style": "soft",
+        "surface": "warm"
+      }
+    },
+    "build": {
+      "artwork": {
+        "cover_aspect": 2.0,
+        "cover_credit": {
+          "name": "Towfiqu barbhuiya",
+          "provider": "pexels"
+        },
+        "cover_focus": null,
+        "cover_focus_by": null,
+        "cover_height": "auto",
+        "cover_image": "http://localhost:4000/api/v1/public/template-photos/9810172-hero.jpg",
+        "cover_tone": null,
+        "hero_height": 300,
+        "variant": "photo"
+      },
+      "cancelled": false,
+      "cancelled_at": null,
+      "cancelled_reason": null,
+      "collaborator_count": 0,
+      "day_by": "guests",
+      "day_tba": null,
+      "details": {
+        "archetype": "decision",
+        "arrival_note": null,
+        "capacity": null,
+        "channel": null,
+        "chat_closed": false,
+        "check_in": false,
+        "check_in_public": false,
+        "conditions": {},
+        "cost_currency": null,
+        "cost_per_person": null,
+        "end_time": null,
+        "guest_list": null,
+        "guest_list_effective": "open",
+        "guest_photos": false,
+        "guest_privacy": "open",
+        "invite_policy": "members",
+        "join_locked": null,
+        "join_service": "",
+        "join_url": null,
+        "list_reveal_at": null,
+        "location": null,
+        "memory_public": false,
+        "memory_public_set": false,
+        "open_to_ids": [],
+        "outcome_floor": null,
+        "outcome_floor_phrase": "",
+        "outcome_kind": null,
+        "outcome_kind_effective": "decided",
+        "outcome_target": null,
+        "payment": null,
+        "payment_required": false,
+        "per_day": [],
+        "photo_approval": false,
+        "photo_drop": true,
+        "plus_ones_max": null,
+        "replies_to_host": false,
+        "reveal_at": null,
+        "round_reset": "next_day",
+        "rsvp_closed": false,
+        "rsvp_deadline": null,
+        "setting": "unknown",
+        "share_with": "none",
+        "start_time": null,
+        "starts_at": null,
+        "time_zone": null,
+        "when_phrase": "Date to be picked"
+      },
+      "door_domain": null,
+      "ended": false,
+      "floor_sample": false,
+      "ground": {
+        "blur": true,
+        "blur_level": null,
+        "kind": "image",
+        "strength": null,
+        "treatment": "vivid",
+        "url": "http://localhost:4000/api/v1/public/template-photos/9810172-hero.jpg"
+      },
+      "guest_view": [
+        "Some parts are for hosts only"
+      ],
+      "has_past_rounds": false,
+      "host_tabs": [
+        "before",
+        "after"
+      ],
+      "icon": "🗓️",
+      "ics_url": null,
+      "id": 9003,
+      "inserted_at": "2026-12-03T04:20:55Z",
+      "last_day": null,
+      "last_occurrence": null,
+      "lifecycle": "tbd",
+      "lifecycle_end": null,
+      "lifecycle_label": null,
+      "lifecycle_next": null,
+      "lifecycle_param": "dated",
+      "motif": {
+        "background": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"1200\" viewBox=\"0 0 1200 1200\"><g opacity=\"0.1\"><g transform=\"translate(0,0) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(150,0) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(300,0) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(450,0) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(600,0) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(750,0) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(900,0) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(1050,0) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(0,150) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(150,150) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(300,150) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(450,150) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(600,150) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(750,150) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(900,150) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(1050,150) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(0,300) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(150,300) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(300,300) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(450,300) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(600,300) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(750,300) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(900,300) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(1050,300) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(0,450) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(150,450) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(300,450) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(450,450) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(600,450) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(750,450) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(900,450) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(1050,450) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(0,600) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(150,600) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(300,600) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(450,600) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(600,600) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(750,600) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(900,600) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(1050,600) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(0,750) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(150,750) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(300,750) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(450,750) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(600,750) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(750,750) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(900,750) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(1050,750) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(0,900) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(150,900) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(300,900) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(450,900) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(600,900) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(750,900) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(900,900) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(1050,900) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(0,1050) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(150,1050) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(300,1050) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(450,1050) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(600,1050) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(750,1050) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(900,1050) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g><g transform=\"translate(1050,1050) scale(1.25)\"><g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g></g></svg>",
+        "display": null,
+        "display_style": {},
+        "effect": null,
+        "figures": [],
+        "hero": null,
+        "id": "date-poll",
+        "motion": null,
+        "palette": {},
+        "palette_dark": {}
+      },
+      "next_date": null,
+      "next_is_override": false,
+      "off_dates": [],
+      "over": false,
+      "owner_id": 7001,
+      "page": "before",
+      "page_phase": "before",
+      "place_vote": false,
+      "prompt": "The dinner, reunion, book club night or weekend away that starts before anyone knows when it is. Guests tap every day they can make on a live date poll – one vote per person per day, the front-runner reads at a glance – and say whether they're in. When the host locks a date in, the countdown, the start time, the venue map and the what-to-bring claim list light up on the same link everyone already has. The exemplar for any 'when works for everyone?' occasion: dinners, reunions, book club nights, a weekend away.",
+      "public_url": "http://localhost:3000/host/pick-a-date",
+      "pulse": "0 in · 0 date votes",
+      "range_label": null,
+      "raw_code": "{\"actions\":{\"add_bring_item\":{\"clear_bind\":\"$local.new_item\",\"host_only\":true,\"target\":\"bring_items\",\"toast\":\"Added to the bring list\",\"type\":\"array_add\",\"value_source\":{\"claimed\":false,\"claimed_by\":\"\",\"claimed_by_name\":\"\",\"label\":\"$local.new_item\"}},\"add_memory\":{\"open_to\":\"everyone\",\"steps\":[{\"clear_bind\":[\"$local.memory_url\"],\"collection\":\"memories\",\"type\":\"collection_insert\",\"value_source\":{\"image_url\":\"$local.memory_url\",\"posted_by\":\"$context.caller_name\"}},{\"message\":\"Added\",\"tone\":\"success\",\"type\":\"show_toast\"}],\"type\":\"sequence\"},\"claim_item\":{\"open_to\":\"everyone\",\"steps\":[{\"match\":{\"claimed_by_name\":\"\",\"id\":\"$action_payload\"},\"target\":\"bring_items\",\"type\":\"array_update\",\"update_payload\":{\"claimed\":true,\"claimed_by\":\"$context.caller_id\",\"claimed_by_name\":\"$context.caller_name\"}},{\"message\":\"It's yours – thanks for bringing it! 🙌\",\"tone\":\"success\",\"type\":\"show_toast\"}],\"type\":\"sequence\"},\"edit_event_name\":{\"host_only\":true,\"target\":\"event_name\",\"type\":\"update_state\",\"value_source\":\"$action_payload.value\"},\"edit_event_time\":{\"host_only\":true,\"target\":\"event_time\",\"type\":\"update_state\",\"value_source\":\"$action_payload.value\"},\"edit_pitch\":{\"host_only\":true,\"target\":\"pitch\",\"type\":\"update_state\",\"value_source\":\"$action_payload.value\"},\"load_memories\":{\"collection\":\"memories\",\"open_to\":\"everyone\",\"target\":\"memories\",\"type\":\"collection_query\"},\"load_votes\":{\"collection\":\"date_votes\",\"open_to\":\"everyone\",\"target\":\"date_votes\",\"type\":\"collection_query\"},\"open_manage\":{\"open_to\":\"everyone\",\"screen\":\"manage\",\"type\":\"navigate\"},\"remove_bring_item\":{\"host_only\":true,\"match_key\":\"id\",\"match_value\":\"$action_payload\",\"target\":\"bring_items\",\"type\":\"array_remove\"},\"remove_date\":{\"host_only\":true,\"match_key\":\"value\",\"match_value\":\"$action_payload\",\"target\":\"candidate_dates\",\"type\":\"array_remove\"},\"unclaim_item\":{\"match_key\":\"id\",\"match_value\":\"$action_payload\",\"open_to\":\"everyone\",\"own_field\":\"claimed_by\",\"own_only\":true,\"target\":\"bring_items\",\"type\":\"array_update\",\"update_payload\":{\"claimed\":false,\"claimed_by\":\"\",\"claimed_by_name\":\"\"}}},\"claims\":{\"holder\":\"claimed_by_name\",\"holder_key\":\"claimed_by\",\"item\":\"label\",\"source\":\"bring_items\"},\"derived_keys\":{\"bring_items_flagged\":{\"fields\":{\"is_my_claim\":\"$item.claimed_by == $context.caller_id\"},\"from\":\"row_compute\",\"source\":\"bring_items\"},\"vote_count\":{\"from\":\"array_count\",\"source\":\"date_votes\"}},\"initial_screen\":\"home\",\"local\":{\"memory_url\":\"\",\"new_item\":\"\",\"rsvp_note\":\"\"},\"memories\":{\"at\":\"created_at\",\"media\":\"image_url\",\"source\":\"memories\"},\"on_mount\":[\"load_votes\",\"load_memories\"],\"pulse\":\"$state.headcount in · $state.vote_count date votes\",\"schemas\":{\"date_votes\":{\"fields\":{\"date\":\"date\",\"name\":\"text\",\"voter_key\":\"text\"}},\"memories\":{\"fields\":{\"image_url\":\"image\",\"posted_by\":\"text\"}}},\"screens\":{\"after\":{\"children\":[{\"background\":\"accent\",\"children\":[{\"align\":\"center\",\"children\":[{\"align\":\"center\",\"content\":\"$state._c0\",\"nid\":\"nid064\",\"tone\":\"neutral\",\"type\":\"Overline\"},{\"action_id\":\"edit_event_name\",\"align\":\"center\",\"nid\":\"nid065\",\"placeholder\":\"Name the occasion\",\"type\":\"EditInline\",\"value\":\"$state.event_name\",\"variant\":\"display\"},{\"align\":\"center\",\"content\":\"$context.event.when\",\"nid\":\"nid066\",\"size\":\"md\",\"tone\":\"neutral\",\"type\":\"Text\",\"visible_when\":\"$context.event.when\"}],\"direction\":\"column\",\"gap\":\"snug\",\"nid\":\"nid067\",\"type\":\"Flex\"}],\"nid\":\"nid068\",\"pad_y\":\"loose\",\"type\":\"Band\"},{\"children\":[{\"caption\":\"$state.event_name\",\"label\":\"$state._c2\",\"nid\":\"nid069\",\"type\":\"Stat\",\"value\":\"$state.event_date\"},{\"nid\":\"nid070\",\"type\":\"Divider\"},{\"content\":\"$state._c3\",\"nid\":\"nid071\",\"tone\":\"muted\",\"type\":\"Text\"},{\"columns\":3,\"data_source\":\"$state.memories\",\"nid\":\"nid072\",\"placeholder\":\"No pictures yet - add the first one.\",\"type\":\"PhotoGallery\"},{\"accept\":\"image\",\"bind\":\"$local.memory_url\",\"label\":\"Add a photo\",\"nid\":\"nid073\",\"type\":\"FileInput\"},{\"action_id\":\"add_memory\",\"label\":\"$state._c4\",\"nid\":\"nid074\",\"type\":\"Button\",\"variant\":\"primary\",\"visible_when\":\"$local.memory_url\"}],\"nid\":\"nid075\",\"role\":\"memories\",\"title\":\"$state._c1\",\"type\":\"Section\"}],\"nid\":\"nid076\",\"type\":\"Page\"},\"home\":{\"children\":[{\"background\":\"accent\",\"children\":[{\"align\":\"center\",\"children\":[{\"align\":\"center\",\"content\":\"$state._c5\",\"hidden_when\":\"$state.event_date\",\"nid\":\"nid077\",\"tone\":\"neutral\",\"type\":\"Overline\"},{\"align\":\"center\",\"content\":\"$state._c6\",\"nid\":\"nid078\",\"tone\":\"neutral\",\"type\":\"Overline\",\"visible_when\":\"$state.event_date\"},{\"action_id\":\"edit_event_name\",\"align\":\"center\",\"nid\":\"nid079\",\"placeholder\":\"Name the occasion\",\"type\":\"EditInline\",\"value\":\"$state.event_name\",\"variant\":\"display\"},{\"action_id\":\"edit_pitch\",\"align\":\"center\",\"multiline\":true,\"nid\":\"nid080\",\"placeholder\":\"A line from the host…\",\"type\":\"EditInline\",\"value\":\"$state.pitch\"},{\"align\":\"center\",\"label\":\"$state._c7\",\"nid\":\"nid081\",\"to\":\"$state.event_date\",\"tone\":\"neutral\",\"type\":\"Countdown\",\"visible_when\":\"$state.event_date\"}],\"direction\":\"column\",\"gap\":\"snug\",\"nid\":\"nid082\",\"type\":\"Flex\"}],\"nid\":\"nid083\",\"pad_y\":\"loose\",\"type\":\"Band\"},{\"action_id\":\"open_manage\",\"icon\":\"settings\",\"label\":\"$state._c8\",\"nid\":\"nid084\",\"size\":\"sm\",\"type\":\"Button\",\"variant\":\"ghost\",\"visible_when\":\"$context.is_host\"},{\"items\":[{\"icon\":\"calendar\",\"label\":\"$state._c9\",\"value\":\"$state.vote_count\"},{\"icon\":\"clock\",\"label\":\"$state._c10\",\"value\":\"$state.candidate_dates | count\"}],\"nid\":\"nid085\",\"type\":\"StatRow\"},{\"children\":[{\"content\":\"$state._c13\",\"nid\":\"nid086\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"},{\"collection\":\"date_votes\",\"date_target\":\"event_date\",\"empty\":{\"icon\":\"calendar\",\"subtitle\":\"The host is still picking days to put forward.\",\"title\":\"No days proposed yet\"},\"nid\":\"nid087\",\"options\":\"$state.candidate_dates\",\"title\":\"Days on the table\",\"type\":\"DatePoll\"}],\"eyebrow\":\"$state._c12\",\"hidden_when\":\"$state.event_date\",\"nid\":\"nid088\",\"role\":\"schedule\",\"title\":\"$state._c11\",\"type\":\"Section\"},{\"children\":[{\"children\":[{\"content\":\"$state.event_date | date:long\",\"nid\":\"nid089\",\"size\":\"lg\",\"type\":\"Text\",\"weight\":\"bold\"},{\"action_id\":\"edit_event_time\",\"nid\":\"nid090\",\"placeholder\":\"Add a start time, e.g. 7:00 PM\",\"type\":\"EditInline\",\"value\":\"$state.event_time\"},{\"content\":\"$context.event.venue\",\"nid\":\"nid091\",\"tone\":\"muted\",\"type\":\"Text\",\"visible_when\":\"$context.event.venue\"},{\"content\":\"$context.event.arrival_note\",\"nid\":\"nid092\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\",\"visible_when\":\"$context.event.arrival_note\"},{\"content\":\"$state._c16\",\"hidden_when\":\"$context.event.venue\",\"nid\":\"nid093\",\"size\":\"sm\",\"tone\":\"muted\",\"type\":\"Text\"}],\"nid\":\"nid094\",\"type\":\"Card\",\"variant\":\"elevated\"},{\"height\":220,\"markers\":\"$context.event.markers\",\"nid\":\"nid095\",\"type\":\"Map\",\"visible_when\":\"$context.event.address\"}],\"eyebrow\":\"$state._c15\",\"nid\":\"nid096\",\"role\":\"location\",\"title\":\"$state._c14\",\"type\":\"Section\",\"visible_when\":\"$state.event_date\"},{\"children\":[{\"empty\":\"Nobody's said yet – count yourself in.\",\"headcount_target\":\"headcount\",\"nid\":\"nid097\",\"note_label\":\"Anything the host should know?\",\"show_list\":true,\"title\":\"Are you in?\",\"type\":\"Rsvp\"}],\"eyebrow\":\"$state._c18\",\"nid\":\"nid098\",\"role\":\"people\",\"title\":\"$state._c17\",\"type\":\"Section\"},{\"children\":[{\"data_source\":\"$state.bring_items_flagged\",\"empty\":{\"icon\":\"🧺\",\"subtitle\":\"Nothing to claim yet – the host is still building the list.\",\"title\":\"Nothing to claim yet\"},\"gap\":\"tight\",\"iterator\":\"b\",\"nid\":\"nid099\",\"template\":{\"cases\":{\"true\":{\"cases\":{\"true\":{\"actions\":[{\"action_id\":\"unclaim_item\",\"action_payload\":\"$b.id\",\"label\":\"Unclaim\",\"own_field\":\"claimed_by\",\"own_only\":true}],\"icon\":\"check_circle\",\"nid\":\"nid100\",\"subtitle\":\"You've got this one\",\"title\":\"$b.label\",\"tone\":\"success\",\"type\":\"ListRow\"}},\"default\":{\"icon\":\"check\",\"nid\":\"nid101\",\"subtitle\":\"$b.claimed_by_name is bringing it\",\"title\":\"$b.label\",\"tone\":\"neutral\",\"type\":\"ListRow\"},\"nid\":\"nid102\",\"type\":\"Match\",\"value\":\"$b.is_my_claim\"}},\"default\":{\"actions\":[{\"action_id\":\"claim_item\",\"action_payload\":\"$b.id\",\"label\":\"I'll bring it\",\"tone\":\"accent\"}],\"icon\":\"plus\",\"nid\":\"nid103\",\"subtitle\":\"Still needs someone\",\"title\":\"$b.label\",\"type\":\"ListRow\"},\"nid\":\"nid104\",\"type\":\"Match\",\"value\":\"$b.claimed\"},\"type\":\"List\"}],\"eyebrow\":\"$state._c20\",\"nid\":\"nid105\",\"role\":\"stuff\",\"title\":\"$state._c19\",\"type\":\"Section\"}],\"nid\":\"nid106\",\"type\":\"Page\"},\"manage\":{\"children\":[{\"nid\":\"nid107\",\"overline\":\"$state._c21\",\"subtitle\":\"$state._c23\",\"title\":\"$state._c22\",\"type\":\"PageHeader\"},{\"children\":[{\"data_source\":\"$state.candidate_dates\",\"empty\":{\"icon\":\"calendar\",\"subtitle\":\"Add the first candidate day above.\",\"title\":\"No days proposed\"},\"gap\":\"tight\",\"iterator\":\"d\",\"nid\":\"nid108\",\"template\":{\"actions\":[{\"action_id\":\"remove_date\",\"action_payload\":\"$d\",\"confirm\":{\"message\":\"Remove this day from the poll? Votes for it stay recorded but stop showing.\",\"tone\":\"danger\"},\"icon\":\"trash\",\"label\":\"Remove\",\"tone\":\"danger\"}],\"icon\":\"calendar\",\"nid\":\"nid109\",\"title\":\"$d | date:long\",\"type\":\"ListRow\"},\"type\":\"List\",\"variant\":\"grouped\"},{\"content\":\"$state._c26\",\"nid\":\"nid110\",\"title\":\"$state._c27\",\"tone\":\"accent\",\"type\":\"Callout\"}],\"eyebrow\":\"$state._c25\",\"nid\":\"nid111\",\"title\":\"$state._c24\",\"type\":\"Section\"},{\"children\":[{\"nid\":\"nid112\",\"show_countdown\":false,\"title\":\"When & where\",\"type\":\"NextUp\"}],\"eyebrow\":\"$state._c29\",\"nid\":\"nid113\",\"role\":\"location\",\"title\":\"$state._c28\",\"type\":\"Section\"},{\"children\":[{\"align\":\"center\",\"children\":[{\"bind\":\"$local.new_item\",\"expanded\":true,\"nid\":\"nid114\",\"placeholder\":\"e.g. Ice, cups, a dessert\",\"type\":\"TextInput\"},{\"action_id\":\"add_bring_item\",\"icon\":\"plus\",\"label\":\"$state._c32\",\"nid\":\"nid115\",\"requires\":[\"$local.new_item\"],\"show\":\"$context.is_host\",\"type\":\"Button\",\"variant\":\"secondary\"}],\"direction\":\"row\",\"gap\":\"snug\",\"nid\":\"nid116\",\"type\":\"Flex\"},{\"data_source\":\"$state.bring_items\",\"empty\":{\"icon\":\"🧺\",\"subtitle\":\"Add the first item guests can claim.\",\"title\":\"Nothing on the list\"},\"gap\":\"tight\",\"iterator\":\"bi\",\"nid\":\"nid117\",\"template\":{\"actions\":[{\"action_id\":\"remove_bring_item\",\"action_payload\":\"$bi.id\",\"confirm\":{\"message\":\"Remove this item from the bring list?\",\"tone\":\"danger\"},\"icon\":\"trash\",\"label\":\"Remove\",\"tone\":\"danger\"}],\"nid\":\"nid118\",\"subtitle\":\"$bi.claimed_by_name\",\"title\":\"$bi.label\",\"type\":\"ListRow\"},\"type\":\"List\"}],\"eyebrow\":\"$state._c31\",\"nid\":\"nid119\",\"title\":\"$state._c30\",\"type\":\"Section\"}],\"nid\":\"nid120\",\"type\":\"Page\"}},\"state\":{\"_c31\":\"Bring list\",\"_c2\":\"We went with\",\"_c20\":\"Who's bringing what\",\"event_name\":\"Pick a Date\",\"_c1\":\"The day itself\",\"_c24\":\"Days on the table\",\"candidate_dates\":[\"$today+8d\",\"$today+9d\",\"$today+15d\"],\"_c30\":\"What guests should cover\",\"_c16\":\"The host hasn't set a venue yet.\",\"_c32\":\"Add\",\"_c4\":\"Put it up\",\"memories\":[],\"_c12\":\"The poll\",\"_c17\":\"Are you in?\",\"_c26\":\"Tap Lock in beside the winning day on the event page. That sets the event's date for everyone, starts the countdown, and arms the reminders.\",\"_c25\":\"Candidate days\",\"_c8\":\"Run the poll\",\"_c29\":\"Venue\",\"_c7\":\"days to go\",\"event_time\":\"\",\"_c3\":\"What the day everyone argued about turned out like.\",\"_c18\":\"Headcount\",\"date_votes\":[],\"_c0\":\"Thanks for coming\",\"pitch\":\"The group chat couldn't pick a night, so this will. Tap every day you can make.\",\"event_date\":\"\",\"_c19\":\"Claim something\",\"_c22\":\"Run the poll\",\"_c13\":\"Tap every day you could make – tap again to take it back. The host locks one in when the picture is clear.\",\"_c9\":\"Date votes\",\"_c15\":\"Locked in\",\"_c11\":\"Which days work for you?\",\"_c6\":\"It's official\",\"headcount\":0,\"_c14\":\"The plan\",\"_c10\":\"Days in play\",\"_c27\":\"Locking the date\",\"_c5\":\"Help pick the date\",\"bring_items\":[],\"_c23\":\"Add days, lock the date in from the poll itself, set the venue, and build the bring list.\",\"_c28\":\"Where it's happening\",\"_c21\":\"Host tools\"},\"theme\":{\"accent\":\"#F97316\",\"accent2\":\"#E11D48\",\"body_font\":\"DM Sans\",\"density\":\"comfortable\",\"font\":\"humanist\",\"heading_font\":\"DM Serif Display\",\"mode\":\"light\",\"radius\":\"pill\",\"style\":\"soft\",\"surface\":\"warm\"}}",
+      "retro": false,
+      "revision": 0,
+      "round": 1,
+      "round_day": null,
+      "round_ends": null,
+      "round_label": "Round",
+      "round_starts": null,
+      "rsvp_counts": {
+        "going": 0,
+        "headcount": 0,
+        "maybe": 0,
+        "no": 0,
+        "responded": 0
+      },
+      "section_roles": {
+        "nid075": "memories",
+        "nid088": "schedule",
+        "nid096": "location",
+        "nid098": "people",
+        "nid105": "stuff",
+        "nid113": "location",
+        "nid119": "stuff"
+      },
+      "share_text": "The group chat couldn't pick a night, so this will. Tap every day you can make. Help pick a date for Pick a Date 🗓️ – tap in and vote. – host",
+      "share_text_custom": false,
+      "share_token": "share-poll",
+      "shareables": {
+        "card": "http://localhost:4000/share/email/synthetic-fixture-token.png",
+        "flyer_a4": "http://localhost:4000/share/flyer/synthetic-fixture-token.png",
+        "flyer_a4_filename": "pick-a-date-flyer-a4.png",
+        "flyer_letter": "http://localhost:4000/share/flyer/synthetic-fixture-token.png",
+        "flyer_letter_filename": "pick-a-date-flyer-letter.png",
+        "link": "http://localhost:3000/host/pick-a-date",
+        "poster": "http://localhost:4000/share/poster/synthetic-fixture-token.png",
+        "poster_filename": "pick-a-date-poster.png"
+      },
+      "skipped_dates": [],
+      "slug": null,
+      "span_day": null,
+      "subject_model": null,
+      "suggestions": [],
+      "surprise": null,
+      "team_id": null,
+      "title": "Pick a Date",
+      "title_font": null,
+      "updated_at": "2026-12-03T04:20:55Z",
+      "visibility": "link"
+    },
+    "caller_avatar": null,
+    "caller_currency": "USD",
+    "caller_date_format": "M/D/YYYY",
+    "caller_email": "",
+    "caller_first_day_of_week": "sunday",
+    "caller_id": "guest-sam",
+    "caller_language": "en",
+    "caller_locale": "en-US",
+    "caller_measurement_system": "imperial",
+    "caller_name": "Guest",
+    "caller_pronouns": "",
+    "caller_signature_font": null,
+    "caller_socials": {},
+    "caller_time_format": "12h",
+    "caller_timezone": "America/New_York",
+    "caller_tz_offset": -240,
+    "connected_spotify": false,
+    "contact_bounced": null,
+    "effects": [],
+    "guest_lines": null,
+    "guest_token": "synthetic-fixture-token",
+    "host_chat": null,
+    "host_offer": null,
+    "initial_local": {
+      "memory_url": "",
+      "new_item": "",
+      "rsvp_note": ""
+    },
+    "invite": null,
+    "is_connection": false,
+    "is_host": false,
+    "is_member": false,
+    "is_owner": false,
+    "latest_index": 0,
+    "may_invite": false,
+    "names_seen_by": {
+      "actions": {
+        "add_memory": "everyone",
+        "claim_item": "everyone"
+      },
+      "guest_list": "everyone",
+      "lists": {
+        "bring_items": "everyone",
+        "bring_items_flagged": "everyone",
+        "date_votes": "everyone",
+        "memories": "everyone",
+        "vote_count": "everyone"
+      }
+    },
+    "owner_avatar": null,
+    "owner_icon": null,
+    "owner_signature_font": null,
+    "owner_signature_name": "host",
+    "owner_socials": {
+      "currency": "USD",
+      "date_format": "M/D/YYYY",
+      "first_day_of_week": "sunday",
+      "language": "en",
+      "locale": "en-US",
+      "logo": "",
+      "logo_dark": "",
+      "measurement_system": "imperial",
+      "pronouns": "",
+      "time_format": "12h",
+      "timezone": "America/New_York"
+    },
+    "public_url": "http://localhost:3000/host/pick-a-date",
+    "role": "visitor",
+    "roles": [
+      "visitor"
+    ],
+    "rsvp": {
+      "asks": {
+        "asked": false,
+        "counts": {
+          "answered": 0,
+          "of": 0
+        },
+        "lines": {},
+        "mine": {},
+        "missing": [],
+        "people": [],
+        "questions": [],
+        "tally": {},
+        "yours": []
+      },
+      "capacity": null,
+      "check_in": null,
+      "closed_by_host": false,
+      "closed_reason": null,
+      "cohort": {
+        "answered": 0,
+        "asked": false,
+        "headcount": 0,
+        "in_person": 0,
+        "line": null,
+        "mine": null,
+        "online": 0,
+        "people": [],
+        "split": false,
+        "unsaid": 0,
+        "vocabulary": [
+          {
+            "key": "in_person",
+            "label": "In person"
+          },
+          {
+            "key": "online",
+            "label": "Online"
+          }
+        ]
+      },
+      "counts": {
+        "came": 0,
+        "came_total": 0,
+        "going": 0,
+        "headcount": 0,
+        "maybe": 0,
+        "no": 0,
+        "not_responded": 0,
+        "not_voted": 0,
+        "pending": 0,
+        "responded": 0,
+        "spots_left": null,
+        "waiting": 0
+      },
+      "days": {
+        "asked": false,
+        "days": [],
+        "label": "Which days?",
+        "line": null,
+        "mine": null,
+        "people": []
+      },
+      "deadline": null,
+      "every": false,
+      "every_dormant": false,
+      "every_offered": false,
+      "going": [],
+      "guests": {
+        "asked": false,
+        "counts": {
+          "expected": 0,
+          "named": 0,
+          "owing": 0,
+          "parties": 0
+        },
+        "line": null,
+        "mine": [],
+        "mode": "off",
+        "name_max": 60,
+        "owing": [],
+        "people": [],
+        "required": false
+      },
+      "host_thread": null,
+      "items": {},
+      "items_closed": {},
+      "list_cap": 50,
+      "list_level": "open",
+      "list_reveal_at": null,
+      "maybe": [],
+      "mine": null,
+      "moved": null,
+      "needs": {
+        "counts": {},
+        "mine": null,
+        "mode": "both",
+        "people": [],
+        "summary": null,
+        "vocabulary": [
+          {
+            "group": "dietary",
+            "key": "vegetarian",
+            "label": "Vegetarian"
+          },
+          {
+            "group": "dietary",
+            "key": "vegan",
+            "label": "Vegan"
+          },
+          {
+            "group": "dietary",
+            "key": "pescatarian",
+            "label": "Pescatarian"
+          },
+          {
+            "group": "dietary",
+            "key": "gluten_free",
+            "label": "Gluten-free"
+          },
+          {
+            "group": "dietary",
+            "key": "dairy_free",
+            "label": "Dairy-free"
+          },
+          {
+            "group": "dietary",
+            "key": "nut_allergy",
+            "label": "Nut allergy"
+          },
+          {
+            "group": "dietary",
+            "key": "shellfish_allergy",
+            "label": "Shellfish allergy"
+          },
+          {
+            "group": "dietary",
+            "key": "halal",
+            "label": "Halal"
+          },
+          {
+            "group": "dietary",
+            "key": "kosher",
+            "label": "Kosher"
+          },
+          {
+            "group": "dietary",
+            "key": "no_alcohol",
+            "label": "No alcohol"
+          },
+          {
+            "group": "dietary",
+            "key": "other",
+            "label": "Other"
+          },
+          {
+            "group": "access",
+            "key": "step_free",
+            "label": "Step-free access"
+          },
+          {
+            "group": "access",
+            "key": "seating",
+            "label": "Needs seating"
+          },
+          {
+            "group": "access",
+            "key": "quiet_space",
+            "label": "Quiet space"
+          },
+          {
+            "group": "access",
+            "key": "sign_language",
+            "label": "Sign language"
+          },
+          {
+            "group": "access",
+            "key": "large_print",
+            "label": "Large print"
+          },
+          {
+            "group": "access",
+            "key": "service_animal",
+            "label": "Service animal"
+          },
+          {
+            "group": "access",
+            "key": "other",
+            "label": "Other"
+          }
+        ]
+      },
+      "no": [],
+      "not_responded": [],
+      "open": true,
+      "plus_ones_max": null,
+      "privacy": "open",
+      "roster": "tally",
+      "transport": {
+        "answered": 0,
+        "asked": false,
+        "driving": 0,
+        "line": null,
+        "mine": null,
+        "need": 0,
+        "peers": [],
+        "people": [],
+        "seats": 0,
+        "seats_max": 8,
+        "short": 0,
+        "vocabulary": [
+          {
+            "key": "driving",
+            "label": "I'm driving"
+          },
+          {
+            "key": "need_ride",
+            "label": "I need a ride"
+          },
+          {
+            "key": "own_way",
+            "label": "Making my own way"
+          }
+        ]
+      },
+      "waitlist": {
+        "collection": "__rsvp_waitlist__",
+        "count": 0,
+        "mine": null,
+        "platform": true,
+        "rows": []
+      }
+    },
+    "server_now_ms": 1796271655978,
+    "shares_build": false,
+    "show_my_activity": true,
+    "state": {
+      "_c0": "Thanks for coming",
+      "_c1": "The day itself",
+      "_c10": "Days in play",
+      "_c11": "Which days work for you?",
+      "_c12": "The poll",
+      "_c13": "Tap every day you could make – tap again to take it back. The host locks one in when the picture is clear.",
+      "_c14": "The plan",
+      "_c15": "Locked in",
+      "_c16": "The host hasn't set a venue yet.",
+      "_c17": "Are you in?",
+      "_c18": "Headcount",
+      "_c19": "Claim something",
+      "_c2": "We went with",
+      "_c20": "Who's bringing what",
+      "_c21": "Host tools",
+      "_c22": "Run the poll",
+      "_c23": "Add days, lock the date in from the poll itself, set the venue, and build the bring list.",
+      "_c24": "Days on the table",
+      "_c25": "Candidate days",
+      "_c26": "Tap Lock in beside the winning day on the event page. That sets the event's date for everyone, starts the countdown, and arms the reminders.",
+      "_c27": "Locking the date",
+      "_c28": "Where it's happening",
+      "_c29": "Venue",
+      "_c3": "What the day everyone argued about turned out like.",
+      "_c30": "What guests should cover",
+      "_c31": "Bring list",
+      "_c32": "Add",
+      "_c4": "Put it up",
+      "_c5": "Help pick the date",
+      "_c6": "It's official",
+      "_c7": "days to go",
+      "_c8": "Run the poll",
+      "_c9": "Date votes",
+      "bring_items": [],
+      "bring_items_flagged": [],
+      "candidate_dates": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-18"
+      ],
+      "date_votes": [],
+      "event_date": "",
+      "event_name": "Pick a Date",
+      "event_time": "",
+      "headcount": 0,
+      "memories": [],
+      "pitch": "The group chat couldn't pick a night, so this will. Tap every day you can make.",
+      "vote_count": 0
+    },
+    "surface": "internal",
+    "team": null,
+    "versions": [],
+    "viewer_tier": "external"
+  }
+}

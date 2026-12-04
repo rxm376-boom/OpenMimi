@@ -1,0 +1,608 @@
+{
+  "slug": "workshop",
+  "title": "Workshop",
+  "icon": "🎨",
+  "category": "gathering",
+  "channel_flexible": true,
+  "subject_model": "open_guests",
+  "description": "A class people book and pay for – pottery, flower arranging, a cooking lesson, a life-drawing night, a masterclass on a link. The price and what it covers lead the page; places are capped, so a full class fills a waitlist that moves up on its own. Each booking can tell you about allergies or experience privately, the session runs as a timed plan, and a Q&A answers the questions everyone asks before they book. After, people show what they made and leave the teacher a note.",
+  "tags": [
+    "workshop",
+    "class",
+    "masterclass",
+    "lesson",
+    "course",
+    "studio",
+    "craft",
+    "hands-on",
+    "beginners",
+    "pottery",
+    "ceramics",
+    "flower arranging",
+    "floristry",
+    "cooking class",
+    "baking class",
+    "painting class",
+    "life drawing",
+    "art class",
+    "dance class",
+    "yoga class",
+    "sewing",
+    "knitting",
+    "paid class",
+    "tickets",
+    "booking",
+    "places",
+    "spots",
+    "waitlist",
+    "small business"
+  ],
+  "motif_variant": "subject",
+  "motif": {
+    "id": "workshop",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><circle cx=\"30\" cy=\"30\" r=\"6\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"90\" cy=\"86\" r=\"4\" fill=\"accent2\" fill-opacity=\"0.35\"/><path d=\"M78 26 Q90 14 102 26\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.4\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M18 92 Q30 80 42 92\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.35\" stroke-width=\"2\" stroke-linecap=\"round\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><ellipse cx=\"50\" cy=\"74\" rx=\"34\" ry=\"8\" fill=\"ink\" fill-opacity=\"0.14\"/><path d=\"M30 30 L70 30 L64 70 Q50 76 36 70 Z\" fill=\"accent\" fill-opacity=\"0.75\"/><ellipse cx=\"50\" cy=\"30\" rx=\"20\" ry=\"5\" fill=\"accent2\" fill-opacity=\"0.6\"/><path d=\"M70 38 Q84 40 80 52 Q77 60 66 58\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.75\" stroke-width=\"4\" stroke-linecap=\"round\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><ellipse cx=\"150\" cy=\"76\" rx=\"60\" ry=\"8\" fill=\"ink\" fill-opacity=\"0.14\"/><path d=\"M130 30 L170 30 L164 70 Q150 76 136 70 Z\" fill=\"accent\" fill-opacity=\"0.75\"/><ellipse cx=\"150\" cy=\"30\" rx=\"20\" ry=\"5\" fill=\"accent2\" fill-opacity=\"0.6\"/><path d=\"M170 38 Q184 40 180 52 Q177 60 166 58\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.75\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"96\" cy=\"46\" r=\"8\" fill=\"accent2\" fill-opacity=\"0.4\"/><circle cx=\"206\" cy=\"52\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.4\"/></g>"
+      }
+    ]
+  },
+  "ast": {
+    "vibe": "sage-garden",
+    "theme": {
+      "heading_font": "Fraunces",
+      "body_font": "Inter"
+    },
+    "initial_screen": "home",
+    "state": {
+      "event_name": "Beginner Wheel-Throwing",
+      "pitch": "Two hours at the wheel, from a lump of clay to a mug of your own. No experience needed – just come ready to get your hands dirty.",
+      "place_line": "Kiln & Co. Studio",
+      "level_line": "Total beginners welcome",
+      "included": [
+        {
+          "id": "i1",
+          "label": "All the clay you need"
+        },
+        {
+          "id": "i2",
+          "label": "Glazing and firing – collect your piece in two weeks"
+        },
+        {
+          "id": "i3",
+          "label": "An apron and every tool"
+        },
+        {
+          "id": "i4",
+          "label": "Tea and biscuits"
+        }
+      ],
+      "kit": [
+        {
+          "id": "b1",
+          "label": "Clothes you don't mind getting muddy"
+        },
+        {
+          "id": "b2",
+          "label": "Short nails, or tape for long ones"
+        }
+      ],
+      "schedule": [
+        {
+          "id": "s1",
+          "at": "$event_date@18:00",
+          "title": "Welcome and a demo",
+          "detail": "Find a wheel, grab an apron"
+        },
+        {
+          "id": "s2",
+          "at": "$event_date@18:20",
+          "title": "At the wheel",
+          "detail": "Centring, opening, pulling up"
+        },
+        {
+          "id": "s3",
+          "at": "$event_date@19:30",
+          "title": "Trimming and picking a glaze",
+          "detail": ""
+        },
+        {
+          "id": "s4",
+          "at": "$event_date@19:50",
+          "title": "Tea and tidy up",
+          "detail": ""
+        }
+      ],
+      "questions": [],
+      "memories": [],
+      "feedback": [],
+      "headcount": 0
+    },
+    "local": {},
+    "agenda": {
+      "source": "schedule",
+      "at": "at",
+      "title": "title",
+      "detail": "detail"
+    },
+    "pulse": "$state.headcount booked",
+    "on_mount": [
+      "load_questions",
+      "load_memories",
+      "load_feedback"
+    ],
+    "actions": {
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_feedback": {
+        "type": "collection_query",
+        "collection": "feedback",
+        "target": "feedback",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Workshop",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the class",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.cost | currency per person",
+                    "size": "md",
+                    "align": "center",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.cost"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "What people will make, learn or take home…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until we start",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Book",
+            "title": "Book your place",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Coming?",
+                "headcount_target": "headcount",
+                "show_list": false,
+                "note_label": "Anything we should know – allergies, access, experience? (only we see it)",
+                "empty": "No bookings yet – be the first."
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "visible_when": "$context.event.capacity",
+                "content": "Places are limited. Once it's full, saying yes puts you in line for a place – if one opens, you hear the moment you're let in."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Included",
+            "title": "What's included",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.included",
+                "iterator": "inc",
+                "gap": "tight",
+                "empty": {
+                  "icon": "check",
+                  "title": "Nothing listed yet",
+                  "subtitle": "The host lists what the price covers here."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$inc.label",
+                  "icon": "check"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The session",
+            "title": "How it runs",
+            "role": "schedule",
+            "children": [
+              {
+                "type": "Agenda",
+                "data_source": "$state.schedule",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "date_field": "at",
+                "time_field": "at",
+                "title": "title",
+                "subtitle": "detail",
+                "empty": {
+                  "icon": "clock",
+                  "title": "No plan yet",
+                  "subtitle": "The host adds how the session runs here."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Come ready",
+            "title": "What you'll need",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.kit",
+                "iterator": "br",
+                "gap": "tight",
+                "empty": {
+                  "icon": "bag",
+                  "title": "Just yourself",
+                  "subtitle": "Everything you need is provided."
+                },
+                "template": {
+                  "type": "Flex",
+                  "direction": "row",
+                  "gap": "snug",
+                  "align": "start",
+                  "children": [
+                    {
+                      "type": "Icon",
+                      "name": "bag",
+                      "size": "sm",
+                      "tone": "accent"
+                    },
+                    {
+                      "type": "Text",
+                      "content": "$br.label",
+                      "expanded": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where",
+            "title": "Getting there",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Where",
+                    "value": "$state.place_line",
+                    "visible_when": "!$context.is_owner"
+                  },
+                  {
+                    "label": "Level",
+                    "value": "$state.level_line",
+                    "visible_when": "!$context.is_owner"
+                  },
+                  {
+                    "label": "Per person",
+                    "value": "$context.event.cost | currency",
+                    "visible_when": "$context.event.cost"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.address",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.locked_line",
+                "visible_when": "$context.event.locked_line"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.place_line",
+                "value": "$state.place_line",
+                "placeholder": "The studio's name, not the street…",
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.level_line",
+                "value": "$state.level_line",
+                "placeholder": "Who it's for – beginners, some experience…",
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask before you book",
+            "role": "updates",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "data_source": "$state.questions",
+                "placeholder": "Do I need experience? Is there parking?",
+                "empty": {
+                  "icon": "help",
+                  "title": "No questions yet",
+                  "subtitle": "Ask and the answer shows here for everyone."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the class",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "What everyone made",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Show off what you took home – and the mess along the way.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "Nothing yet – add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "How was it?",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Guestbook",
+                "collection": "feedback",
+                "data_source": "$state.feedback",
+                "title": "Notes for the teacher",
+                "placeholder": "What you loved, what you'd like next time…",
+                "empty": {
+                  "icon": "mail",
+                  "title": "No notes yet",
+                  "subtitle": "The host reads every one."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "mimi_ideas": {
+    "cards": [
+      "day_of",
+      "reminders"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎨 It's today – {title} is {how_soon}",
+    "arc.d1": "⏰ See you tomorrow – {title} is {how_soon}",
+    "arc.d7": "📅 One week to go – {title} is {how_soon}.",
+    "arc.wrap": "Thank you for coming to {title} – we hope you love what you made",
+    "ask.early": "Would you like a place at {title}? Tap Going, Maybe or Can't – places are limited.",
+    "ask.halfway": "Places are going for {title} – would you like one?",
+    "ask.last": "Last call for {title} – {closes}. Shall we keep you a place?",
+    "asks.ask": "Quick one before {title} – can you answer “{question}” on the event? It helps us set up for you.",
+    "guests.ask": "Who's coming with you to {title}? Add their names on the event so there's a place for each.",
+    "invite.email.intro": "{host} has a class you might like: {title} – {date_and_time} {place}. No account needed – tap below to book.",
+    "maybes.ask": "Can you let us know if you're joining {title}? Places are limited.",
+    "roundup.plan": "Everything for the class: {when} {details} {schedule} {still_to_sort} {rides} See you there."
+  },
+  "samples": [
+    "place_line"
+  ]
+}

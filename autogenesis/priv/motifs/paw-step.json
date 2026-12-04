@@ -1,0 +1,75 @@
+{
+  "id": "paw-step",
+  "motion": {
+    "effect": "float",
+    "seconds": 30,
+    "count": 4
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "series",
+      "day_of"
+    ],
+    "keywords": [
+      "dog",
+      "pets",
+      "puppy",
+      "walk",
+      "cat",
+      "animal",
+      "vet",
+      "kennel"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(24,26) scale(0.34)\"><ellipse cx=\"0\" cy=\"10\" rx=\"17\" ry=\"14\" fill=\"accent\" fill-opacity=\"0.26\"/><circle cx=\"-16\" cy=\"-10\" r=\"6.5\" fill=\"accent\" fill-opacity=\"0.26\"/><circle cx=\"-6\" cy=\"-18\" r=\"6.5\" fill=\"accent\" fill-opacity=\"0.26\"/><circle cx=\"6\" cy=\"-18\" r=\"6.5\" fill=\"accent\" fill-opacity=\"0.26\"/><circle cx=\"16\" cy=\"-10\" r=\"6.5\" fill=\"accent\" fill-opacity=\"0.26\"/></g><g transform=\"translate(78,62) scale(0.3) rotate(18)\"><ellipse cx=\"0\" cy=\"10\" rx=\"17\" ry=\"14\" fill=\"accent2\" fill-opacity=\"0.28\"/><circle cx=\"-16\" cy=\"-10\" r=\"6.5\" fill=\"accent2\" fill-opacity=\"0.28\"/><circle cx=\"-6\" cy=\"-18\" r=\"6.5\" fill=\"accent2\" fill-opacity=\"0.28\"/><circle cx=\"6\" cy=\"-18\" r=\"6.5\" fill=\"accent2\" fill-opacity=\"0.28\"/><circle cx=\"16\" cy=\"-10\" r=\"6.5\" fill=\"accent2\" fill-opacity=\"0.28\"/></g><g transform=\"translate(44,94) scale(0.26) rotate(-12)\"><ellipse cx=\"0\" cy=\"10\" rx=\"17\" ry=\"14\" fill=\"ink\" fill-opacity=\"0.14\"/><circle cx=\"-16\" cy=\"-10\" r=\"6.5\" fill=\"ink\" fill-opacity=\"0.14\"/><circle cx=\"-6\" cy=\"-18\" r=\"6.5\" fill=\"ink\" fill-opacity=\"0.14\"/><circle cx=\"6\" cy=\"-18\" r=\"6.5\" fill=\"ink\" fill-opacity=\"0.14\"/><circle cx=\"16\" cy=\"-10\" r=\"6.5\" fill=\"ink\" fill-opacity=\"0.14\"/></g></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"translate(50,52)\"><ellipse cx=\"0\" cy=\"12\" rx=\"20\" ry=\"16\" fill=\"accent\" fill-opacity=\"0.9\"/><circle cx=\"-19\" cy=\"-11\" r=\"7.6\" fill=\"accent\" fill-opacity=\"0.9\"/><circle cx=\"-7\" cy=\"-21\" r=\"7.6\" fill=\"accent2\" fill-opacity=\"0.95\"/><circle cx=\"7\" cy=\"-21\" r=\"7.6\" fill=\"accent2\" fill-opacity=\"0.95\"/><circle cx=\"19\" cy=\"-11\" r=\"7.6\" fill=\"accent\" fill-opacity=\"0.9\"/></g>",
+      "fit": {
+        "x": 23.4,
+        "y": 23.4,
+        "w": 53.2,
+        "h": 56.6
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(150,52) scale(0.86)\"><ellipse cx=\"0\" cy=\"12\" rx=\"20\" ry=\"16\" fill=\"accent\" fill-opacity=\"0.9\"/><circle cx=\"-19\" cy=\"-11\" r=\"7.6\" fill=\"accent\" fill-opacity=\"0.9\"/><circle cx=\"-7\" cy=\"-21\" r=\"7.6\" fill=\"accent2\" fill-opacity=\"0.95\"/><circle cx=\"7\" cy=\"-21\" r=\"7.6\" fill=\"accent2\" fill-opacity=\"0.95\"/><circle cx=\"19\" cy=\"-11\" r=\"7.6\" fill=\"accent\" fill-opacity=\"0.9\"/></g><g transform=\"translate(94,62) scale(0.5) rotate(-16)\"><ellipse cx=\"0\" cy=\"12\" rx=\"20\" ry=\"16\" fill=\"accent\" fill-opacity=\"0.5\"/><circle cx=\"-19\" cy=\"-11\" r=\"7.6\" fill=\"accent\" fill-opacity=\"0.5\"/><circle cx=\"-7\" cy=\"-21\" r=\"7.6\" fill=\"accent\" fill-opacity=\"0.5\"/><circle cx=\"7\" cy=\"-21\" r=\"7.6\" fill=\"accent\" fill-opacity=\"0.5\"/><circle cx=\"19\" cy=\"-11\" r=\"7.6\" fill=\"accent\" fill-opacity=\"0.5\"/></g><g transform=\"translate(210,44) scale(0.42) rotate(14)\"><ellipse cx=\"0\" cy=\"12\" rx=\"20\" ry=\"16\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"-19\" cy=\"-11\" r=\"7.6\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"-7\" cy=\"-21\" r=\"7.6\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"7\" cy=\"-21\" r=\"7.6\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"19\" cy=\"-11\" r=\"7.6\" fill=\"accent2\" fill-opacity=\"0.45\"/></g></g>",
+      "fit": {
+        "x": 77.27,
+        "y": 27.4,
+        "w": 146.47,
+        "h": 51.72
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+/app/bin/migrate
+/app/bin/server &
+phoenix=$!
+nginx -g 'daemon off;' &
+web=$!
+shutdown() {
+  kill -TERM "$web" "$phoenix" 2>/dev/null || true
+  wait "$web" "$phoenix" 2>/dev/null || true
+}
+trap shutdown EXIT
+trap 'exit 0' TERM INT
+wait -n "$phoenix" "$web"
+exit 1

@@ -1,0 +1,626 @@
+{
+ "slug": "gear-locker",
+ "subject_model": "own_devices",
+ "title": "The Kit List",
+ "icon": "🎒",
+ "category": "trip",
+ "description": "Everything the group needs to bring, and who is bringing it. One list of kit with how many of each are needed, claimed by name so nobody comes home with the fourth headlamp and no batteries, and a running count of what is still unspoken for. The leaving plan sits above it – when you're off, where you're meeting, who is picking up whom – so the packing and the departure are the same page rather than two threads.",
+ "tags": [
+  "packing",
+  "packing list",
+  "kit",
+  "kit list",
+  "what to bring",
+  "bring",
+  "gear",
+  "camping",
+  "festival",
+  "ski trip",
+  "band",
+  "tour",
+  "climbing",
+  "hiking",
+  "expedition",
+  "checklist",
+  "who's bringing",
+  "departure",
+  "leaving",
+  "meet",
+  "trip",
+  "away weekend",
+  "shared",
+  "load the van"
+ ],
+ "ast": {
+  "vibe": "forest-lodge",
+  "theme": {"heading_font": "Oswald", "body_font": "Karla"},
+  "state": {
+   "trip_name": "The ski weekend",
+   "plan": [],
+   "gear": [],
+   "restock_claims": [],
+   "memories": [],
+   "kit_notes": []
+  },
+  "local": {},
+  "derived_keys": {
+   "gear_flagged": {
+    "from": "row_compute",
+    "source": "gear",
+    "fields": {
+     "low": "$item.qty <= $item.reorder_at"
+    }
+   },
+   "gear_pledged": {
+    "from": "array_annotate_exists",
+    "source": "gear_flagged",
+    "lookup_source": "restock_claims",
+    "source_key": "id",
+    "lookup_key": "item_id",
+    "as": "pledged"
+   },
+   "gear_claimed": {
+    "from": "array_annotate_exists",
+    "source": "gear_pledged",
+    "lookup_source": "restock_claims",
+    "source_key": "id",
+    "lookup_key": "item_id",
+    "as": "im_grabbing",
+    "lookup_where": [
+     {
+      "field": "user_id",
+      "op": "eq",
+      "value": "$context.caller_id"
+     }
+    ]
+   },
+   "low_count": {
+    "from": "array_count_where",
+    "source": "gear_flagged",
+    "match_key": "low",
+    "match_value": true
+   },
+   "low_covered": {
+    "from": "array_count_where",
+    "source": "gear_pledged",
+    "match_key": "low",
+    "match_value": true,
+    "where": [
+     {
+      "field": "pledged",
+      "op": "eq",
+      "value": true
+     }
+    ]
+   },
+   "low_open": {
+    "from": "array_count_where",
+    "source": "gear_pledged",
+    "match_key": "low",
+    "match_value": true,
+    "where": [
+     {
+      "field": "pledged",
+      "op": "eq",
+      "value": false
+     }
+    ]
+   },
+   "total_items": {
+    "from": "array_count",
+    "source": "gear"
+   }
+  },
+  "schemas": {
+   "gear": {
+    "fields": {
+     "name": "text",
+     "location": "text",
+     "qty": "number",
+     "reorder_at": "number"
+    }
+   },
+   "restock_claims": {
+    "fields": {
+     "item_id": "text",
+     "item_name": "text",
+     "user_id": "text",
+     "user_name": "text",
+     "at": "datetime"
+    }
+   },
+   "plan": {
+    "fields": {
+     "at": "datetime",
+     "title": "text",
+     "place": "text"
+    }
+   },
+   "memories": {
+    "fields": {
+     "image_url": "image",
+     "posted_by": "text"
+    }
+   }
+  },
+  "actions": {
+   "load_gear": {
+    "type": "collection_query",
+    "collection": "gear",
+    "target": "gear",
+    "order_by": "name",
+    "order": "asc"
+   },
+   "load_restock_claims": {
+    "type": "collection_query",
+    "collection": "restock_claims",
+    "target": "restock_claims"
+   },
+   "claim_restock": {
+    "type": "sequence",
+    "steps": [
+     {
+      "type": "collection_upsert",
+      "collection": "restock_claims",
+      "match": {
+       "item_id": "$action_payload.id",
+       "user_id": "$context.caller_id"
+      },
+      "value_source": {
+       "item_id": "$action_payload.id",
+       "item_name": "$action_payload.name",
+       "user_id": "$context.caller_id",
+       "user_name": "$context.caller_name",
+       "at": "$now"
+      }
+     },
+     {
+      "type": "show_toast",
+      "message": "You've got it – it's on your list 🛒",
+      "tone": "success"
+     }
+    ]
+   },
+   "drop_restock": {
+    "type": "sequence",
+    "steps": [
+     {
+      "type": "collection_delete",
+      "collection": "restock_claims",
+      "match": {
+       "item_id": "$action_payload",
+       "user_id": "$context.caller_id"
+      },
+      "own_only": true
+     },
+     {
+      "type": "show_toast",
+      "message": "Back on the restock run for someone else.",
+      "tone": "info"
+     }
+    ]
+   },
+   "load_plan": {
+    "type": "collection_query",
+    "collection": "plan",
+    "target": "plan",
+    "order_by": "at",
+    "order": "asc"
+   },
+   "add_plan": {
+    "type": "sequence",
+    "steps": [
+     {
+      "type": "collection_insert",
+      "collection": "plan",
+      "value_source": {
+       "at": "$action_payload.at",
+       "title": "$action_payload.title",
+       "place": "$action_payload.place"
+      }
+     },
+     {
+      "type": "show_toast",
+      "message": "Added to the plan",
+      "tone": "success"
+     }
+    ]
+   },
+   "add_memory": {
+    "type": "sequence",
+    "open_to": "everyone",
+    "steps": [
+     {
+      "type": "collection_insert",
+      "collection": "memories",
+      "value_source": {
+       "image_url": "$local.memory_url",
+       "posted_by": "$context.caller_name"
+      },
+      "clear_bind": [
+       "$local.memory_url"
+      ]
+     },
+     {
+      "type": "show_toast",
+      "message": "Added",
+      "tone": "success"
+     }
+    ]
+   },
+   "load_memories": {
+    "type": "collection_query",
+    "collection": "memories",
+    "target": "memories",
+    "open_to": "everyone"
+   },
+   "load_kit_notes": {
+    "type": "collection_query",
+    "collection": "kit_notes",
+    "target": "kit_notes",
+    "open_to": "everyone"
+   }
+  },
+  "on_mount": [
+   "load_gear",
+   "load_restock_claims",
+   "load_plan",
+   "load_memories",
+   "load_kit_notes"
+  ],
+  "initial_screen": "locker",
+  "pulse": "$state.low_covered of $state.low_count running low covered",
+  "screens": {
+   "locker": {
+    "type": "Page",
+    "children": [
+     {
+      "type": "PageHeader",
+      "overline": "$state.trip_name",
+      "title": "The kit list",
+      "subtitle": "What we need, and who's bringing it."
+     },
+     {
+      "type": "StatRow",
+      "items": [
+       {
+        "label": "On the list",
+        "value": "$state.total_items",
+        "icon": "inventory"
+       },
+       {
+        "label": "Running low",
+        "value": "$state.low_count",
+        "tone": "warning",
+        "icon": "warning"
+       },
+       {
+        "label": "Someone's on it",
+        "value": "$state.low_covered",
+        "tone": "success",
+        "icon": "check_circle"
+       }
+      ]
+     },
+     {
+      "type": "Banner",
+      "tone": "warning",
+      "icon": "inventory",
+      "title": "Still unspoken for",
+      "content": "Something's running low and nobody has claimed it yet – grab one so we're not all bringing the same thing.",
+      "visible_when": "$state.low_open"
+     },
+     {
+      "type": "Section",
+      "eyebrow": "Getting there",
+      "title": "The leaving plan",
+      "children": [
+       {
+        "type": "Agenda",
+        "data_source": "$state.plan",
+        "sort": {
+         "by": "at",
+         "order": "asc"
+        },
+        "date_field": "at",
+        "time_field": "at",
+        "title": "title",
+        "subtitle": "place",
+        "empty": {
+         "icon": "clock",
+         "title": "No plan yet",
+         "subtitle": "Add when you're leaving and where you're meeting."
+        }
+       },
+       {
+        "type": "FormCard",
+        "title": "Add to the plan",
+        "submit_action": "add_plan",
+        "submit_label": "Add",
+        "fields": [
+         {
+          "key": "at",
+          "label": "When",
+          "type": "datetime",
+          "required": true
+         },
+         {
+          "key": "title",
+          "label": "What",
+          "type": "text",
+          "placeholder": "Leave Ben's",
+          "required": true
+         },
+         {
+          "key": "place",
+          "label": "Where",
+          "type": "text",
+          "placeholder": "12 Mill Lane"
+         }
+        ]
+       }
+      ],
+      "role": "schedule"
+     },
+     {
+      "type": "List",
+      "collection": "gear",
+      "manage": true,
+      "data_source": "$state.gear_claimed",
+      "iterator": "g",
+      "gap": "snug",
+      "searchable": true,
+      "filter": {
+       "key": "location"
+      },
+      "empty": {
+       "icon": "package",
+       "title": "The locker is empty",
+       "subtitle": "Add the first piece of gear in the form below – what it is, where it lives, how many, and the number that means 'order more'."
+      },
+      "template": {
+       "type": "ListRow",
+       "title": "$g.name",
+       "subtitle": "$g.location",
+       "meta": "reorder at $g.reorder_at",
+       "trailing": "$g.qty left",
+       "trailing_badge": "Low",
+       "badge_when": "$g.low",
+       "tone": "warning",
+       "stripe": true,
+       "actions": [
+        {
+         "label": "I'll grab it",
+         "icon": "cart",
+         "action_id": "claim_restock",
+         "action_payload": {
+          "id": "$g.id",
+          "name": "$g.name"
+         },
+         "visible_when": "$g.low && !$g.im_grabbing"
+        },
+        {
+         "label": "Never mind",
+         "action_id": "drop_restock",
+         "action_payload": "$g.id",
+         "visible_when": "$g.im_grabbing"
+        }
+       ]
+      }
+     },
+     {
+      "type": "Section",
+      "eyebrow": "Next shop run",
+      "title": "Who's grabbing what",
+      "children": [
+       {
+        "type": "List",
+        "data_source": "$state.restock_claims",
+        "sort": {
+         "by": "at",
+         "order": "desc"
+        },
+        "iterator": "rc",
+        "gap": "tight",
+        "empty": {
+         "icon": "cart",
+         "title": "Nothing claimed yet",
+         "subtitle": "Hit \"I'll grab it\" on anything flagged low above and it lands here with your name on it."
+        },
+        "template": {
+         "type": "ListRow",
+         "icon": "cart",
+         "title": "$rc.item_name",
+         "subtitle": "$rc.user_name has it · $rc.at | relative_time"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "after": {
+    "type": "Page",
+    "children": [
+     {
+      "type": "Band",
+      "background": "accent",
+      "pad_y": "loose",
+      "children": [
+       {
+        "type": "Flex",
+        "direction": "column",
+        "gap": "snug",
+        "align": "center",
+        "children": [
+         {
+          "type": "Overline",
+          "align": "center",
+          "content": "Thanks for coming",
+          "tone": "neutral"
+         },
+         {
+          "type": "Heading",
+          "level": 1,
+          "display": true,
+          "align": "center",
+          "content": "$context.event.title"
+         },
+         {
+          "type": "Text",
+          "align": "center",
+          "size": "md",
+          "content": "$context.event.when",
+          "visible_when": "$context.event.when",
+          "tone": "neutral"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "Section",
+      "title": "Next time",
+      "role": "memories",
+      "children": [
+       {
+        "type": "Text",
+        "content": "What earned its place, and what never came out of the bag.",
+        "size": "sm",
+        "tone": "muted"
+       },
+       {
+        "type": "Reviews",
+        "collection": "kit_notes",
+        "data_source": "$state.kit_notes",
+        "title": "Verdict on the kit",
+        "cta_label": "Rate a bit of kit",
+        "empty": {
+         "icon": "box",
+         "title": "No verdicts yet",
+         "subtitle": "Write it down while you still remember."
+        }
+       },
+       {
+        "type": "Divider"
+       },
+       {
+        "type": "Text",
+        "content": "The pile, the pack, what it all looked like in use.",
+        "tone": "muted"
+       },
+       {
+        "type": "PhotoGallery",
+        "data_source": "$state.memories",
+        "columns": 3,
+        "placeholder": "No pictures yet - add the first one."
+       },
+       {
+        "type": "FileInput",
+        "accept": "image",
+        "bind": "$local.memory_url",
+        "label": "Add a photo"
+       },
+       {
+        "type": "Button",
+        "label": "Put it up",
+        "variant": "primary",
+        "action_id": "add_memory",
+        "visible_when": "$local.memory_url"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "agenda": {
+   "source": "plan",
+   "at": "at",
+   "title": "title",
+   "detail": "place"
+  },
+  "claims": {
+   "source": "gear_flagged",
+   "item": "name",
+   "needed": "low",
+   "via": {
+    "source": "restock_claims",
+    "key": "item_id",
+    "who": "user_name",
+    "who_key": "user_id",
+    "match": "id"
+   }
+  },
+  "memories": {
+   "source": "memories",
+   "media": "image_url",
+   "at": "created_at"
+  }
+ },
+ "motif": {
+  "id": "gear-locker",
+  "variant": "ground",
+  "card": {
+   "panel": "card"
+  },
+  "layers": [
+   {
+    "role": "ground",
+    "kind": "tile",
+    "box": {
+     "w": 120,
+     "h": 120
+    },
+    "weight": 0.9,
+    "svg": "<g><path d=\"M22 34 l7 7 l13 -15\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M82 94 l7 7 l13 -15\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M84 28 h18\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 88 h18\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.2\" fill=\"none\" stroke-linecap=\"round\"/></g>"
+   },
+   {
+    "role": "figure",
+    "kind": "scale",
+    "box": {
+     "w": 100,
+     "h": 100
+    },
+    "weight": 1.0,
+    "anchor": "center",
+    "svg": "<g><rect x=\"4\" y=\"44\" width=\"34\" height=\"34\" rx=\"5.44\" fill=\"accent\" fill-opacity=\"0.55\"/><rect x=\"44\" y=\"30\" width=\"42\" height=\"42\" rx=\"6.72\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"92\" y=\"50\" width=\"28\" height=\"28\" rx=\"4.48\" fill=\"accent\" fill-opacity=\"0.35\"/><rect x=\"44\" y=\"30\" width=\"42\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\"/><path d=\"M0 86 h100\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\" fill=\"none\"/></g>"
+   },
+   {
+    "role": "figure_wide",
+    "kind": "scale",
+    "box": {
+     "w": 300,
+     "h": 100
+    },
+    "weight": 1.0,
+    "anchor": "center",
+    "svg": "<g><rect x=\"104\" y=\"44\" width=\"34\" height=\"34\" rx=\"5.44\" fill=\"accent\" fill-opacity=\"0.55\"/><rect x=\"144\" y=\"30\" width=\"42\" height=\"42\" rx=\"6.72\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"192\" y=\"50\" width=\"28\" height=\"28\" rx=\"4.48\" fill=\"accent\" fill-opacity=\"0.35\"/><rect x=\"144\" y=\"30\" width=\"42\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\"/><path d=\"M0 86 h300\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\" fill=\"none\"/></g>"
+   }
+  ]
+ },
+ "motif_variant": "ground",
+ "mimi_ideas": {
+  "cards": [
+   "weather",
+   "map_pick",
+   "reminders"
+  ],
+  "media": [],
+  "theme": null
+ },
+ "mimi_voice": {
+  "arc.commitments": "Kit check – {commitments}. Thanks for packing it.",
+  "arc.d0": "🎉 We're off – {title} is {how_soon}",
+  "arc.d1": "⏰ Bags by the door – {title} is {how_soon}",
+  "arc.d7": "📅 Time to check your kit – {title} is {how_soon}.",
+  "arc.wrap": "Thank you for coming on {title}, and for bringing what you said you would",
+  "ask.early": "Are you coming along for {title}? Tap Going, Maybe or Can't so we know how much kit we need.",
+  "ask.halfway": "We're still counting heads for the kit – are you coming on {title}?",
+  "ask.last": "Last call for {title} – {closes}. Are you packing for it?",
+  "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us sort the kit.",
+  "invite.email.intro": "{host} is getting the kit together for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+  "maybes.ask": "{title} is getting close – can you let us know if you're in? It helps us sort the kit.",
+  "nudge.reminder": "Before we go – {commitments}. {when} {details}",
+  "roundup.plan": "The leaving plan: {when} {details} {schedule} {still_to_sort} {rides} See you at the meeting point.",
+  "transport.ask": "{short} still need a lift for {title} – if you're driving with a spare seat and some boot space, say so on the event."
+ }
+}

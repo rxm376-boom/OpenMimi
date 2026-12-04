@@ -1,0 +1,947 @@
+{
+  "slug": "group-vote",
+  "subject_model": "own_devices",
+  "title": "Group Vote",
+  "icon": "🗳️",
+  "category": "decision",
+  "channel_flexible": true,
+  "description": "The night the group finally decides where to eat, which movie, what the team is called. Run as many polls as you like on one shared link – where to eat, which movie, what the team is called – with one vote per person per poll that anyone can change until it closes. Choices are open for anyone to add, the tally ranks itself live as votes land, and whoever asked (or the host) closes a poll to crown the winner and file it in Decided. This is for voting on OPTIONS; if the question is which DAY works, use a date poll instead.",
+  "tags": [
+    "vote",
+    "poll",
+    "polls",
+    "polling",
+    "decision",
+    "decide",
+    "group",
+    "voting",
+    "choose",
+    "options",
+    "choices",
+    "election",
+    "survey",
+    "ballot",
+    "tally",
+    "winner",
+    "consensus",
+    "settle it",
+    "group chat",
+    "pick one"
+  ],
+  "ast": {
+    "vibe": "retro-diner",
+    "theme": {"heading_font": "Rubik Mono One", "body_font": "Rubik"},
+    "state": {
+      "event_name": "Tonight's decisions",
+      "pitch": "Everything the group chat couldn't settle. One vote each, results live, and the winner is on the record.",
+      "polls": [],
+      "poll_options": [],
+      "votes": [],
+      "memories": [],
+      "outcomes": []
+    },
+    "local": {
+      "new_question": "",
+      "new_poll_emoji": "🗳️",
+      "new_option": "",
+      "selected_poll_id": ""
+    },
+    "derived_keys": {
+      "my_votes": {
+        "from": "mine",
+        "source": "votes",
+        "field": "voter_id"
+      },
+      "vote_counts_by_poll": {
+        "from": "array_group_count",
+        "source": "votes",
+        "key": "poll_id"
+      },
+      "polls_with_counts": {
+        "from": "array_lookup_field",
+        "source": "polls",
+        "lookup_source": "vote_counts_by_poll",
+        "source_key": "id",
+        "lookup_key": "label",
+        "bring": "value",
+        "as": "vote_count",
+        "default": 0
+      },
+      "polls_annotated": {
+        "from": "array_annotate_exists",
+        "source": "polls_with_counts",
+        "lookup_source": "my_votes",
+        "source_key": "id",
+        "lookup_key": "poll_id",
+        "as": "i_voted"
+      },
+      "open_poll_count": {
+        "from": "array_count_where",
+        "source": "polls",
+        "match_key": "status",
+        "match_value": "open"
+      },
+      "current_poll": {
+        "from": "array_find",
+        "source": "polls",
+        "match_key": "id",
+        "match_value": "$local.selected_poll_id"
+      },
+      "current_is_open": {
+        "from": "compute",
+        "expression": "$state.current_poll.status == 'open'"
+      },
+      "current_is_closed": {
+        "from": "compute",
+        "expression": "$state.current_poll.status == 'closed'"
+      },
+      "can_run_poll": {
+        "from": "any_of",
+        "conditions": [
+          "$state.current_poll.created_by == $context.caller_id",
+          "$context.is_owner"
+        ]
+      },
+      "current_options": {
+        "from": "array_filter",
+        "source": "poll_options",
+        "match_key": "poll_id",
+        "match_value": "$local.selected_poll_id"
+      },
+      "current_options_flagged": {
+        "from": "array_annotate_exists",
+        "source": "current_options",
+        "lookup_source": "my_votes",
+        "source_key": "id",
+        "lookup_key": "option_id",
+        "as": "is_my_vote"
+      },
+      "current_tally": {
+        "from": "array_group_count",
+        "source": "votes",
+        "key": "option_label",
+        "where": [
+          {
+            "field": "poll_id",
+            "op": "eq",
+            "value": "$local.selected_poll_id"
+          }
+        ]
+      },
+      "current_ranked": {
+        "from": "array_sort",
+        "source": "current_tally",
+        "key": "value",
+        "order": "desc"
+      },
+      "current_winner": {
+        "from": "array_first",
+        "source": "current_ranked"
+      }
+    },
+    "schemas": {
+      "polls": {
+        "fields": {
+          "question": "text",
+          "emoji": "text",
+          "status": "text",
+          "created_by_name": "text",
+          "closed_at": "datetime"
+        }
+      },
+      "poll_options": {
+        "fields": {
+          "poll_id": "text",
+          "label": "text",
+          "emoji": "text"
+        }
+      },
+      "votes": {
+        "fields": {
+          "poll_id": "text",
+          "option_id": "text",
+          "option_label": "text",
+          "voter_id": "text",
+          "at": "datetime"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_polls": {
+        "type": "collection_query",
+        "collection": "polls",
+        "target": "polls"
+      },
+      "load_options": {
+        "type": "collection_query",
+        "collection": "poll_options",
+        "target": "poll_options"
+      },
+      "load_votes": {
+        "type": "collection_query",
+        "collection": "votes",
+        "target": "votes"
+      },
+      "create_poll": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "polls",
+            "value_source": {
+              "question": "$local.new_question",
+              "emoji": "$local.new_poll_emoji",
+              "status": "open",
+              "created_by_name": "$context.caller_name",
+              "closed_at": ""
+            },
+            "clear_bind": "$local.new_question"
+          },
+          {
+            "type": "show_toast",
+            "message": "Poll is live. Open it and add the choices.",
+            "tone": "success"
+          }
+        ]
+      },
+      "open_poll": {
+        "type": "set_local_fields",
+        "fields": {
+          "selected_poll_id": "$action_payload",
+          "new_option": ""
+        },
+        "then_navigate": "poll"
+      },
+      "add_option": {
+        "type": "collection_insert",
+        "collection": "poll_options",
+        "value_source": {
+          "poll_id": "$local.selected_poll_id",
+          "label": "$local.new_option",
+          "emoji": "✨"
+        },
+        "clear_bind": "$local.new_option"
+      },
+      "remove_option": {
+        "type": "collection_delete",
+        "collection": "poll_options",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true
+      },
+      "cast_vote": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_upsert",
+            "collection": "votes",
+            "match": {
+              "poll_id": "$action_payload.poll_id",
+              "voter_id": "$context.caller_id"
+            },
+            "value_source": {
+              "poll_id": "$action_payload.poll_id",
+              "option_id": "$action_payload.option_id",
+              "option_label": "$action_payload.option_label",
+              "voter_id": "$context.caller_id",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "Vote counted. Tap another choice to change it.",
+            "tone": "success"
+          }
+        ]
+      },
+      "close_poll": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_update",
+            "collection": "polls",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true,
+            "update_payload": {
+              "status": "closed",
+              "closed_at": "$now"
+            }
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "Closed. The winner is on the record.",
+            "tone": "success"
+          }
+        ]
+      },
+      "reopen_poll": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_update",
+            "collection": "polls",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true,
+            "update_payload": {
+              "status": "open",
+              "closed_at": ""
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Reopened. Voting is back on.",
+            "tone": "info"
+          }
+        ]
+      },
+      "delete_poll": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "votes",
+            "match_key": "poll_id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "collection_delete",
+            "collection": "poll_options",
+            "match_key": "poll_id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "collection_delete",
+            "collection": "polls",
+            "match_key": "id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "navigate",
+            "screen": "home"
+          },
+          {
+            "type": "show_toast",
+            "message": "Poll deleted, along with its choices and votes.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_outcomes": {
+        "type": "collection_query",
+        "collection": "outcomes",
+        "target": "outcomes",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      }
+    },
+    "on_mount": [
+      "load_polls",
+      "load_options",
+      "load_votes",
+      "load_memories",
+      "load_outcomes"
+    ],
+    "initial_screen": "home",
+    "pulse": "$state.open_poll_count polls open · $state.votes votes in",
+    "poll": [
+      {
+        "source": "poll_options",
+        "votes": "votes",
+        "vote_key": "option_id",
+        "label": "label"
+      }
+    ],
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Put it to the group",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name tonight's vote",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.pitch",
+                    "bind": "$state.pitch",
+                    "multiline": true,
+                    "placeholder": "A line about what's being decided…",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "New poll",
+                    "icon": "plus",
+                    "variant": "primary",
+                    "opens_modal": "new_poll_modal"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "Open",
+                "source": "$state.polls",
+                "where": {
+                  "status": "open"
+                },
+                "caption": "waiting on votes",
+                "icon": "🗳️"
+              },
+              {
+                "label": "Votes in",
+                "source": "$state.votes",
+                "caption": "across every poll",
+                "icon": "chart"
+              },
+              {
+                "label": "Decided",
+                "source": "$state.polls",
+                "where": {
+                  "status": "closed"
+                },
+                "caption": "settled and filed",
+                "icon": "trophy"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Live now",
+            "title": "Open polls",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.polls_annotated",
+                "where": [
+                  {
+                    "field": "status",
+                    "op": "eq",
+                    "value": "open"
+                  }
+                ],
+                "sort": {
+                  "by": "created_at",
+                  "order": "desc"
+                },
+                "iterator": "p",
+                "gap": "snug",
+                "empty": {
+                  "icon": "🗳️",
+                  "title": "Nothing on the table",
+                  "subtitle": "Tap New poll above and ask the first question."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "$p.emoji",
+                  "title": "$p.question",
+                  "subtitle": "asked by $p.created_by_name · $p.created_at | relative_time",
+                  "trailing": "$p.vote_count | pluralize:vote:votes",
+                  "trailing_badge": "Voted",
+                  "badge_when": "$p.i_voted",
+                  "action_id": "open_poll",
+                  "action_payload": "$p.id"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Modal",
+            "id": "new_poll_modal",
+            "title": "Ask the group",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Ask the question, pick a badge, then open the poll and add the choices."
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.new_question",
+                "placeholder": "e.g. Where are we eating after?",
+                "required": true
+              },
+              {
+                "type": "SegmentedControl",
+                "bind": "$local.new_poll_emoji",
+                "options": [
+                  {
+                    "value": "🗳️",
+                    "label": "🗳️"
+                  },
+                  {
+                    "value": "🍽️",
+                    "label": "🍽️"
+                  },
+                  {
+                    "value": "🎬",
+                    "label": "🎬"
+                  },
+                  {
+                    "value": "✈️",
+                    "label": "✈️"
+                  },
+                  {
+                    "value": "🎉",
+                    "label": "🎉"
+                  }
+                ]
+              },
+              {
+                "type": "Button",
+                "label": "Start the poll",
+                "icon": "plus",
+                "variant": "primary",
+                "full_width": true,
+                "action_id": "create_poll",
+                "requires": [
+                  "$local.new_question"
+                ],
+                "closes_modal": "new_poll_modal"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "On the record",
+            "title": "Decided",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Every closed poll, newest first. Tap one to see the final tally."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.polls_annotated",
+                "where": [
+                  {
+                    "field": "status",
+                    "op": "eq",
+                    "value": "closed"
+                  }
+                ],
+                "sort": {
+                  "by": "closed_at",
+                  "order": "desc"
+                },
+                "iterator": "cp",
+                "gap": "snug",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "Nothing decided yet",
+                  "subtitle": "Close a poll above and it lands here with its winner."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "$cp.emoji",
+                  "title": "$cp.question",
+                  "subtitle": "closed $cp.closed_at | relative_time · asked by $cp.created_by_name",
+                  "trailing": "$cp.vote_count | pluralize:vote:votes",
+                  "action_id": "open_poll",
+                  "action_payload": "$cp.id"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name tonight's vote",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "What we decided",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The calls this group has made, and what came of them.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Guestbook",
+                "collection": "outcomes",
+                "data_source": "$state.outcomes",
+                "title": "How it turned out",
+                "placeholder": "Did the decision hold up?…",
+                "empty": {
+                  "icon": "check_circle",
+                  "title": "Nothing logged yet",
+                  "subtitle": "Come back once you know."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "Anything worth keeping from it.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "poll": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "$state.current_poll.emoji On the table",
+            "title": "$state.current_poll.question",
+            "subtitle": "Asked by $state.current_poll.created_by_name · one vote each, change it until it closes.",
+            "back": true
+          },
+          {
+            "type": "Banner",
+            "tone": "success",
+            "icon": "trophy",
+            "title": "Winner: $state.current_winner.label",
+            "content": "$state.current_winner.value votes. That's the decision.",
+            "show": "$state.current_is_closed"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Your vote",
+            "title": "Pick one",
+            "show": "$state.current_is_open",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.current_options_flagged",
+                "iterator": "opt",
+                "gap": "tight",
+                "empty": {
+                  "icon": "star",
+                  "title": "No choices yet",
+                  "subtitle": "Add the first choice in the box below."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "$opt.emoji",
+                  "title": "$opt.label",
+                  "trailing_badge": "Your vote",
+                  "badge_when": "$opt.is_my_vote",
+                  "tone": "accent",
+                  "actions": [
+                    {
+                      "label": "Vote",
+                      "action_id": "cast_vote",
+                      "action_payload": {
+                        "poll_id": "$opt.poll_id",
+                        "option_id": "$opt.id",
+                        "option_label": "$opt.label"
+                      }
+                    },
+                    {
+                      "label": "Remove",
+                      "icon": "trash",
+                      "tone": "danger",
+                      "action_id": "remove_option",
+                      "action_payload": "$opt.id",
+                      "visible_when": "$opt.created_by == $context.caller_id || $context.is_host",
+                      "confirm": "Remove this choice? Votes for it drop out of the tally."
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_option",
+                    "placeholder": "Add a choice…",
+                    "expanded": true
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "icon": "plus",
+                    "variant": "secondary",
+                    "action_id": "add_option",
+                    "requires": [
+                      "$local.new_option"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Live tally",
+            "title": "How the room is leaning",
+            "children": [
+              {
+                "type": "Leaderboard",
+                "source": "$state.votes",
+                "group_by": "option_label",
+                "where": [
+                  {
+                    "field": "poll_id",
+                    "op": "eq",
+                    "value": "$local.selected_poll_id"
+                  }
+                ],
+                "empty": {
+                  "icon": "🗳️",
+                  "title": "No votes yet",
+                  "subtitle": "Be the first – pick a choice above."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Run this poll",
+            "title": "Whoever asked, plus the host",
+            "show": "$state.can_run_poll",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "wrap": true,
+                "children": [
+                  {
+                    "type": "Button",
+                    "label": "Close and reveal",
+                    "icon": "lock",
+                    "variant": "secondary",
+                    "size": "sm",
+                    "hidden_when": "$state.current_is_closed",
+                    "action_id": "close_poll",
+                    "action_payload": "$state.current_poll.id",
+                    "confirm": "Close voting and crown the winner?"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Reopen voting",
+                    "icon": "refresh",
+                    "variant": "ghost",
+                    "size": "sm",
+                    "show": "$state.current_is_closed",
+                    "action_id": "reopen_poll",
+                    "action_payload": "$state.current_poll.id"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Delete poll",
+                    "icon": "trash",
+                    "variant": "ghost",
+                    "size": "sm",
+                    "tone": "danger",
+                    "visible_when": "$context.is_host",
+                    "action_id": "delete_poll",
+                    "action_payload": "$state.current_poll.id",
+                    "confirm": "Delete this poll, its choices and every vote on it?"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "group-vote",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><rect x=\"18\" y=\"18\" width=\"22\" height=\"22\" rx=\"4\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.6\" stroke-opacity=\"0.45\"/><rect x=\"78\" y=\"78\" width=\"22\" height=\"22\" rx=\"4\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.4\"/><rect x=\"82\" y=\"22\" width=\"10\" height=\"10\" rx=\"2\" fill=\"accent\" fill-opacity=\"0.3\"/><rect x=\"26\" y=\"86\" width=\"10\" height=\"10\" rx=\"2\" fill=\"accent2\" fill-opacity=\"0.28\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"-2\" y=\"24\" width=\"50\" height=\"62\" rx=\"7.44\" fill=\"accent2\" fill-opacity=\"0.4\" transform=\"rotate(-9 23 55)\"/><rect x=\"54\" y=\"22\" width=\"50\" height=\"62\" rx=\"7.44\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(8 79 53)\"/><rect x=\"24\" y=\"18\" width=\"52\" height=\"64\" rx=\"7.68\" fill=\"accent\" fill-opacity=\"0.62\" transform=\"rotate(-1 50 50)\"/><path d=\"M38 50 l9 9 l18 -20\" fill=\"none\" stroke=\"ink\" stroke-width=\"3\" stroke-opacity=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"98\" y=\"24\" width=\"50\" height=\"62\" rx=\"7.44\" fill=\"accent2\" fill-opacity=\"0.4\" transform=\"rotate(-9 123 55)\"/><rect x=\"154\" y=\"22\" width=\"50\" height=\"62\" rx=\"7.44\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(8 179 53)\"/><rect x=\"124\" y=\"18\" width=\"52\" height=\"64\" rx=\"7.68\" fill=\"accent\" fill-opacity=\"0.62\" transform=\"rotate(-1 150 50)\"/><path d=\"M138 50 l9 9 l18 -20\" fill=\"none\" stroke=\"ink\" stroke-width=\"3\" stroke-opacity=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "spin_wheel",
+      "map_pick",
+      "reactions"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.wrap": "Decided, finally. Thanks for having your say on {title}",
+    "ask.place.early": "The group decides where for {title} – put a place up or vote for one.",
+    "ask.place.halfway": "Still deciding where to go for {title} – add your vote so we can call it.",
+    "ask.place.last": "Last call on where we go for {title} – {closes}.",
+    "ask.vote.early": "Help us settle when for {title} – tap the days you can make.",
+    "ask.vote.halfway": "Still deciding the day for {title} – add yours and we'll call it.",
+    "ask.vote.last": "Last call on the day for {title} – {closes}.",
+    "asks.ask": "Your vote counts on {title} – can you answer “{question}” on the event? It helps us decide.",
+    "invite.email.intro": "{host} is putting it to the group: {title} – {date_and_time} {place}. No account needed – tap below to have your say."
+  }
+}

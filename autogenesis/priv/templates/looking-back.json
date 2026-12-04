@@ -1,0 +1,179 @@
+{
+  "slug": "looking-back",
+  "title": "Looking Back",
+  "icon": "🎞️",
+  "category": "gathering",
+  "description": "The record of something that already happened – the photographs everyone took, who was there, and a note each. What the create sheet's \"Add past event\" door clones: no countdown, no plan, and no RSVP to answer, because the guest list is the record of who came.",
+  "tags": ["past", "record", "recap", "afterwards", "photos", "album", "memories", "looking back", "retro", "spontaneous"],
+  "subject_model": "open_guests",
+  "ast": {
+    "initial_screen": "main",
+    "on_mount": ["load_notes"],
+    "vibe": "warm-journal",
+    "theme": {"heading_font": "Cormorant Garamond", "body_font": "EB Garamond"},
+    "state": {
+      "guestbook": []
+    },
+    "actions": {
+      "load_notes": {
+        "type": "collection_query",
+        "collection": "guestbook",
+        "target": "guestbook",
+        "order_by": "created_at",
+        "order": "desc",
+        "limit": 50
+      }
+    },
+    "screens": {
+      "main": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Looking back"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Notes",
+            "children": [
+              {
+                "type": "Guestbook",
+                "collection": "guestbook",
+                "placeholder": "Say something about it…",
+                "empty": {
+                  "icon": "note",
+                  "title": "Nothing written yet",
+                  "subtitle": "Leave the first note."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Looking back"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "memories",
+            "title": "The photos",
+            "children": [
+              {
+                "type": "Text",
+                "tone": "muted",
+                "content": "Everything anyone took – add yours."
+              },
+              {
+                "type": "PhotoDrop"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "people",
+            "title": "Who was there",
+            "children": [
+              {
+                "type": "Rsvp"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Notes",
+            "children": [
+              {
+                "type": "Guestbook",
+                "collection": "guestbook",
+                "placeholder": "Say something about it…",
+                "empty": {
+                  "icon": "note",
+                  "title": "Nothing written yet",
+                  "subtitle": "Leave the first note."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "mimi_ideas": {
+    "cards": [
+      "event_playlist",
+      "voice_notes",
+      "must_watch",
+      "reactions"
+    ],
+    "theme": null,
+    "media": []
+  }
+}

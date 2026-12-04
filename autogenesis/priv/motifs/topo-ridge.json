@@ -1,0 +1,70 @@
+{
+  "id": "topo-ridge",
+  "motion": "none",
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "trip",
+      "gathering"
+    ],
+    "keywords": [
+      "camping",
+      "hike",
+      "mountain",
+      "cabin",
+      "outdoors",
+      "retreat",
+      "weekend away"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 160,
+        "h": 120
+      },
+      "weight": 0.8,
+      "svg": "<g fill=\"none\" stroke-linecap=\"round\"><path d=\"M-10 26 C 24 12, 56 40, 88 26 S 150 12, 172 30\" stroke=\"accent\" stroke-width=\"1.4\" stroke-opacity=\"0.5\"/><path d=\"M-10 46 C 26 32, 58 60, 90 46 S 152 32, 172 50\" stroke=\"accent\" stroke-width=\"1.1\" stroke-opacity=\"0.35\"/><path d=\"M-10 66 C 28 52, 60 80, 92 66 S 154 52, 172 70\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.22\"/><path d=\"M-10 86 C 30 72, 62 100, 94 86 S 156 72, 172 90\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.4\"/><path d=\"M-10 106 C 32 92, 64 120, 96 106 S 158 92, 172 110\" stroke=\"accent2\" stroke-width=\"1\" stroke-opacity=\"0.28\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><path d=\"M4 74 L30 38 L44 56 L60 28 L96 74 Z\" fill=\"accent\" fill-opacity=\"0.22\"/><path d=\"M4 74 L30 38 L44 56 L60 28 L96 74\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.75\" stroke-linejoin=\"round\"/><path d=\"M52 38 L60 28 L68 40 L60 44 Z\" fill=\"accent2\" fill-opacity=\"0.65\"/><path d=\"M6 76 L22 54 L34 70\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.45\" stroke-linejoin=\"round\"/><circle cx=\"80\" cy=\"36\" r=\"6.5\" fill=\"accent2\" fill-opacity=\"0.45\"/></g>",
+      "fit": {
+        "x": 4.0,
+        "y": 28.0,
+        "w": 92.0,
+        "h": 48.0
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><path d=\"M96 76 L124 36 L140 58 L158 26 L204 76 Z\" fill=\"accent\" fill-opacity=\"0.2\"/><path d=\"M96 76 L124 36 L140 58 L158 26 L204 76\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.75\" stroke-linejoin=\"round\"/><path d=\"M150 38 L158 26 L167 40 L158 45 Z\" fill=\"accent2\" fill-opacity=\"0.65\"/><path d=\"M60 78 L84 52 L100 72 Z\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.22\" stroke-linejoin=\"round\"/><path d=\"M200 78 L226 48 L246 78 Z\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.22\" stroke-linejoin=\"round\"/><circle cx=\"188\" cy=\"24\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.4\"/><path d=\"M40 82 C 90 74, 210 74, 262 82\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.3\"/></g>",
+      "fit": {
+        "x": 40.0,
+        "y": 18.0,
+        "w": 222.0,
+        "h": 64.0
+      }
+    }
+  ]
+}

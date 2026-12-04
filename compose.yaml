@@ -1,0 +1,101 @@
+name: mimi
+
+x-api: &api
+  build: ./autogenesis
+  image: mimi-api:local
+  environment: &api-env
+    DATABASE_URL: ${DATABASE_URL:?Set the Postgres connection URL for the phoenix container}
+    SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Generate a Phoenix secret key base}
+    BACKEND_URL: ${BACKEND_URL:?Set the externally reachable API origin}
+    FRONTEND_URL: ${FRONTEND_URL:?Set the event site origin}
+    MIMI_MAIL_FROM:
+    MIMI_MODERATION_EMAIL:
+    ANTHROPIC_API_KEY:
+    MIMI_PLATFORM_MODEL:
+    GEMINI_API_KEY:
+    SCREENING_GEMINI_MODEL:
+    FIRECRAWL_API_KEY:
+    CLOUDFLARE_ACCOUNT_ID:
+    CLOUDFLARE_STREAM_API_TOKEN:
+    RESEND_API_KEY:
+    RESEND_WEBHOOK_SECRET:
+    REPLY_DOMAIN:
+    FCM_CREDENTIALS_B64:
+    FCM_CREDENTIALS_JSON:
+    FCM_PROJECT_ID:
+    SPOTIFY_CLIENT_ID:
+    SPOTIFY_CLIENT_SECRET:
+    SPOTIFY_REDIRECT_URI:
+    ZOOM_CLIENT_ID:
+    ZOOM_CLIENT_SECRET:
+    ZOOM_REDIRECT_URI:
+    ZOOM_WEBHOOK_SECRET:
+    MCP_OAUTH_REGISTRATION: ${MCP_OAUTH_REGISTRATION:-open}
+    MCP_OAUTH_CLIENTS: ${MCP_OAUTH_CLIENTS:-}
+    MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-}
+    PEXELS_API_KEY:
+    GIPHY_API_KEY:
+    GEOAPIFY_API_KEY:
+    MIMI_REVIEW_SAMPLE_EVERY:
+    S3_BUCKET:
+    AWS_REGION:
+    AWS_ACCESS_KEY_ID:
+    AWS_SECRET_ACCESS_KEY:
+    AWS_SESSION_TOKEN:
+    MEDIA_DIRECT:
+    SPORTSDB_API_KEY:
+    R2_ACCOUNT_ID:
+    S3_ENDPOINT:
+    MIMI_DATABASE_CA_FILE:
+    MIMI_DATABASE_TLS:
+    GOOGLE_OAUTH_AUDIENCES:
+    APPLE_OAUTH_AUDIENCES:
+    APPLE_APP_ID:
+    ANDROID_PACKAGE_NAME:
+    ANDROID_SHA256_FINGERPRINTS:
+    FINNHUB_API_KEY:
+    CEREBRAS_API_KEY:
+    LOGO_DEV_TOKEN:
+    POOL_SIZE:
+    MIMI_MAILPIT_URL:
+    PORT: "4000"
+
+services:
+  migrate:
+    <<: *api
+    command: ["/app/bin/migrate"]
+  phoenix:
+    <<: *api
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${API_PORT:-4000}:4000"
+
+  web:
+    build:
+      context: ./autogenesis_frontend
+      args:
+        MIMI_BACKEND_ORIGIN: ${BACKEND_URL:?Set the externally reachable API origin}
+        MIMI_WEB_ORIGIN: ${FRONTEND_URL}
+        GOOGLE_WEB_CLIENT_ID: ${GOOGLE_WEB_CLIENT_ID:-}
+        APPLE_SERVICES_ID: ${APPLE_SERVICES_ID:-}
+        APPLE_REDIRECT_URI: ${APPLE_REDIRECT_URI:-}
+        MIMI_OPTIMIZE_IMAGES: ${MIMI_OPTIMIZE_IMAGES:-}
+        FIREBASE_API_KEY: ${FIREBASE_API_KEY:-}
+        FIREBASE_APP_ID: ${FIREBASE_APP_ID:-}
+        FIREBASE_MESSAGING_SENDER_ID: ${FIREBASE_MESSAGING_SENDER_ID:-}
+        FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+        FIREBASE_AUTH_DOMAIN: ${FIREBASE_AUTH_DOMAIN:-}
+        FIREBASE_STORAGE_BUCKET: ${FIREBASE_STORAGE_BUCKET:-}
+        FIREBASE_WEB_VAPID_KEY: ${FIREBASE_WEB_VAPID_KEY:-}
+    image: mimi-web:local
+    restart: unless-stopped
+    environment:
+      MIMI_BACKEND_URL: http://phoenix:4000
+      MIMI_WEB_HOST: ${MIMI_WEB_HOST:-localhost}
+    depends_on:
+      - phoenix
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:80"

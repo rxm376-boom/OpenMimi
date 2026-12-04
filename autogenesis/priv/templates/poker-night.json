@@ -1,0 +1,675 @@
+{
+  "slug": "poker-night",
+  "title": "Poker Night",
+  "icon": "🃏",
+  "category": "series",
+  "lifecycle": "recurring",
+  "lifecycle_param": "weekly:thu",
+  "channel_flexible": true,
+  "subject_model": "open_guests",
+  "description": "The regular game – buy-in, a seat at the table, and a board that remembers who actually wins. Players say they're in, someone brings the chips and the ice, and after the last hand the host logs the winner so the standings carry from one night to the next. Capacity, because a table only seats so many.",
+  "tags": [
+    "poker",
+    "poker night",
+    "card game",
+    "cards",
+    "texas holdem",
+    "home game",
+    "buy in",
+    "the table",
+    "chips",
+    "tournament night",
+    "standings",
+    "winner",
+    "regular game",
+    "boys night",
+    "girls night"
+  ],
+  "motif_variant": "subject",
+  "motif": {
+    "id": "poker-night",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M60 44 l10 16 l-10 16 l-10 -16 z\" fill=\"accent\" fill-opacity=\"0.22\"/><path d=\"M0 0 l8 12 l-8 12 l-8 -12 z\" fill=\"accent2\" fill-opacity=\"0.16\"/><path d=\"M120 96 l8 12 l-8 12 l-8 -12 z\" fill=\"accent2\" fill-opacity=\"0.16\"/><circle cx=\"18\" cy=\"96\" r=\"2\" fill=\"ink\" fill-opacity=\"0.16\"/><circle cx=\"102\" cy=\"24\" r=\"2\" fill=\"ink\" fill-opacity=\"0.16\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><g transform=\"rotate(-12 40 52)\"><rect x=\"22\" y=\"26\" width=\"36\" height=\"52\" rx=\"5\" fill=\"accent\" fill-opacity=\"0.18\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/></g><g transform=\"rotate(9 62 52)\"><rect x=\"44\" y=\"22\" width=\"36\" height=\"52\" rx=\"5\" fill=\"accent2\" fill-opacity=\"0.28\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/><path d=\"M62 34 l9 14 l-9 14 l-9 -14 z\" fill=\"ink\" fill-opacity=\"0.34\"/></g><circle cx=\"24\" cy=\"84\" r=\"7\" fill=\"accent2\" fill-opacity=\"0.5\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.3\"/><circle cx=\"38\" cy=\"88\" r=\"7\" fill=\"accent\" fill-opacity=\"0.5\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.3\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><g transform=\"rotate(-12 140 52)\"><rect x=\"122\" y=\"26\" width=\"36\" height=\"52\" rx=\"5\" fill=\"accent\" fill-opacity=\"0.18\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/></g><g transform=\"rotate(9 162 52)\"><rect x=\"144\" y=\"22\" width=\"36\" height=\"52\" rx=\"5\" fill=\"accent2\" fill-opacity=\"0.28\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/><path d=\"M162 34 l9 14 l-9 14 l-9 -14 z\" fill=\"ink\" fill-opacity=\"0.34\"/></g><circle cx=\"116\" cy=\"84\" r=\"7\" fill=\"accent2\" fill-opacity=\"0.5\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.3\"/><circle cx=\"130\" cy=\"88\" r=\"7\" fill=\"accent\" fill-opacity=\"0.5\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.3\"/><path d=\"M12 92 h276\" stroke=\"accent2\" stroke-width=\"1\" stroke-opacity=\"0.3\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "ast": {
+    "vibe": "neon-arcade",
+    "theme": {"heading_font": "Limelight", "body_font": "Lato"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "Thursday Poker",
+      "pitch": "Same table, same time. Cash game, small stakes, one rebuy.",
+      "place_line": "Marco's, the back room",
+      "buy_in": "$20 in, one rebuy",
+      "house_rules": "Blinds go up every 20 minutes. Phones face down at the table.",
+      "kit": [
+        {
+          "id": "k1",
+          "item": "Chips and cards",
+          "needed": 1
+        },
+        {
+          "id": "k2",
+          "item": "Ice",
+          "needed": 1
+        },
+        {
+          "id": "k3",
+          "item": "Something to put on the table",
+          "needed": 2
+        }
+      ],
+      "brought": [],
+      "results": [],
+      "headcount": 0,
+      "memories": []
+    },
+    "local": {
+      "kit_draft": "",
+      "winner_draft": ""
+    },
+    "schemas": {
+      "brought": {
+        "fields": {
+          "kit_id": "text",
+          "name": "text",
+          "user_id": "text"
+        }
+      },
+      "results": {
+        "fields": {
+          "player": "text",
+          "played_on": "text",
+          "note": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {
+      "nights_played": {
+        "from": "array_count",
+        "source": "results"
+      }
+    },
+    "pulse": "$state.headcount at the table",
+    "epochs": {
+      "collections": [
+        "brought"
+      ],
+      "label": "night"
+    },
+    "claims": {
+      "source": "kit",
+      "item": "item",
+      "needed": "needed",
+      "via": {
+        "source": "brought",
+        "key": "kit_id",
+        "who": "name",
+        "who_key": "user_id"
+      }
+    },
+    "on_mount": [
+      "load_brought",
+      "load_results",
+      "load_memories"
+    ],
+    "actions": {
+      "load_brought": {
+        "type": "collection_query",
+        "collection": "brought",
+        "target": "brought",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "load_results": {
+        "type": "collection_query",
+        "collection": "results",
+        "target": "results",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "claim_kit": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "brought",
+            "value_source": {
+              "kit_id": "$action_payload.kit_id",
+              "name": "$context.caller_name",
+              "user_id": "$context.caller_id"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Got it – that's yours.",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_kit": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "brought",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Off your list.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_kit": {
+        "type": "array_push",
+        "target": "kit",
+        "host_only": true,
+        "clear_bind": "$local.kit_draft",
+        "toast": "Added",
+        "value_source": {
+          "id": "$generate_id",
+          "item": "$local.kit_draft",
+          "needed": 1
+        }
+      },
+      "log_winner": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "results",
+            "value_source": {
+              "player": "$local.winner_draft",
+              "played_on": "$today",
+              "note": ""
+            }
+          },
+          {
+            "type": "update_state",
+            "target": "$local.winner_draft",
+            "value": ""
+          },
+          {
+            "type": "show_toast",
+            "message": "Logged. The board's updated.",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "The regular game",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the game",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the game…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until cards in the air",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "NextUp",
+            "title": "Next game"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The table",
+            "title": "Where and when",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Where",
+                    "value": "$state.place_line",
+                    "visible_when": "!$context.is_owner"
+                  },
+                  {
+                    "label": "House rules",
+                    "value": "$state.house_rules",
+                    "visible_when": "!$context.is_owner"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.place_line",
+                "value": "$state.place_line",
+                "placeholder": "Add the address…",
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.house_rules",
+                "value": "$state.house_rules",
+                "placeholder": "House rules…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Are you playing?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Playing?",
+                "headcount_target": "headcount",
+                "note_label": "Anything we should know? (only we see it)",
+                "empty": "Nobody's answered yet – be the first."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The buy-in",
+            "title": "What it costs",
+            "role": "money",
+            "children": [
+              {
+                "type": "Callout",
+                "icon": "💵",
+                "title": "$state.buy_in",
+                "content": "Settle up at the table – nothing goes through this page."
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.buy_in",
+                "value": "$state.buy_in",
+                "placeholder": "The buy-in…",
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Between you",
+            "title": "What we still need",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.kit",
+                "iterator": "item",
+                "template": {
+                  "type": "ListRow",
+                  "title": "$item.item",
+                  "subtitle": "$item.needed needed",
+                  "action_id": "claim_kit",
+                  "action_payload": {
+                    "kit_id": "$item.id"
+                  }
+                },
+                "empty": {
+                  "icon": "box",
+                  "title": "Nothing left to bring",
+                  "subtitle": "The host adds anything the table is missing."
+                }
+              },
+              {
+                "type": "List",
+                "data_source": "$state.brought",
+                "iterator": "b",
+                "gap": "tight",
+                "empty": {
+                  "icon": "inventory",
+                  "title": "Nothing claimed yet",
+                  "subtitle": "Tap something above and your name goes against it."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "📦",
+                  "title": "$b.name",
+                  "subtitle": "is bringing it",
+                  "actions": [
+                    {
+                      "label": "Not bringing it",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "unclaim_kit",
+                      "action_payload": "$b.id",
+                      "confirm": "Take this off the list?"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "visible_when": "$context.is_host",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.kit_draft",
+                    "placeholder": "Something else we need…"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "action_id": "add_kit",
+                    "variant": "secondary",
+                    "disabled_when_empty": "$local.kit_draft"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The board",
+            "title": "Who actually wins",
+            "role": "people",
+            "children": [
+              {
+                "type": "Leaderboard",
+                "source": "$state.results",
+                "group_by": "player",
+                "me": "$context.caller_name",
+                "limit": 8,
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No nights logged yet",
+                  "subtitle": "The host logs tonight's winner and the board starts."
+                }
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "visible_when": "$context.is_host",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.winner_draft",
+                    "placeholder": "Who won tonight?"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Log the winner",
+                    "action_id": "log_winner",
+                    "variant": "secondary",
+                    "disabled_when_empty": "$local.winner_draft"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the game",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The running standing",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Every night played, added up.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Leaderboard",
+                "source": "$state.results",
+                "group_by": "player",
+                "sum": "net",
+                "sort": "value_desc",
+                "labels": {
+                  "value": "Net"
+                },
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No results yet",
+                  "subtitle": "Log a night and the table appears."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The table, the chips, whoever was bluffing.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "mimi_ideas": {
+    "cards": [
+      "settle_up",
+      "waitlist_cap",
+      "dashboard"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.commitments": "Before the cards come out – {commitments}.",
+    "arc.d0": "🎉 Cards in the air soon – {title} is {how_soon}",
+    "arc.d1": "⏰ Practise that poker face – {title} is {how_soon}",
+    "arc.d7": "📅 Start saving for the buy-in – {title} is {how_soon}.",
+    "arc.round_wrap": "Chips counted. That's this {round_label} of {title} in the books",
+    "arc.series_wrap.last": "That was the last hand of {title} – thanks for every bluff and every call.",
+    "arc.series_wrap.rounds": "{title} is done – {rounds} {rounds_label} at the table, and that's the lot. Thanks for playing.",
+    "ask.early": "Taking a seat at {title}? Tap Going, Maybe or Can't – the table only seats so many.",
+    "ask.halfway": "There's a seat with your name on it – are you playing {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you dealt in?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us set up the game.",
+    "invite.email.intro": "{host} is dealing you in: {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you let us know if you're playing {title}? Seats are limited, so it helps.",
+    "nudge.reminder": "For the table – {commitments}. {when} {details}",
+    "roundup.plan": "Game plan: {when} {details} {schedule} {still_to_sort} {rides} Bring your buy-in."
+  },
+  "samples": [
+    "place_line"
+  ]
+}

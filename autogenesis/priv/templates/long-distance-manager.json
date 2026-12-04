@@ -1,0 +1,1524 @@
+{
+  "slug": "long-distance-manager",
+  "subject_model": "own_devices",
+  "title": "Together Apart",
+  "icon": "💞",
+  "category": "series",
+  "description": "The stretch between visits, held in one shared place for two people. A countdown runs on the next trip you've planned, past visits settle into a memory lane, and a daily mood check-in lets each of you say how the day went without typing a paragraph. Keep a joint list of everything you've promised to watch, eat and do together, leave notes for the other person to find, and see each other's live local weather and time so nobody guesses whether it's a good moment to call.",
+  "tags": [
+    "relationship",
+    "couple",
+    "partner",
+    "distance",
+    "long distance",
+    "ldr",
+    "visits",
+    "countdown",
+    "notes",
+    "memories",
+    "mood",
+    "check-in",
+    "bucket list",
+    "watchlist",
+    "weather",
+    "timezone",
+    "two people"
+  ],
+  "ast": {
+    "vibe": "warm-journal",
+    "theme": {"heading_font": "Dancing Script", "body_font": "Lora"},
+    "state": {
+      "event_name": "Together, wherever we are",
+      "profiles": [],
+      "visits": [],
+      "notes": [],
+      "checkins": [],
+      "bucket": [],
+      "memories": []
+    },
+    "local": {
+      "visits_record": {},
+      "notes_record": {},
+      "my_weather": {},
+      "my_geo": {},
+      "mood": "🥰",
+      "mood_note": "",
+      "bucket_title": "",
+      "bucket_kind": "Watch"
+    },
+    "derived_keys": {
+      "my_profiles": {
+        "from": "mine",
+        "source": "profiles",
+        "field": "member_id"
+      },
+      "my_profile": {
+        "from": "array_first",
+        "source": "my_profiles"
+      },
+      "partner_profiles": {
+        "from": "mine",
+        "source": "profiles",
+        "field": "member_id",
+        "invert": true
+      },
+      "partner_profile": {
+        "from": "array_first",
+        "source": "partner_profiles"
+      },
+      "upcoming_visits": {
+        "from": "array_date_filter",
+        "source": "visits",
+        "field": "date",
+        "window": "upcoming"
+      },
+      "sorted_upcoming_visits": {
+        "from": "array_sort",
+        "source": "upcoming_visits",
+        "key": "date",
+        "order": "asc"
+      },
+      "next_visit": {
+        "from": "array_first",
+        "source": "sorted_upcoming_visits"
+      },
+      "past_visits": {
+        "from": "array_date_filter",
+        "source": "visits",
+        "field": "date",
+        "window": "past"
+      },
+      "past_visit_count": {
+        "from": "array_count",
+        "source": "past_visits"
+      },
+      "my_checkins": {
+        "from": "mine",
+        "source": "checkins",
+        "field": "member_id"
+      },
+      "my_latest_checkin": {
+        "from": "array_first",
+        "source": "my_checkins"
+      },
+      "partner_checkins": {
+        "from": "mine",
+        "source": "checkins",
+        "field": "member_id",
+        "invert": true
+      },
+      "partner_latest_checkin": {
+        "from": "array_first",
+        "source": "partner_checkins"
+      },
+      "bucket_total": {
+        "from": "array_count",
+        "source": "bucket"
+      },
+      "bucket_done": {
+        "from": "array_count_where",
+        "source": "bucket",
+        "match_key": "done",
+        "match_value": true
+      }
+    },
+    "schemas": {
+      "profiles": {
+        "fields": {
+          "avatar": "text",
+          "city": "text",
+          "member_id": "text",
+          "member_name": "text",
+          "timezone": "text",
+          "weather": "map",
+          "weather_updated_at": "datetime"
+        }
+      },
+      "checkins": {
+        "fields": {
+          "avatar": "text",
+          "member_id": "text",
+          "member_name": "text",
+          "mood": "text",
+          "note": "text"
+        }
+      },
+      "bucket": {
+        "fields": {
+          "added_by_name": "text",
+          "done": "boolean",
+          "kind": "text",
+          "title": "text"
+        }
+      },
+      "visits": {
+        "fields": {
+          "date": "date",
+          "lat": "number",
+          "lon": "number",
+          "location": "text",
+          "note": "text",
+          "planned_by_name": "text",
+          "updated_at": "datetime",
+          "updated_by_name": "text"
+        }
+      },
+      "notes": {
+        "fields": {
+          "author_avatar": "text",
+          "author_name": "text",
+          "content": "text",
+          "updated_at": "datetime",
+          "updated_by_name": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "ensure_my_profile": {
+        "type": "conditional",
+        "condition": "$context.is_member",
+        "on_true": [
+          {
+            "type": "collection_upsert",
+            "collection": "profiles",
+            "match_key": "member_id",
+            "match_value": "$context.caller_id",
+            "value_source": {
+              "member_id": "$context.caller_id",
+              "member_name": "$context.caller_name",
+              "avatar": "$context.caller_avatar"
+            }
+          }
+        ],
+        "on_false": []
+      },
+      "load_profiles": {
+        "type": "collection_query",
+        "collection": "profiles",
+        "target": "profiles",
+        "order_by": "created_at",
+        "order": "asc"
+      },
+      "load_visits": {
+        "type": "collection_query",
+        "collection": "visits",
+        "target": "visits",
+        "order_by": "date",
+        "order": "asc"
+      },
+      "load_notes": {
+        "type": "collection_query",
+        "collection": "notes",
+        "target": "notes",
+        "order_by": "created_at",
+        "order": "desc"
+      },
+      "load_checkins": {
+        "type": "collection_query",
+        "collection": "checkins",
+        "target": "checkins",
+        "order_by": "created_at",
+        "order": "desc"
+      },
+      "load_bucket": {
+        "type": "collection_query",
+        "collection": "bucket",
+        "target": "bucket",
+        "order_by": "created_at",
+        "order": "desc"
+      },
+      "refresh_my_weather": {
+        "type": "conditional",
+        "condition": "$context.is_member",
+        "on_true": [
+          {
+            "type": "fetch_data",
+            "topic": "weather",
+            "target": "$local.my_weather",
+            "params": {
+              "follow_device": true
+            }
+          },
+          {
+            "type": "conditional",
+            "condition": "$local.my_weather.timezone",
+            "on_true": [
+              {
+                "type": "collection_upsert",
+                "collection": "profiles",
+                "match_key": "member_id",
+                "match_value": "$context.caller_id",
+                "value_source": {
+                  "member_id": "$context.caller_id",
+                  "member_name": "$context.caller_name",
+                  "avatar": "$context.caller_avatar",
+                  "city": "$local.my_weather.city",
+                  "timezone": "$local.my_weather.timezone",
+                  "weather": "$local.my_weather",
+                  "weather_updated_at": "$now"
+                }
+              }
+            ],
+            "on_false": []
+          }
+        ],
+        "on_false": []
+      },
+      "set_my_city": {
+        "type": "conditional",
+        "condition": "$context.is_member",
+        "on_true": [
+          {
+            "type": "update_state",
+            "target": "$local.my_geo",
+            "value_source": {}
+          },
+          {
+            "type": "fetch_data",
+            "topic": "geocode",
+            "target": "$local.my_geo",
+            "params": {
+              "query": "$action_payload.city"
+            }
+          },
+          {
+            "type": "conditional",
+            "condition": "$local.my_geo.formatted",
+            "on_true": [
+              {
+                "type": "fetch_data",
+                "topic": "weather",
+                "target": "$local.my_weather",
+                "params": {
+                  "lat": "$local.my_geo.lat",
+                  "lon": "$local.my_geo.lon",
+                  "name": "$local.my_geo.formatted"
+                }
+              },
+              {
+                "type": "conditional",
+                "condition": "$local.my_weather.timezone",
+                "on_true": [
+                  {
+                    "type": "collection_upsert",
+                    "collection": "profiles",
+                    "match_key": "member_id",
+                    "match_value": "$context.caller_id",
+                    "value_source": {
+                      "member_id": "$context.caller_id",
+                      "member_name": "$context.caller_name",
+                      "avatar": "$context.caller_avatar",
+                      "city": "$local.my_geo.formatted",
+                      "timezone": "$local.my_weather.timezone",
+                      "weather": "$local.my_weather",
+                      "weather_updated_at": "$now"
+                    }
+                  },
+                  {
+                    "type": "show_toast",
+                    "message": "Your weather and local time are live for them now.",
+                    "tone": "success"
+                  }
+                ],
+                "on_false": [
+                  {
+                    "type": "show_toast",
+                    "message": "Found the place, but its weather didn't load. Try again in a moment.",
+                    "tone": "warning"
+                  }
+                ]
+              }
+            ],
+            "on_false": [
+              {
+                "type": "show_toast",
+                "message": "Couldn't find that one – try a city and country.",
+                "tone": "warning"
+              }
+            ]
+          }
+        ],
+        "on_false": []
+      },
+      "check_in": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "checkins",
+            "value_source": {
+              "member_id": "$context.caller_id",
+              "member_name": "$context.caller_name",
+              "avatar": "$context.caller_avatar",
+              "mood": "$local.mood",
+              "note": "$local.mood_note"
+            },
+            "clear_bind": "$local.mood_note"
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "Shared – they'll see it on their home screen.",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_bucket_item": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "bucket",
+            "value_source": {
+              "title": "$local.bucket_title",
+              "kind": "$local.bucket_kind",
+              "done": false,
+              "added_by_name": "$context.caller_name"
+            },
+            "clear_bind": "$local.bucket_title"
+          },
+          {
+            "type": "show_toast",
+            "message": "On the list – one more thing to look forward to.",
+            "tone": "success"
+          }
+        ]
+      },
+      "toggle_bucket_item": {
+        "type": "collection_toggle_field",
+        "collection": "bucket",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "field": "done"
+      },
+      "delete_bucket_item": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "bucket",
+            "match_key": "id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "show_toast",
+            "message": "Off the list.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_visit": {
+        "type": "collection_insert",
+        "collection": "visits",
+        "value_source": {
+          "location": "$action_payload.location",
+          "date": "$action_payload.date",
+          "note": "$action_payload.note",
+          "lat": "$action_payload.lat",
+          "lon": "$action_payload.lon",
+          "planned_by_name": "$context.caller_name"
+        }
+      },
+      "edit_visit": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "$local.visits_record",
+            "value_source": "$action_payload"
+          },
+          {
+            "type": "navigate",
+            "screen": "edit_visit"
+          }
+        ]
+      },
+      "save_visit": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_update",
+            "collection": "visits",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "update_payload": {
+              "location": "$action_payload.location",
+              "date": "$action_payload.date",
+              "note": "$action_payload.note",
+              "lat": "$action_payload.lat",
+              "lon": "$action_payload.lon",
+              "updated_by_name": "$context.caller_name",
+              "updated_at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Visit updated.",
+            "tone": "success"
+          },
+          {
+            "type": "navigate",
+            "screen": "visits"
+          }
+        ]
+      },
+      "delete_visit": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "visits",
+            "match_key": "id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "navigate",
+            "screen": "visits"
+          }
+        ]
+      },
+      "add_note": {
+        "type": "collection_insert",
+        "collection": "notes",
+        "value_source": {
+          "content": "$action_payload.content",
+          "author_name": "$context.caller_name",
+          "author_avatar": "$context.caller_avatar"
+        }
+      },
+      "edit_note": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "$local.notes_record",
+            "value_source": "$action_payload"
+          },
+          {
+            "type": "navigate",
+            "screen": "edit_note"
+          }
+        ]
+      },
+      "save_note": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_update",
+            "collection": "notes",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "update_payload": {
+              "content": "$action_payload.content",
+              "updated_by_name": "$context.caller_name",
+              "updated_at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Note updated.",
+            "tone": "success"
+          },
+          {
+            "type": "navigate",
+            "screen": "home"
+          }
+        ]
+      },
+      "delete_note": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "notes",
+            "match_key": "id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "navigate",
+            "screen": "home"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_visits": {
+        "type": "navigate",
+        "screen": "visits",
+        "open_to": "everyone"
+      },
+      "nav_to_bucket": {
+        "type": "navigate",
+        "screen": "bucket",
+        "open_to": "everyone"
+      },
+      "nav_to_profile": {
+        "type": "navigate",
+        "screen": "profile",
+        "open_to": "everyone"
+      }
+    },
+    "on_mount": [
+      "ensure_my_profile",
+      "load_profiles",
+      "load_visits",
+      "load_notes",
+      "load_checkins",
+      "load_bucket",
+      "refresh_my_weather",
+      "load_memories"
+    ],
+    "initial_screen": "home",
+    "pulse": "$state.past_visit_count visits together · $state.bucket_done off the list",
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "section",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Our space"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.event_name",
+                "bind": "$state.event_name",
+                "variant": "display",
+                "placeholder": "Name this, however you like"
+              },
+              {
+                "type": "Text",
+                "size": "lg",
+                "content": "Welcome back, $context.caller_name. Plans, notes, moods, weather and time – all in one place while you're apart."
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Visits",
+                "icon": "calendar",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_visits"
+              },
+              {
+                "type": "Button",
+                "label": "Our list",
+                "icon": "list",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_bucket"
+              },
+              {
+                "type": "Button",
+                "label": "My place",
+                "icon": "location",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_profile"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Next up",
+            "title": "Your next visit",
+            "children": [
+              {
+                "type": "Countdown",
+                "to": "$state.next_visit.date",
+                "label": "days until you're together",
+                "visible_when": "$state.next_visit.id"
+              },
+              {
+                "type": "HeroCard",
+                "title": "$state.next_visit.location",
+                "subtitle": "$state.next_visit.date | date:long",
+                "eyebrow": "Booked in",
+                "tone": "accent",
+                "visible_when": "$state.next_visit.id"
+              },
+              {
+                "type": "EmptyState",
+                "icon": "calendar",
+                "title": "Plan the next hello",
+                "subtitle": "Add a trip under Visits and you'll both have something to count down to.",
+                "empty_when": "$state.next_visit.id"
+              }
+            ]
+          },
+          {
+            "type": "StatRow",
+            "items": [
+              {
+                "label": "Visits planned",
+                "icon": "calendar",
+                "source": "$state.visits"
+              },
+              {
+                "label": "Times together",
+                "icon": "heart",
+                "value": "$state.past_visit_count"
+              },
+              {
+                "label": "Notes left",
+                "icon": "journal",
+                "source": "$state.notes"
+              },
+              {
+                "label": "List done",
+                "icon": "check",
+                "tone": "success",
+                "value": "$state.bucket_done"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where you are",
+            "title": "Your side",
+            "children": [
+              {
+                "type": "WeatherCard",
+                "data_source": "$state.my_profile.weather"
+              },
+              {
+                "type": "LocalTime",
+                "data_source": "$state.my_profile.weather",
+                "label": "Your local time",
+                "tone": "accent"
+              },
+              {
+                "type": "EmptyState",
+                "icon": "pin",
+                "title": "Set where you are",
+                "subtitle": "Open My place and pick a city (or use this device) so they can see your weather and time.",
+                "empty_when": "$state.my_profile.weather.city"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where they are",
+            "title": "$state.partner_profile.member_name's side",
+            "children": [
+              {
+                "type": "WeatherCard",
+                "data_source": "$state.partner_profile.weather",
+                "visible_when": "$state.partner_profile.weather.city"
+              },
+              {
+                "type": "LocalTime",
+                "data_source": "$state.partner_profile.weather",
+                "label": "Their local time",
+                "tone": "accent",
+                "visible_when": "$state.partner_profile.weather.timezone"
+              },
+              {
+                "type": "EmptyState",
+                "icon": "pin",
+                "title": "They haven't set their place yet",
+                "subtitle": "Their weather and local time appear the moment they choose a city on their own My place tab.",
+                "empty_when": "$state.partner_profile.weather.city",
+                "visible_when": "$state.partner_profile.member_id"
+              },
+              {
+                "type": "EmptyState",
+                "icon": "mail",
+                "title": "Waiting on the other half",
+                "subtitle": "Send them the link with the Share button – their side fills in as soon as they join.",
+                "empty_when": "$state.partner_profile.member_id"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "How are you today?",
+            "title": "Share today's mood",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "SegmentedControl",
+                    "bind": "$local.mood",
+                    "options": [
+                      {
+                        "value": "🥰",
+                        "label": "🥰"
+                      },
+                      {
+                        "value": "😊",
+                        "label": "😊"
+                      },
+                      {
+                        "value": "😴",
+                        "label": "😴"
+                      },
+                      {
+                        "value": "😢",
+                        "label": "😢"
+                      },
+                      {
+                        "value": "😤",
+                        "label": "😤"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.mood_note",
+                    "placeholder": "A line about your day (optional)"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Check in",
+                    "icon": "heart",
+                    "variant": "primary",
+                    "full_width": true,
+                    "action_id": "check_in"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "visible_when": "$state.my_latest_checkin.id",
+                    "content": "You last checked in $state.my_latest_checkin.created_at | relative_time"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Their day",
+            "title": "How they're doing",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "content": "$state.partner_latest_checkin.mood",
+                    "visible_when": "$state.partner_latest_checkin.id"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$state.partner_latest_checkin.note",
+                    "visible_when": "$state.partner_latest_checkin.note"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "visible_when": "$state.partner_latest_checkin.id",
+                    "content": "checked in $state.partner_latest_checkin.created_at | relative_time"
+                  },
+                  {
+                    "type": "EmptyState",
+                    "icon": "🫶",
+                    "title": "No check-in from them yet",
+                    "subtitle": "Their latest mood shows up here the moment they share it.",
+                    "empty_when": "$state.partner_latest_checkin.id"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "For you",
+            "title": "Shared notes",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Little things you want the other person to find."
+              },
+              {
+                "type": "Accordion",
+                "title": "➕ Leave a note",
+                "children": [
+                  {
+                    "type": "CollectionForm",
+                    "collection": "notes",
+                    "submit_action": "add_note",
+                    "submit_label": "Post note",
+                    "reset_on_submit": true,
+                    "fields": [
+                      {
+                        "key": "content",
+                        "label": "Your note",
+                        "type": "textarea",
+                        "required": true,
+                        "placeholder": "Write something for them…"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.notes",
+                "sort": {
+                  "by": "created_at",
+                  "order": "desc"
+                },
+                "iterator": "note",
+                "gap": "snug",
+                "empty": {
+                  "icon": "mail",
+                  "title": "No notes yet",
+                  "subtitle": "Open Leave a note above and write the first one."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "$note.author_avatar",
+                  "title": "$note.content",
+                  "subtitle": "$note.author_name",
+                  "meta": "$note.created_at | relative_time",
+                  "tone": "accent",
+                  "actions": [
+                    {
+                      "label": "Edit",
+                      "icon": "edit",
+                      "action_id": "edit_note",
+                      "action_payload": "$note"
+                    },
+                    {
+                      "label": "Delete",
+                      "icon": "trash",
+                      "action_id": "delete_note",
+                      "action_payload": "$note.id",
+                      "tone": "danger",
+                      "confirm": "Delete this note for both of you?"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name this, however you like",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The visits",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Every time you actually got to be in the same place.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Timeline",
+                "data_source": "$state.visits",
+                "title": "location",
+                "subtitle": "note",
+                "time_field": "date"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "And what they looked like.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "visits": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "The plan",
+            "title": "Visits",
+            "subtitle": "Either of you can add or change a trip. Once its date passes it moves into the memory lane."
+          },
+          {
+            "type": "Accordion",
+            "title": "➕ Plan a visit",
+            "children": [
+              {
+                "type": "CollectionForm",
+                "collection": "visits",
+                "submit_action": "add_visit",
+                "submit_label": "Add visit",
+                "reset_on_submit": true,
+                "fields": [
+                  {
+                    "key": "location",
+                    "label": "Where are you meeting?",
+                    "type": "place",
+                    "required": true,
+                    "placeholder": "City or place",
+                    "lat_field": "lat",
+                    "lon_field": "lon"
+                  },
+                  {
+                    "key": "date",
+                    "label": "Arrival date",
+                    "type": "date",
+                    "required": true
+                  },
+                  {
+                    "key": "note",
+                    "label": "Plan notes",
+                    "type": "textarea",
+                    "placeholder": "Flights, ideas, details…"
+                  },
+                  {
+                    "key": "lat",
+                    "type": "number",
+                    "hidden": true
+                  },
+                  {
+                    "key": "lon",
+                    "type": "number",
+                    "hidden": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Coming up",
+            "title": "Planned visits",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.sorted_upcoming_visits",
+                "iterator": "visit",
+                "gap": "snug",
+                "empty": {
+                  "icon": "calendar",
+                  "title": "Nothing booked yet",
+                  "subtitle": "Open Plan a visit above and give the countdown something to run on."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "plane",
+                  "title": "$visit.location",
+                  "subtitle": "$visit.date | date:long",
+                  "meta": "$visit.note",
+                  "trailing_badge": "$visit.planned_by_name",
+                  "tone": "accent",
+                  "actions": [
+                    {
+                      "label": "Edit",
+                      "icon": "edit",
+                      "action_id": "edit_visit",
+                      "action_payload": "$visit"
+                    },
+                    {
+                      "label": "Delete",
+                      "icon": "trash",
+                      "action_id": "delete_visit",
+                      "action_payload": "$visit.id",
+                      "tone": "danger",
+                      "confirm": "Delete this visit for both of you?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Memory lane",
+            "title": "Visits you've already had",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.past_visits",
+                "sort": {
+                  "by": "date",
+                  "order": "desc"
+                },
+                "iterator": "mem",
+                "gap": "snug",
+                "empty": {
+                  "icon": "book",
+                  "title": "No memories yet",
+                  "subtitle": "Once a visit's date passes it lands here – your story so far."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "heart",
+                  "title": "$mem.location",
+                  "subtitle": "$mem.date | date:medium",
+                  "meta": "$mem.note",
+                  "tone": "accent",
+                  "actions": [
+                    {
+                      "label": "Edit",
+                      "icon": "edit",
+                      "action_id": "edit_visit",
+                      "action_payload": "$mem"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit_visit": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Visits",
+            "title": "Edit this visit",
+            "subtitle": "Changes show up for both of you straight away.",
+            "back": true
+          },
+          {
+            "type": "CollectionForm",
+            "collection": "visits",
+            "record": "$local.visits_record",
+            "submit_action": "save_visit",
+            "submit_label": "Save changes",
+            "delete_action": "delete_visit",
+            "delete_label": "Delete visit",
+            "fields": [
+              {
+                "key": "location",
+                "label": "Location",
+                "type": "place",
+                "required": true,
+                "lat_field": "lat",
+                "lon_field": "lon",
+                "placeholder": "City or place"
+              },
+              {
+                "key": "date",
+                "label": "Arrival date",
+                "type": "date",
+                "required": true
+              },
+              {
+                "key": "note",
+                "label": "Plan notes",
+                "type": "textarea"
+              },
+              {
+                "key": "lat",
+                "type": "number",
+                "hidden": true
+              },
+              {
+                "key": "lon",
+                "type": "number",
+                "hidden": true
+              }
+            ]
+          }
+        ]
+      },
+      "edit_note": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Notes",
+            "title": "Edit this note",
+            "back": true
+          },
+          {
+            "type": "CollectionForm",
+            "collection": "notes",
+            "record": "$local.notes_record",
+            "submit_action": "save_note",
+            "submit_label": "Save changes",
+            "delete_action": "delete_note",
+            "delete_label": "Delete note",
+            "fields": [
+              {
+                "key": "content",
+                "label": "Note",
+                "type": "textarea",
+                "required": true
+              }
+            ]
+          }
+        ]
+      },
+      "bucket": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Someday soon",
+            "title": "Our list",
+            "subtitle": "$state.bucket_done of $state.bucket_total done – things to watch, eat, do and go and see."
+          },
+          {
+            "type": "ProgressBar",
+            "value": "$state.bucket_done",
+            "max": "$state.bucket_total",
+            "tone": "accent",
+            "size": "lg"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The list",
+            "title": "Everything you've promised each other",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.bucket",
+                "iterator": "bk",
+                "gap": "tight",
+                "filter": {
+                  "key": "kind"
+                },
+                "swipe_action": "delete_bucket_item",
+                "empty": {
+                  "icon": "star",
+                  "title": "Nothing on the list yet",
+                  "subtitle": "Open Add something below and name the first thing you'll do together."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$bk.title",
+                  "subtitle": "$bk.kind · added by $bk.added_by_name",
+                  "checkable": true,
+                  "checked": "$bk.done",
+                  "check_action": "toggle_bucket_item",
+                  "action_payload": "$bk.id",
+                  "actions": [
+                    {
+                      "action_id": "delete_bucket_item",
+                      "action_payload": "$bk.id",
+                      "icon": "trash",
+                      "label": "Delete",
+                      "tone": "danger",
+                      "confirm": "Take this off your list?"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Accordion",
+                "title": "➕ Add something",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.bucket_title",
+                    "label": "What is it?",
+                    "placeholder": "e.g. Finish the series we started…"
+                  },
+                  {
+                    "type": "SegmentedControl",
+                    "bind": "$local.bucket_kind",
+                    "options": [
+                      {
+                        "value": "Watch",
+                        "label": "🎬 Watch"
+                      },
+                      {
+                        "value": "Do",
+                        "label": "🎯 Do"
+                      },
+                      {
+                        "value": "Eat",
+                        "label": "🍜 Eat"
+                      },
+                      {
+                        "value": "Go",
+                        "label": "✈️ Go"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add to our list",
+                    "icon": "plus",
+                    "variant": "primary",
+                    "action_id": "add_bucket_item",
+                    "requires": [
+                      "$local.bucket_title"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Lately",
+            "title": "Your mood mix",
+            "children": [
+              {
+                "type": "Chart",
+                "variant": "donut",
+                "source": "$state.checkins",
+                "group_by": "mood",
+                "height": 220,
+                "empty": {
+                  "icon": "smile",
+                  "title": "No check-ins yet",
+                  "subtitle": "Every mood you share builds this picture."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "profile": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Just for you",
+            "title": "My place",
+            "subtitle": "You decide which city, weather and local time the other person sees."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Fastest way",
+            "title": "Use this device",
+            "children": [
+              {
+                "type": "Text",
+                "tone": "muted",
+                "size": "sm",
+                "content": "Reads your current location and updates your side of the home screen."
+              },
+              {
+                "type": "Button",
+                "label": "Refresh my weather and time",
+                "icon": "location",
+                "variant": "primary",
+                "action_id": "refresh_my_weather"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Or pin it",
+            "title": "Choose a city instead",
+            "children": [
+              {
+                "type": "Form",
+                "action_id": "set_my_city",
+                "submit_label": "Use this city",
+                "fields": [
+                  {
+                    "key": "city",
+                    "label": "City",
+                    "type": "place",
+                    "required": true,
+                    "placeholder": "e.g. Athens, Greece"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "What they see",
+            "title": "Your side, right now",
+            "children": [
+              {
+                "type": "WeatherCard",
+                "data_source": "$state.my_profile.weather"
+              },
+              {
+                "type": "LocalTime",
+                "data_source": "$state.my_profile.weather",
+                "label": "Your local time",
+                "tone": "accent"
+              },
+              {
+                "type": "EmptyState",
+                "icon": "pin",
+                "title": "Nothing set yet",
+                "subtitle": "Use either option above and your weather and time appear here – and on their home screen.",
+                "empty_when": "$state.my_profile.weather.city"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "long-distance-manager",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M0 40 Q30 24 60 40 T120 40\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.4\"/><path d=\"M0 80 Q30 64 60 80 T120 80\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.34\"/><path d=\"M0 110 Q30 94 60 110 T120 110\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.16\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(0 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(45 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(90 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(135 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(180 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(225 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(270 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(315 50 50)\"/><circle cx=\"50\" cy=\"50\" r=\"9\" fill=\"ink\" fill-opacity=\"0.22\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(0 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(45 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(90 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(135 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(180 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(225 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(270 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(315 150 50)\"/><circle cx=\"150\" cy=\"50\" r=\"9\" fill=\"ink\" fill-opacity=\"0.22\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "voice_notes",
+      "song_of_the_moment",
+      "reminders"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "asks.ask": "A little question on {title} – can you answer “{question}” on the event?",
+    "invite.email.intro": "{host} made {title} for the two of you – {date_and_time} {place}. No account needed – tap below to join.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} keep {event} close between visits."
+  }
+}

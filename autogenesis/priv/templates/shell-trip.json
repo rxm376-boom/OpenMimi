@@ -1,0 +1,667 @@
+{
+  "slug": "shell-trip",
+  "title": "Trip",
+  "icon": "🧳",
+  "category": "trip",
+  "subject_model": "open_guests",
+  "description": "The platform's starting page for a trip: the band, a day-by-day route seeded off the event date, a packing list people claim, and the RSVP. ONE-PASS shell – cloned by the create path, never offered in the gallery.",
+  "copy_slots": [
+    "event_name",
+    "pitch"
+  ],
+  "tags": [
+    "shell"
+  ],
+  "ast": {
+    "initial_screen": "home",
+    "vibe": "coastal-air",
+    "local": {
+      "new_stop": "",
+      "new_date": "",
+      "new_address": "",
+      "new_item": ""
+    },
+    "state": {
+      "event_name": "The trip",
+      "pitch": "Say if you're coming, and claim what you can carry.",
+      "headcount": 0,
+      "stops": [
+        {
+          "id": "out",
+          "name": "Heading out",
+          "date": "$event_date",
+          "address": ""
+        },
+        {
+          "id": "there",
+          "name": "The middle of it",
+          "date": "$event_date+1d",
+          "address": ""
+        },
+        {
+          "id": "back",
+          "name": "Heading back",
+          "date": "$event_date+2d",
+          "address": ""
+        }
+      ],
+      "packing": [
+        {
+          "id": "p1",
+          "item": "Something to sleep in",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        {
+          "id": "p2",
+          "item": "Food for the first night",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        {
+          "id": "p3",
+          "item": "A speaker",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        }
+      ],
+      "shelf": []
+    },
+    "agenda": {
+      "source": "stops",
+      "at": "date",
+      "title": "name",
+      "detail": "address"
+    },
+    "claims": {
+      "source": "packing",
+      "item": "item",
+      "holder": "claimed_by_name",
+      "holder_key": "claimed_by"
+    },
+    "derived_keys": {
+      "pack_total": {
+        "from": "array_count",
+        "source": "packing"
+      },
+      "trip_files": {
+        "from": "array_filter",
+        "source": "shelf",
+        "match_key": "kind",
+        "match_value": "file"
+      }
+    },
+    "pulse": "$state.pack_total things on the packing list",
+    "actions": {
+      "claim_pack": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "packing",
+            "match": {
+              "id": "$action_payload",
+              "claimed_by_name": ""
+            },
+            "update_payload": {
+              "claimed_by": "$context.caller_id",
+              "claimed_by_name": "$context.caller_name"
+            }
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "$context.caller_name took one on."
+          },
+          {
+            "type": "show_toast",
+            "message": "Yours to bring.",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_pack": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "packing",
+            "match_value": "$action_payload",
+            "own_only": true,
+            "own_field": "claimed_by",
+            "update_payload": {
+              "claimed_by": "",
+              "claimed_by_name": ""
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Back on the list.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_stop": {
+        "type": "array_push",
+        "target": "stops",
+        "host_only": true,
+        "clear_bind": [
+          "$local.new_stop",
+          "$local.new_date",
+          "$local.new_address"
+        ],
+        "toast": "Added to the route",
+        "value_source": {
+          "id": "$generate_id",
+          "name": "$local.new_stop",
+          "date": "$local.new_date",
+          "address": "$local.new_address"
+        }
+      },
+      "remove_stop": {
+        "type": "array_remove",
+        "target": "stops",
+        "host_only": true,
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "add_pack": {
+        "type": "array_push",
+        "target": "packing",
+        "host_only": true,
+        "clear_bind": [
+          "$local.new_item"
+        ],
+        "toast": "On the packing list",
+        "value_source": {
+          "id": "$generate_id",
+          "item": "$local.new_item",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        }
+      },
+      "remove_pack": {
+        "type": "array_remove",
+        "target": "packing",
+        "host_only": true,
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "load_shelf": {
+        "type": "collection_query",
+        "collection": "shelf",
+        "target": "shelf",
+        "open_to": "everyone"
+      },
+      "add_file": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "shelf",
+            "value_source": {
+              "url": "$local.handout_url",
+              "kind": "file",
+              "name": "$local.handout_name",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.handout_url",
+              "$local.handout_name"
+            ]
+          },
+          {
+            "type": "collection_query",
+            "collection": "shelf",
+            "target": "shelf",
+            "open_to": "everyone"
+          },
+          {
+            "type": "show_toast",
+            "message": "Kept.",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "surface",
+            "pad_y": "section",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "start",
+                "children": [
+                  {
+                    "type": "Match",
+                    "value": "$context.event.phase",
+                    "cases": {
+                      "during": {
+                        "type": "Flex",
+                        "direction": "column",
+                        "align": "start",
+                        "children": [
+                          {
+                            "type": "Overline",
+                            "align": "left",
+                            "tone": "neutral",
+                            "content": "We're away",
+                            "visible_when": "$context.event.date"
+                          },
+                          {
+                            "type": "Overline",
+                            "align": "left",
+                            "tone": "neutral",
+                            "content": "The trip",
+                            "hidden_when": "$context.event.date"
+                          }
+                        ]
+                      },
+                      "after": {
+                        "type": "Overline",
+                        "align": "left",
+                        "tone": "neutral",
+                        "content": "Home again"
+                      }
+                    },
+                    "default": {
+                      "type": "Overline",
+                      "align": "left",
+                      "tone": "neutral",
+                      "content": "The trip"
+                    }
+                  },
+                  {
+                    "type": "EditInline",
+                    "variant": "display",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the trip",
+                    "align": "left"
+                  },
+                  {
+                    "type": "EditInline",
+                    "multiline": true,
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line from the host…",
+                    "align": "left"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "left",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "left",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "tone": "neutral",
+                    "label": "until we go",
+                    "visible_when": "$context.event.date",
+                    "align": "left"
+                  },
+                  {
+                    "type": "Rsvp",
+                    "title": "Are you coming?",
+                    "headcount_target": "headcount",
+                    "note_label": "Anything the host should know?",
+                    "empty": "Nobody has answered yet – be the first.",
+                    "show_list": true,
+                    "preset": "compact"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Edit the route",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "type": "Section",
+            "role": "schedule",
+            "eyebrow": "The route",
+            "title": "Day by day",
+            "children": [
+              {
+                "type": "List",
+                "gap": "tight",
+                "iterator": "s",
+                "data_source": "$state.stops",
+                "sort": {
+                  "by": "date",
+                  "order": "asc"
+                },
+                "empty": {
+                  "icon": "map",
+                  "title": "The route is on its way",
+                  "subtitle": "Day by day, it lands here."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "map",
+                  "title": "$s.name",
+                  "subtitle": "$s.date | date:long",
+                  "trailing": "$s.address"
+                }
+              }
+            ],
+            "treatment": "accent"
+          },
+          {
+            "type": "Section",
+            "role": "stuff",
+            "eyebrow": "Packing",
+            "title": "Who is bringing what",
+            "children": [
+              {
+                "type": "List",
+                "gap": "tight",
+                "iterator": "p",
+                "data_source": "$state.packing",
+                "empty": {
+                  "icon": "plus",
+                  "title": "Nothing on the list yet",
+                  "subtitle": "Add what the trip needs with Edit the route – guests see it the moment it has something."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "plus",
+                  "title": "$p.item",
+                  "trailing": "$p.claimed_by_name",
+                  "actions": [
+                    {
+                      "action_id": "claim_pack",
+                      "action_payload": "$p.id",
+                      "icon": "check_circle",
+                      "label": "I will do this",
+                      "visible_when": "$p.claimed_by_name == ''"
+                    },
+                    {
+                      "action_id": "unclaim_pack",
+                      "action_payload": "$p.id",
+                      "icon": "close",
+                      "label": "Not me after all",
+                      "tone": "danger",
+                      "own_only": true,
+                      "own_field": "claimed_by"
+                    }
+                  ]
+                }
+              }
+            ],
+            "visible_when": "$state.packing || $context.is_host",
+            "treatment": "paper"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Thanks for coming along"
+                  },
+                  {
+                    "type": "EditInline",
+                    "variant": "display",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the trip",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The trip, in order",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Every stop, the way it ran.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoDrop"
+              },
+              {
+                "type": "Timeline",
+                "data_source": "$state.stops",
+                "title": "name",
+                "subtitle": "address",
+                "time_field": "date"
+              },
+              {
+                "type": "Text",
+                "content": "And the pictures, wherever they were taken.",
+                "tone": "muted"
+              },
+              {
+                "type": "AttachmentList",
+                "data_source": "$state.trip_files",
+                "empty": {
+                  "icon": "folder",
+                  "title": "Nothing filed yet",
+                  "subtitle": "Tickets, the booking, the receipt somebody needs back."
+                }
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.handout_name",
+                "placeholder": "What is it? (e.g. Hotel receipt)"
+              },
+              {
+                "type": "FileInput",
+                "accept": "file",
+                "bind": "$local.handout_url",
+                "label": "Add a file"
+              },
+              {
+                "type": "Button",
+                "label": "Keep it",
+                "variant": "secondary",
+                "action_id": "add_file",
+                "visible_when": "$local.handout_url"
+              }
+            ],
+            "treatment": "paper"
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Host tools",
+            "title": "The route",
+            "subtitle": "The route, and what everyone is carrying."
+          },
+          {
+            "type": "Section",
+            "role": "schedule",
+            "eyebrow": "The route",
+            "title": "Add a day",
+            "children": [
+              {
+                "type": "TextInput",
+                "bind": "$local.new_stop",
+                "label": "What happens",
+                "placeholder": "Heading out"
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.new_date",
+                "label": "Which day",
+                "placeholder": "2026-10-02"
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.new_address",
+                "label": "Where",
+                "placeholder": "Optional"
+              },
+              {
+                "type": "Button",
+                "label": "Add to the route",
+                "variant": "primary",
+                "action_id": "add_stop"
+              },
+              {
+                "type": "List",
+                "gap": "tight",
+                "iterator": "ms",
+                "data_source": "$state.stops",
+                "empty": {
+                  "icon": "map",
+                  "title": "No route yet",
+                  "subtitle": "Add the first day above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$ms.name",
+                  "subtitle": "$ms.date | date:long",
+                  "actions": [
+                    {
+                      "action_id": "remove_stop",
+                      "action_payload": "$ms.id",
+                      "icon": "close",
+                      "label": "Off the route",
+                      "tone": "danger",
+                      "confirm": "Remove this day?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "stuff",
+            "eyebrow": "Packing",
+            "title": "What to ask for",
+            "children": [
+              {
+                "type": "TextInput",
+                "bind": "$local.new_item",
+                "label": "Add something",
+                "placeholder": "A tent, a cooler…"
+              },
+              {
+                "type": "Button",
+                "label": "Add",
+                "variant": "primary",
+                "action_id": "add_pack"
+              },
+              {
+                "type": "List",
+                "gap": "tight",
+                "iterator": "mp",
+                "data_source": "$state.packing",
+                "empty": {
+                  "icon": "plus",
+                  "title": "Nothing yet",
+                  "subtitle": "Add the first thing above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$mp.item",
+                  "subtitle": "$mp.claimed_by_name",
+                  "actions": [
+                    {
+                      "action_id": "remove_pack",
+                      "action_payload": "$mp.id",
+                      "icon": "close",
+                      "label": "Off the list",
+                      "tone": "danger",
+                      "confirm": "Remove it?"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "shelf": {
+        "fields": {
+          "url": "image",
+          "kind": "text",
+          "name": "text",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_shelf"
+    ],
+    "theme": {
+      "heading_font": "Space Grotesk",
+      "body_font": "DM Sans"
+    }
+  }
+}

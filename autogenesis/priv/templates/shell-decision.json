@@ -1,0 +1,491 @@
+{
+  "slug": "shell-decision",
+  "title": "Decision",
+  "icon": "🗳️",
+  "category": "decision",
+  "lifecycle": "tbd",
+  "subject_model": "open_guests",
+  "description": "The platform's starting page for an occasion whose day is still being picked: the band, days on the table for everyone to vote on, and the RSVP. Seeded a week or two out so the days are real and editable. ONE-PASS shell – cloned by the create path, never offered in the gallery.",
+  "copy_slots": [
+    "event_name",
+    "pitch"
+  ],
+  "tags": [
+    "shell"
+  ],
+  "ast": {
+    "initial_screen": "home",
+    "vibe": "soft-slate",
+    "on_mount": [
+      "load_votes",
+      "load_shelf"
+    ],
+    "local": {
+      "new_date": ""
+    },
+    "state": {
+      "event_name": "Still picking a day",
+      "pitch": "Say which of these work for you. Once it is clear, the host locks one in.",
+      "headcount": 0,
+      "candidate_dates": [
+        "$today+7d",
+        "$today+8d",
+        "$today+14d"
+      ],
+      "date_votes": [],
+      "shelf": []
+    },
+    "schemas": {
+      "date_votes": {
+        "fields": {
+          "date": "text",
+          "name": "text",
+          "user_id": "text"
+        }
+      },
+      "shelf": {
+        "fields": {
+          "url": "image",
+          "kind": "text",
+          "name": "text",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {
+      "vote_count": {
+        "from": "array_count",
+        "source": "date_votes"
+      },
+      "outcome_files": {
+        "from": "array_filter",
+        "source": "shelf",
+        "match_key": "kind",
+        "match_value": "file"
+      }
+    },
+    "pulse": "$state.vote_count votes on the day",
+    "actions": {
+      "load_votes": {
+        "type": "collection_query",
+        "collection": "date_votes",
+        "target": "date_votes",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "add_date": {
+        "type": "array_push",
+        "target": "candidate_dates",
+        "host_only": true,
+        "clear_bind": "$local.new_date",
+        "toast": "On the table",
+        "value_source": "$local.new_date"
+      },
+      "remove_date": {
+        "type": "array_remove",
+        "target": "candidate_dates",
+        "host_only": true,
+        "match_value": "$action_payload"
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "load_shelf": {
+        "type": "collection_query",
+        "collection": "shelf",
+        "target": "shelf",
+        "open_to": "everyone"
+      },
+      "add_file": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "shelf",
+            "value_source": {
+              "url": "$local.handout_url",
+              "kind": "file",
+              "name": "$local.handout_name",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.handout_url",
+              "$local.handout_name"
+            ]
+          },
+          {
+            "type": "collection_query",
+            "collection": "shelf",
+            "target": "shelf",
+            "open_to": "everyone"
+          },
+          {
+            "type": "show_toast",
+            "message": "Kept.",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent-soft",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "start",
+                "children": [
+                  {
+                    "type": "Match",
+                    "value": "$context.event.lifecycle",
+                    "cases": {
+                      "tbd": {
+                        "type": "Overline",
+                        "align": "left",
+                        "tone": "neutral",
+                        "content": "Picking a day"
+                      }
+                    },
+                    "default": {
+                      "type": "Match",
+                      "value": "$context.event.phase",
+                      "cases": {
+                        "during": {
+                          "type": "Flex",
+                          "direction": "column",
+                          "align": "start",
+                          "children": [
+                            {
+                              "type": "Overline",
+                              "align": "left",
+                              "tone": "neutral",
+                              "content": "It's today",
+                              "visible_when": "$context.event.date"
+                            },
+                            {
+                              "type": "Overline",
+                              "align": "left",
+                              "tone": "neutral",
+                              "content": "The day is set",
+                              "hidden_when": "$context.event.date"
+                            }
+                          ]
+                        },
+                        "after": {
+                          "type": "Overline",
+                          "align": "left",
+                          "tone": "neutral",
+                          "content": "Thanks for coming"
+                        }
+                      },
+                      "default": {
+                        "type": "Overline",
+                        "align": "left",
+                        "tone": "neutral",
+                        "content": "The day is set"
+                      }
+                    }
+                  },
+                  {
+                    "type": "EditInline",
+                    "variant": "display",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the occasion",
+                    "align": "left"
+                  },
+                  {
+                    "type": "EditInline",
+                    "multiline": true,
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line from the host…",
+                    "align": "left"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "left",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "left",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  },
+                  {
+                    "type": "Rsvp",
+                    "title": "Are you in, whenever it lands?",
+                    "headcount_target": "headcount",
+                    "note_label": "Anything the host should know?",
+                    "empty": "Nobody has answered yet – be the first.",
+                    "show_list": true,
+                    "preset": "compact"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Edit the options",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "type": "Section",
+            "role": "schedule",
+            "eyebrow": "The day",
+            "title": "Which of these work?",
+            "children": [
+              {
+                "type": "DatePoll",
+                "collection": "date_votes",
+                "date_target": "event_date",
+                "options": "$state.candidate_dates",
+                "title": "Days on the table",
+                "empty": {
+                  "icon": "calendar",
+                  "title": "Days to vote on are coming",
+                  "subtitle": "Once they're up, pick every one that works for you."
+                }
+              }
+            ],
+            "treatment": "accent"
+          },
+          {
+            "type": "Section",
+            "role": "location",
+            "eyebrow": "Day of",
+            "title": "When and where",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "When",
+                    "value": "$context.event.when"
+                  },
+                  {
+                    "label": "Where",
+                    "value": "$context.event.venue"
+                  },
+                  {
+                    "label": "Per person",
+                    "value": "$context.event.cost | currency"
+                  },
+                  {
+                    "label": "Getting in",
+                    "value": "$context.event.arrival_note"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.locked_line",
+                "visible_when": "$context.event.locked_line"
+              },
+              {
+                "type": "Map",
+                "height": 220,
+                "markers": "$context.event.markers",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "The place is still being decided.",
+                "hidden_when": "$context.event.venue"
+              }
+            ],
+            "treatment": "paper"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Thanks for weighing in"
+                  },
+                  {
+                    "type": "EditInline",
+                    "variant": "display",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the occasion",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "What we decided",
+            "role": "memories",
+            "children": [
+              {
+                "type": "PhotoDrop"
+              },
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "We settled on",
+                    "value": "$context.event.when"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "content": "How it turned out.",
+                "tone": "muted"
+              },
+              {
+                "type": "AttachmentList",
+                "data_source": "$state.outcome_files",
+                "empty": {
+                  "icon": "folder",
+                  "title": "Nothing kept yet",
+                  "subtitle": "Anything that came out of it and is worth keeping."
+                }
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.handout_name",
+                "placeholder": "What is it? (e.g. The write-up)"
+              },
+              {
+                "type": "FileInput",
+                "accept": "file",
+                "bind": "$local.handout_url",
+                "label": "Add a file"
+              },
+              {
+                "type": "Button",
+                "label": "Keep it",
+                "variant": "secondary",
+                "action_id": "add_file",
+                "visible_when": "$local.handout_url"
+              }
+            ],
+            "treatment": "paper"
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Host tools",
+            "title": "The options",
+            "subtitle": "The days on the table. Lock one in from the poll when it is clear."
+          },
+          {
+            "type": "Section",
+            "role": "schedule",
+            "eyebrow": "The day",
+            "title": "Put a day forward",
+            "children": [
+              {
+                "type": "TextInput",
+                "bind": "$local.new_date",
+                "label": "Which day",
+                "placeholder": "2026-10-02"
+              },
+              {
+                "type": "Button",
+                "label": "Add it",
+                "variant": "primary",
+                "action_id": "add_date"
+              },
+              {
+                "type": "List",
+                "gap": "tight",
+                "iterator": "cd",
+                "data_source": "$state.candidate_dates",
+                "empty": {
+                  "icon": "calendar",
+                  "title": "No days on the table",
+                  "subtitle": "Put the first one forward above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "calendar",
+                  "title": "$cd | date:long",
+                  "actions": [
+                    {
+                      "action_id": "remove_date",
+                      "action_payload": "$cd",
+                      "icon": "close",
+                      "label": "Off the table",
+                      "tone": "danger",
+                      "confirm": "Take this day off the table?"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "theme": {
+      "heading_font": "Bricolage Grotesque",
+      "body_font": "DM Sans"
+    }
+  }
+}

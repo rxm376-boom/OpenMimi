@@ -1,0 +1,1131 @@
+{
+  "slug": "family-grocery-list",
+  "subject_model": "own_devices",
+  "title": "The Big Shop",
+  "icon": "🛒",
+  "category": "gathering",
+  "description": "The shop for the big day – Thanksgiving dinner, the cabin weekend, the birthday party – planned on one link with a countdown to the day itself. The host writes the menu and the list, everyone claims what they're grabbing (\"I've got the turkey\"), and each item flips to bought or unavailable with a tap as the trip happens. Items group by aisle and store so one run covers it, and a budget bar tracks what's been spent against the target. Nobody buys two turkeys and nobody forgets the cranberries.",
+  "tags": [
+    "big shop",
+    "thanksgiving",
+    "holiday dinner",
+    "party shopping",
+    "cabin weekend",
+    "potluck",
+    "claim",
+    "grocery",
+    "groceries",
+    "shopping list",
+    "list",
+    "budget",
+    "menu",
+    "dishes",
+    "family",
+    "household",
+    "store",
+    "aisle",
+    "errands",
+    "shared",
+    "supplies"
+  ],
+  "ast": {
+    "vibe": "forest-lodge",
+    "theme": {"heading_font": "Caveat", "body_font": "Lato"},
+    "state": {
+      "event_name": "Thanksgiving dinner",
+      "host_note": "Doors at four, we eat at six. Here's the menu and everything it needs – claim what you can grab and tick it off at the shop.",
+      "budget": 250,
+      "categories": [
+        "Produce",
+        "Dairy",
+        "Meat & Seafood",
+        "Bakery",
+        "Pantry",
+        "Beverages",
+        "Frozen",
+        "Household",
+        "Other"
+      ],
+      "stores": [
+        "Grocery",
+        "Warehouse club",
+        "Butcher",
+        "Bakery"
+      ],
+      "dishes": [],
+      "items": [],
+      "memories": []
+    },
+    "local": {
+      "draft_quick": "",
+      "draft_name": "",
+      "draft_qty": 1,
+      "draft_unit": "ea",
+      "draft_category": "Produce",
+      "draft_store": "Grocery",
+      "draft_cost": "",
+      "draft_note": "",
+      "dish_name": "",
+      "dish_note": "",
+      "budget_draft": ""
+    },
+    "derived_keys": {
+      "items_flagged": {
+        "from": "row_compute",
+        "source": "items",
+        "fields": {
+          "is_my_claim": "$item.claimed_by == $context.caller_id"
+        }
+      },
+      "item_count": {
+        "from": "array_count",
+        "source": "items"
+      },
+      "bought_count": {
+        "from": "array_count_where",
+        "source": "items",
+        "match_key": "status",
+        "match_value": "bought"
+      },
+      "spent": {
+        "from": "array_sum",
+        "source": "items",
+        "field": "cost",
+        "where": [
+          {
+            "field": "status",
+            "op": "eq",
+            "value": "bought"
+          }
+        ]
+      },
+      "my_claims": {
+        "from": "mine",
+        "source": "items",
+        "field": "claimed_by"
+      }
+    },
+    "actions": {
+      "quick_add": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "items",
+            "clear_bind": "$local.draft_quick",
+            "value_source": {
+              "id": "$generate_id",
+              "name": "$local.draft_quick",
+              "qty": 1,
+              "unit": "ea",
+              "category": "Other",
+              "store": "Grocery",
+              "cost": 0,
+              "note": "",
+              "added_by": "$context.caller_name",
+              "claimed": false,
+              "claimed_by": "",
+              "claimed_by_name": "",
+              "status": "needed"
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "On the list.",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_item": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "items",
+            "value_source": {
+              "id": "$generate_id",
+              "name": "$local.draft_name",
+              "qty": "$local.draft_qty",
+              "unit": "$local.draft_unit",
+              "category": "$local.draft_category",
+              "store": "$local.draft_store",
+              "cost": "$local.draft_cost",
+              "note": "$local.draft_note",
+              "added_by": "$context.caller_name",
+              "claimed": false,
+              "claimed_by": "",
+              "claimed_by_name": "",
+              "status": "needed"
+            }
+          },
+          {
+            "type": "set_local_fields",
+            "fields": {
+              "draft_name": "",
+              "draft_note": "",
+              "draft_cost": "",
+              "draft_qty": 1
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "On the list.",
+            "tone": "success"
+          },
+          {
+            "type": "navigate",
+            "screen": "list"
+          }
+        ]
+      },
+      "claim_item": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "items",
+            "update_payload": {
+              "claimed": true,
+              "claimed_by": "$context.caller_id",
+              "claimed_by_name": "$context.caller_name"
+            },
+            "match": {
+              "id": "$action_payload",
+              "claimed_by_name": ""
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "It's yours – everyone can see you've got it.",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_item": {
+        "type": "array_update",
+        "target": "items",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "update_payload": {
+          "claimed": false,
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        "own_only": true,
+        "own_field": "claimed_by"
+      },
+      "set_status": {
+        "type": "array_set_field",
+        "target": "items",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "field": "status",
+        "value": "$action_payload.value"
+      },
+      "remove_item": {
+        "type": "array_remove",
+        "target": "items",
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "add_dish": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "dishes",
+            "clear_binds": [
+              "$local.dish_name",
+              "$local.dish_note"
+            ],
+            "value_source": {
+              "id": "$generate_id",
+              "name": "$local.dish_name",
+              "note": "$local.dish_note",
+              "added_by": "$context.caller_name"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "On the menu – now add what it needs to the list.",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_dish": {
+        "type": "array_remove",
+        "target": "dishes",
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "set_budget": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "budget",
+            "value_source": "$local.budget_draft"
+          },
+          {
+            "type": "clear_state",
+            "target": "$local.budget_draft"
+          },
+          {
+            "type": "show_toast",
+            "message": "Budget updated.",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "go_add": {
+        "type": "navigate",
+        "screen": "add"
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "initial_screen": "list",
+    "pulse": "$state.bought_count of $state.item_count in the cart",
+    "screens": {
+      "list": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "The big shop",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "What are we shopping for?",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.host_note",
+                    "bind": "$state.host_note",
+                    "multiline": true,
+                    "placeholder": "The plan for the day, in a sentence or two…",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "days until the big day",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run the shop",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "action_id": "open_manage",
+            "visible_when": "$context.is_host"
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Heading",
+                    "level": 2,
+                    "content": "$state.spent | currency"
+                  },
+                  {
+                    "type": "Text",
+                    "tone": "muted",
+                    "content": "of $state.budget | currency"
+                  }
+                ]
+              },
+              {
+                "type": "ProgressBar",
+                "value": "$state.spent",
+                "max": "$state.budget",
+                "tone": "accent",
+                "size": "lg"
+              },
+              {
+                "type": "StatRow",
+                "items": [
+                  {
+                    "label": "In the cart",
+                    "icon": "check_circle",
+                    "value": "$state.bought_count"
+                  },
+                  {
+                    "label": "Claimed",
+                    "icon": "users",
+                    "source": "$state.items",
+                    "where": {
+                      "claimed": true
+                    }
+                  },
+                  {
+                    "label": "Unclaimed",
+                    "icon": "cart",
+                    "source": "$state.items",
+                    "where": {
+                      "claimed": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Add quickly",
+            "title": "What else do we need?",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "stack_mobile": true,
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.draft_quick",
+                    "placeholder": "e.g. Cranberries",
+                    "expanded": true
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "icon": "plus",
+                    "variant": "primary",
+                    "action_id": "quick_add",
+                    "requires": [
+                      "$local.draft_quick"
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "With details",
+                    "icon": "edit",
+                    "variant": "ghost",
+                    "action_id": "go_add"
+                  }
+                ]
+              }
+            ],
+            "role": "food"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The run",
+            "title": "Everything on the list",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Claim what you can grab so nobody buys it twice, then set each one to bought at the till."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.items_flagged",
+                "iterator": "item",
+                "gap": "snug",
+                "searchable": true,
+                "filter": [
+                  {
+                    "key": "store"
+                  },
+                  {
+                    "key": "category",
+                    "label": "aisles"
+                  }
+                ],
+                "paginate": 12,
+                "empty": {
+                  "icon": "cart",
+                  "title": "The list is empty",
+                  "subtitle": "Add the first thing in the box above, or tap With details for quantities and a store."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "padding": "snug",
+                  "children": [
+                    {
+                      "type": "ListRow",
+                      "icon": "cart",
+                      "title": "$item.name",
+                      "subtitle": "$item.qty $item.unit · $item.category · $item.store",
+                      "meta": "$item.note",
+                      "trailing": "$item.cost | currency",
+                      "actions": [
+                        {
+                          "icon": "trash",
+                          "label": "Remove",
+                          "tone": "danger",
+                          "action_id": "remove_item",
+                          "action_payload": "$item.id",
+                          "confirm": "Take this off the list for everyone?"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "visible_when": "$item.claimed",
+                      "content": "$item.claimed_by_name has this one"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "gap": "snug",
+                      "wrap": true,
+                      "children": [
+                        {
+                          "type": "Button",
+                          "label": "I've got it",
+                          "icon": "check",
+                          "variant": "secondary",
+                          "size": "sm",
+                          "hidden_when": "$item.claimed",
+                          "action_id": "claim_item",
+                          "action_payload": "$item.id"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Hand it back",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "visible_when": "$item.is_my_claim",
+                          "action_id": "unclaim_item",
+                          "action_payload": "$item.id",
+                          "own_only": true,
+                          "own_field": "claimed_by"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "StatusToggle",
+                      "value": "$item.status",
+                      "action_id": "set_status",
+                      "action_payload": "$item.id",
+                      "options": [
+                        {
+                          "value": "needed",
+                          "label": "Still needed",
+                          "tone": "warning"
+                        },
+                        {
+                          "value": "bought",
+                          "label": "Bought",
+                          "tone": "success"
+                        },
+                        {
+                          "value": "unavailable",
+                          "label": "Couldn't find it",
+                          "tone": "danger"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "food"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Your run",
+            "title": "What you're grabbing",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.my_claims",
+                "iterator": "mc",
+                "gap": "tight",
+                "empty": {
+                  "icon": "user",
+                  "title": "You haven't claimed anything",
+                  "subtitle": "Tap \"I've got it\" on anything in the list above and it shows up here."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "check_circle",
+                  "title": "$mc.name",
+                  "subtitle": "$mc.qty $mc.unit · $mc.store",
+                  "trailing_badge": "$mc.status"
+                }
+              }
+            ],
+            "role": "food"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "On the table",
+            "title": "Dishes",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.dishes | count dishes planned. Add a dish, then put what it needs on the list."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.dishes",
+                "iterator": "d",
+                "gap": "tight",
+                "empty": {
+                  "icon": "restaurant",
+                  "title": "Nothing on the menu yet",
+                  "subtitle": "Open Add a dish below and start with the main event."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "restaurant",
+                  "title": "$d.name",
+                  "subtitle": "$d.note",
+                  "meta": "added by $d.added_by",
+                  "actions": [
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "action_id": "remove_dish",
+                      "action_payload": "$d.id",
+                      "confirm": "Take this dish off the menu?"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Accordion",
+                "title": "➕ Add a dish",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.dish_name",
+                    "label": "Dish",
+                    "placeholder": "e.g. Roast turkey"
+                  },
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.dish_note",
+                    "label": "Who's making it, or a note",
+                    "placeholder": "e.g. Dad's doing it – needs the big tray"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add to the menu",
+                    "icon": "plus",
+                    "variant": "secondary",
+                    "action_id": "add_dish",
+                    "requires": [
+                      "$local.dish_name"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "role": "food"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "What are we shopping for?",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "What it turned into",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The table, once all of it had been cooked.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "add": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "The big shop",
+            "title": "Add an item",
+            "subtitle": "Adding as $context.caller_name",
+            "back": true
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "padding": "relaxed",
+            "children": [
+              {
+                "type": "TextInput",
+                "bind": "$local.draft_name",
+                "label": "Item",
+                "placeholder": "e.g. Roma tomatoes",
+                "required": true
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "normal",
+                "stack_mobile": true,
+                "children": [
+                  {
+                    "type": "Stepper",
+                    "bind": "$local.draft_qty",
+                    "label": "Quantity",
+                    "min": 1,
+                    "max": 99,
+                    "step": 1
+                  },
+                  {
+                    "type": "Select",
+                    "bind": "$local.draft_unit",
+                    "label": "Unit",
+                    "options": [
+                      {
+                        "value": "ea",
+                        "label": "each"
+                      },
+                      {
+                        "value": "lb",
+                        "label": "lb"
+                      },
+                      {
+                        "value": "oz",
+                        "label": "oz"
+                      },
+                      {
+                        "value": "gal",
+                        "label": "gallon"
+                      },
+                      {
+                        "value": "qt",
+                        "label": "quart"
+                      },
+                      {
+                        "value": "pack",
+                        "label": "pack"
+                      },
+                      {
+                        "value": "box",
+                        "label": "box"
+                      },
+                      {
+                        "value": "bag",
+                        "label": "bag"
+                      },
+                      {
+                        "value": "can",
+                        "label": "can"
+                      },
+                      {
+                        "value": "bottle",
+                        "label": "bottle"
+                      },
+                      {
+                        "value": "bunch",
+                        "label": "bunch"
+                      },
+                      {
+                        "value": "loaf",
+                        "label": "loaf"
+                      },
+                      {
+                        "value": "carton",
+                        "label": "carton"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "CategoryField",
+                "items": "$state.categories",
+                "bind": "$local.draft_category",
+                "label": "Aisle",
+                "placeholder": "Add an aisle…"
+              },
+              {
+                "type": "CategoryField",
+                "items": "$state.stores",
+                "bind": "$local.draft_store",
+                "label": "Store",
+                "placeholder": "Add a store…"
+              },
+              {
+                "type": "NumberInput",
+                "bind": "$local.draft_cost",
+                "label": "Roughly what it costs",
+                "placeholder": "Dollars – keeps the budget bar honest",
+                "min": 0
+              },
+              {
+                "type": "TextArea",
+                "bind": "$local.draft_note",
+                "label": "Notes",
+                "placeholder": "Brand, size, which dish it's for…",
+                "rows": 2
+              },
+              {
+                "type": "Button",
+                "label": "Add to the list",
+                "icon": "plus",
+                "variant": "primary",
+                "full_width": true,
+                "action_id": "add_item",
+                "requires": [
+                  "$local.draft_name"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Host tools",
+            "title": "Run the shop",
+            "subtitle": "Set the day and the budget, and see where this trip is heaviest before anyone leaves the house."
+          },
+          {
+            "type": "StatRow",
+            "items": [
+              {
+                "label": "Spent",
+                "icon": "dollar",
+                "value": "$state.spent | currency"
+              },
+              {
+                "label": "Bought",
+                "icon": "check_circle",
+                "value": "$state.bought_count"
+              },
+              {
+                "label": "On the list",
+                "icon": "cart",
+                "value": "$state.item_count"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The day",
+            "title": "When and where",
+            "children": [
+              {
+                "type": "NextUp",
+                "title": "When & where",
+                "show_countdown": false
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Budget",
+            "title": "What we're spending",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "The bar at the top of the list fills as items are marked bought, using the rough costs on each one."
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "align": "center",
+                    "wrap": true,
+                    "children": [
+                      {
+                        "type": "NumberInput",
+                        "bind": "$local.budget_draft",
+                        "placeholder": "New budget, in dollars",
+                        "min": 1,
+                        "expanded": true
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Update budget",
+                        "variant": "secondary",
+                        "action_id": "set_budget",
+                        "requires": [
+                          "$local.budget_draft"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "By store",
+            "title": "One trip or three?",
+            "children": [
+              {
+                "type": "Chart",
+                "variant": "hbar",
+                "source": "$state.items",
+                "group_by": "store",
+                "tone": "accent",
+                "height": 200,
+                "empty": {
+                  "icon": "store",
+                  "title": "No stores to compare yet",
+                  "subtitle": "Items land here once they're on the list with a store set."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "By aisle",
+            "title": "Where the trolley fills up",
+            "children": [
+              {
+                "type": "Chart",
+                "variant": "bar",
+                "source": "$state.items",
+                "group_by": "category",
+                "tone": "accent",
+                "height": 220,
+                "empty": {
+                  "icon": "cart",
+                  "title": "Nothing to break down yet",
+                  "subtitle": "Aisle totals appear as soon as the list has something in it."
+                }
+              }
+            ],
+            "role": "location"
+          }
+        ]
+      }
+    },
+    "claims": {
+      "source": "items",
+      "item": "name",
+      "category": "category",
+      "holder": "claimed_by_name",
+      "holder_key": "claimed_by"
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_memories"
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "family-grocery-list",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M22 34 l7 7 l13 -15\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M82 94 l7 7 l13 -15\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M84 28 h18\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 88 h18\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.2\" fill=\"none\" stroke-linecap=\"round\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"4\" y=\"44\" width=\"34\" height=\"34\" rx=\"5.44\" fill=\"accent\" fill-opacity=\"0.55\"/><rect x=\"44\" y=\"30\" width=\"42\" height=\"42\" rx=\"6.72\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"92\" y=\"50\" width=\"28\" height=\"28\" rx=\"4.48\" fill=\"accent\" fill-opacity=\"0.35\"/><rect x=\"44\" y=\"30\" width=\"42\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\"/><path d=\"M0 86 h100\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"104\" y=\"44\" width=\"34\" height=\"34\" rx=\"5.44\" fill=\"accent\" fill-opacity=\"0.55\"/><rect x=\"144\" y=\"30\" width=\"42\" height=\"42\" rx=\"6.72\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"192\" y=\"50\" width=\"28\" height=\"28\" rx=\"4.48\" fill=\"accent\" fill-opacity=\"0.35\"/><rect x=\"144\" y=\"30\" width=\"42\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\"/><path d=\"M0 86 h300\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "settle_up",
+      "receipt_scan",
+      "threshold_alert"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.commitments": "On your shopping run – {commitments}.",
+    "arc.d0": "🎉 Bags at the ready – {title} is {how_soon}",
+    "arc.d1": "⏰ Lists at the ready – {title} is {how_soon}",
+    "arc.d7": "📅 Start eyeing the pantry – {title} is {how_soon}.",
+    "arc.wrap": "Thank you for chipping in on {title}",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us shop right.",
+    "invite.email.intro": "{host} is planning {title} and could use a hand – {date_and_time} {place}. No account needed – tap below to answer.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} keep {event} on one list.",
+    "nudge.reminder": "For the big shop – {commitments}. {when} {details}"
+  }
+}

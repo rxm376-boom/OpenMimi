@@ -1,0 +1,21 @@
+{
+  "name": "mimi-containers",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-image": "python3 deploy.py",
+    "deploy": "wrangler deploy --config .wrangler-deploy.json",
+    "test": "node --test test-edge.js && python3 -m unittest test_deploy"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "0.3.7",
+    "aws4fetch": "1.0.20",
+    "undici": "7.30.2"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}

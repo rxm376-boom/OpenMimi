@@ -1,0 +1,560 @@
+{
+  "slug": "listening-party",
+  "title": "Listening Party",
+  "icon": "💿",
+  "category": "gathering",
+  "channel_flexible": true,
+  "subject_model": "open_guests",
+  "description": "One record, start to finish, nobody talking over it – a new album on release night, a favourite played properly, a side-by-side of two pressings. The cover sits at the top of the page, everyone puts one record forward for next time, and the room reacts to the suggestions rather than arguing in a group chat.",
+  "tags": [
+    "listening party",
+    "album",
+    "record",
+    "vinyl",
+    "new album",
+    "release night",
+    "hi-fi",
+    "record club",
+    "music night",
+    "album club",
+    "play it loud",
+    "first listen"
+  ],
+  "motif_variant": "subject",
+  "motif": {
+    "id": "listening-party",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><circle cx=\"60\" cy=\"60\" r=\"42\" fill=\"none\" stroke=\"accent\" stroke-width=\"0.8\" stroke-opacity=\"0.2\"/><circle cx=\"60\" cy=\"60\" r=\"26\" fill=\"none\" stroke=\"accent\" stroke-width=\"0.8\" stroke-opacity=\"0.16\"/><circle cx=\"60\" cy=\"60\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.5\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><defs><radialGradient id=\"vinyl\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"accent\" stop-opacity=\"0.5\"/><stop offset=\"1\" stop-color=\"accent\" stop-opacity=\"0.05\"/></radialGradient></defs><circle cx=\"50\" cy=\"50\" r=\"38\" fill=\"url(#vinyl)\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.35\"/><circle cx=\"50\" cy=\"50\" r=\"29\" fill=\"none\" stroke=\"ink\" stroke-width=\"0.7\" stroke-opacity=\"0.2\"/><circle cx=\"50\" cy=\"50\" r=\"21\" fill=\"none\" stroke=\"ink\" stroke-width=\"0.7\" stroke-opacity=\"0.2\"/><circle cx=\"50\" cy=\"50\" r=\"11\" fill=\"accent2\" fill-opacity=\"0.6\"/><circle cx=\"50\" cy=\"50\" r=\"2.4\" fill=\"ink\" fill-opacity=\"0.5\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><defs><radialGradient id=\"vinyl\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"accent\" stop-opacity=\"0.5\"/><stop offset=\"1\" stop-color=\"accent\" stop-opacity=\"0.05\"/></radialGradient></defs><circle cx=\"150\" cy=\"50\" r=\"38\" fill=\"url(#vinyl)\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.35\"/><circle cx=\"150\" cy=\"50\" r=\"29\" fill=\"none\" stroke=\"ink\" stroke-width=\"0.7\" stroke-opacity=\"0.2\"/><circle cx=\"150\" cy=\"50\" r=\"21\" fill=\"none\" stroke=\"ink\" stroke-width=\"0.7\" stroke-opacity=\"0.2\"/><circle cx=\"150\" cy=\"50\" r=\"11\" fill=\"accent2\" fill-opacity=\"0.6\"/><circle cx=\"150\" cy=\"50\" r=\"2.4\" fill=\"ink\" fill-opacity=\"0.5\"/></g>"
+      }
+    ]
+  },
+  "ast": {
+    "vibe": "royal-editorial",
+    "theme": {"heading_font": "Unbounded", "body_font": "Inter"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "Listening Party",
+      "pitch": "One record, all the way through, phones face down.",
+      "album": "Talk Talk – Spirit of Eden",
+      "album_note": "Side one straight through, then we talk. Side two after.",
+      "playlist": {},
+      "place_line": "Mine, the front room",
+      "picks": [],
+      "questions": [],
+      "headcount": 0,
+      "memories": [],
+      "verdicts": []
+    },
+    "local": {
+      "pick_draft": ""
+    },
+    "schemas": {
+      "picks": {
+        "fields": {
+          "record": "text",
+          "name": "text",
+          "user_id": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {
+      "pick_count": {
+        "from": "array_count",
+        "source": "picks"
+      }
+    },
+    "pulse": "$state.headcount listening · $state.pick_count up for next time",
+    "on_mount": [
+      "load_picks",
+      "load_questions",
+      "load_memories",
+      "load_verdicts"
+    ],
+    "actions": {
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "load_picks": {
+        "type": "collection_query",
+        "collection": "picks",
+        "target": "picks",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "suggest_pick": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "picks",
+            "value_source": {
+              "record": "$local.pick_draft",
+              "name": "$context.caller_name",
+              "user_id": "$context.caller_id"
+            }
+          },
+          {
+            "type": "update_state",
+            "target": "$local.pick_draft",
+            "value": ""
+          },
+          {
+            "type": "show_toast",
+            "message": "On the list for next time.",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_pick": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "picks",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Taken off.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_verdicts": {
+        "type": "collection_query",
+        "collection": "verdicts",
+        "target": "verdicts",
+        "open_to": "everyone"
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "One record",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the night",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the night…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until the needle drops",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The record",
+            "title": "What we're playing",
+            "children": [
+              {
+                "type": "Image",
+                "query": "$state.album",
+                "kind": "music",
+                "alt": "$state.album",
+                "aspect": "square"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.album",
+                "value": "$state.album",
+                "placeholder": "Artist – Album",
+                "variant": "display"
+              },
+              {
+                "type": "Text",
+                "content": "$state.album_note",
+                "tone": "muted",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.album_note",
+                "value": "$state.album_note",
+                "placeholder": "How we're playing it…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "MediaCard",
+                "bind": "playlist",
+                "variant": "row",
+                "placeholder": "The playlist for after the record"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where",
+            "title": "Where we're listening",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Where",
+                    "value": "$state.place_line",
+                    "visible_when": "!$context.is_owner"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.place_line",
+                "value": "$state.place_line",
+                "placeholder": "Add the address…",
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Are you coming?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Coming?",
+                "headcount_target": "headcount",
+                "note_label": "Anything we should know? (only we see it)",
+                "empty": "Nobody's answered yet – be the first."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Next time",
+            "title": "Put a record forward",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.pick_draft",
+                    "placeholder": "Artist – Album"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add it",
+                    "action_id": "suggest_pick",
+                    "variant": "secondary",
+                    "disabled_when_empty": "$local.pick_draft"
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.picks",
+                "iterator": "p",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "🎵",
+                  "title": "$p.record",
+                  "subtitle": "$p.name",
+                  "actions": [
+                    {
+                      "label": "Take it off",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "remove_pick",
+                      "action_payload": "$p.id",
+                      "confirm": "Take this off the list?"
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "inventory",
+                  "title": "Nothing put forward yet",
+                  "subtitle": "Add the one you want played next time."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "role": "updates",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "data_source": "$state.questions",
+                "placeholder": "Ask anything…",
+                "empty": {
+                  "icon": "help",
+                  "title": "No questions yet",
+                  "subtitle": "Ask and the host answers here for everyone."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the night",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The verdict",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "What did you make of it, now it has had a night to settle?",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Reviews",
+                "collection": "verdicts",
+                "data_source": "$state.verdicts",
+                "title": "What we thought",
+                "cta_label": "Give it a rating",
+                "empty": {
+                  "icon": "star",
+                  "title": "No verdicts yet",
+                  "subtitle": "First impressions are the good ones."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The room, the sleeve, the speakers.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "mimi_ideas": {
+    "cards": [
+      "must_watch",
+      "reactions",
+      "bring_list"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 The needle drops soon – {title} is {how_soon}",
+    "arc.d1": "⏰ Speakers dusted – {title} is {how_soon}",
+    "arc.d7": "📅 Resist the urge to skip ahead – {title} is {how_soon}.",
+    "arc.wrap": "Side A to side B, start to finish. Thank you for listening with us at {title}",
+    "ask.early": "Will you be listening with us at {title}? Tap Going, Maybe or Can't so we know how many seats to find.",
+    "ask.halfway": "A good record deserves a full room – are you coming to {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you be there when the needle drops?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us set the room.",
+    "guests.ask": "Who's listening with you at {title}? Add their names on the event so they're on the list.",
+    "invite.email.intro": "{host} is playing a record start to finish at {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you let us know if you're coming to {title}? It helps us sort the seats.",
+    "roundup.plan": "The listening plan: {when} {details} {schedule} {still_to_sort} {rides} Come ready to listen."
+  },
+  "samples": [
+    "place_line"
+  ]
+}

@@ -1,0 +1,686 @@
+{
+  "slug": "mountain-hike",
+  "title": "Mountain Hike",
+  "icon": "🏔",
+  "category": "day_of",
+  "subject_model": "open_guests",
+  "description": "One long day on the hill – a summit push, a ridge walk, a coast path. The page carries the trailhead and the forecast for it, the leg-by-leg plan with a turn-back time everyone has agreed to in advance, and a kit list where the map, the flask and the first-aid kit each end up with a name against them rather than four of one and none of the other.",
+  "tags": [
+    "hike",
+    "hiking",
+    "mountain",
+    "summit",
+    "ridge",
+    "walk",
+    "trek",
+    "ramble",
+    "trail",
+    "trailhead",
+    "day hike",
+    "fell",
+    "munro",
+    "coast path",
+    "kit list",
+    "turn back"
+  ],
+  "motif_variant": "subject",
+  "motif": {
+    "id": "mountain-hike",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M0 96 l30 -34 l18 20 l24 -34 l48 48 z\" fill=\"accent\" fill-opacity=\"0.1\"/><path d=\"M0 96 h120\" stroke=\"accent2\" stroke-width=\"0.7\" stroke-opacity=\"0.22\" fill=\"none\"/><circle cx=\"94\" cy=\"24\" r=\"2\" fill=\"accent2\" fill-opacity=\"0.4\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M6 84 l26 -44 l16 26 l18 -32 l28 50 z\" fill=\"accent\" fill-opacity=\"0.3\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/><path d=\"M32 40 l7 12 h-14 z\" fill=\"ink\" fill-opacity=\"0.3\"/><path d=\"M66 34 l8 14 h-16 z\" fill=\"ink\" fill-opacity=\"0.22\"/><circle cx=\"82\" cy=\"22\" r=\"8\" fill=\"accent2\" fill-opacity=\"0.55\"/><path d=\"M4 84 h92\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.55\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M106 84 l26 -44 l16 26 l18 -32 l28 50 z\" fill=\"accent\" fill-opacity=\"0.3\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/><path d=\"M132 40 l7 12 h-14 z\" fill=\"ink\" fill-opacity=\"0.3\"/><path d=\"M166 34 l8 14 h-16 z\" fill=\"ink\" fill-opacity=\"0.22\"/><circle cx=\"182\" cy=\"22\" r=\"8\" fill=\"accent2\" fill-opacity=\"0.55\"/><path d=\"M14 84 h272\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.55\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "ast": {
+    "vibe": "forest-lodge",
+    "theme": {"heading_font": "Alfa Slab One", "body_font": "Source Sans 3"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "The Summit Day",
+      "pitch": "Long day, steady pace, nobody left behind.",
+      "trailhead_line": "Stone Bridge car park, the upper one",
+      "difficulty": "14km, 900m of ascent. Steep and loose for the last hour.",
+      "turnback_note": "We turn round at two whatever we've reached. The hill will still be there.",
+      "legs": [
+        {
+          "id": "l1",
+          "at": "$event_date@07:00",
+          "title": "Meet at the trailhead",
+          "detail": "Boots on, bags checked"
+        },
+        {
+          "id": "l2",
+          "at": "$event_date@09:30",
+          "title": "The saddle",
+          "detail": "Regroup, second breakfast"
+        },
+        {
+          "id": "l3",
+          "at": "$event_date@12:00",
+          "title": "Summit push",
+          "detail": "Weather call happens here"
+        },
+        {
+          "id": "l4",
+          "at": "$event_date@16:00",
+          "title": "Back at the cars",
+          "detail": "Rough estimate"
+        }
+      ],
+      "gear": [
+        {
+          "id": "g1",
+          "item": "Map and compass",
+          "needed": 1
+        },
+        {
+          "id": "g2",
+          "item": "First-aid kit",
+          "needed": 1
+        },
+        {
+          "id": "g3",
+          "item": "Spare flask",
+          "needed": 2
+        },
+        {
+          "id": "g4",
+          "item": "A rope for the scramble",
+          "needed": 1
+        }
+      ],
+      "packed": [],
+      "weather": {},
+      "questions": [],
+      "headcount": 0,
+      "memories": []
+    },
+    "local": {
+      "line_draft": ""
+    },
+    "schemas": {
+      "packed": {
+        "fields": {
+          "gear_id": "text",
+          "name": "text",
+          "user_id": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {},
+    "pulse": "$state.headcount walking",
+    "agenda": {
+      "source": "legs",
+      "at": "at",
+      "title": "title",
+      "detail": "detail"
+    },
+    "claims": {
+      "source": "gear",
+      "item": "item",
+      "needed": "needed",
+      "via": {
+        "source": "packed",
+        "key": "gear_id",
+        "who": "name",
+        "who_key": "user_id"
+      }
+    },
+    "on_mount": [
+      "load_packed",
+      "load_weather",
+      "load_questions",
+      "load_memories"
+    ],
+    "actions": {
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "add_line": {
+        "type": "array_push",
+        "target": "gear",
+        "host_only": true,
+        "clear_bind": "$local.line_draft",
+        "toast": "Added",
+        "value_source": {
+          "id": "$generate_id",
+          "item": "$local.line_draft",
+          "needed": 1
+        }
+      },
+      "load_weather": {
+        "type": "fetch_data",
+        "topic": "weather",
+        "target": "weather",
+        "params": {
+          "lat": "$context.event.lat",
+          "lon": "$context.event.lon",
+          "name": "$context.event.venue"
+        }
+      },
+      "load_packed": {
+        "type": "collection_query",
+        "collection": "packed",
+        "target": "packed",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "claim_line": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "packed",
+            "value_source": {
+              "gear_id": "$action_payload.gear_id",
+              "name": "$context.caller_name",
+              "user_id": "$context.caller_id"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Got it – that's yours.",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_line": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "packed",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Off your list.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "On the hill",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the day",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the day…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until we set off",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The trailhead",
+            "title": "Where we start",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Trailhead",
+                    "value": "$state.trailhead_line",
+                    "visible_when": "!$context.is_owner"
+                  },
+                  {
+                    "label": "The route",
+                    "value": "$state.difficulty",
+                    "visible_when": "!$context.is_owner"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "WeatherCard",
+                "data_source": "$state.weather"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.trailhead_line",
+                "value": "$state.trailhead_line",
+                "placeholder": "Where we meet…",
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.difficulty",
+                "value": "$state.difficulty",
+                "placeholder": "Distance, ascent, how hard…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Are you walking?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Walking?",
+                "headcount_target": "headcount",
+                "transport": true,
+                "note_label": "Anything we should know? (only we see it)",
+                "empty": "Nobody's answered yet – be the first."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The plan",
+            "title": "The day, leg by leg",
+            "role": "schedule",
+            "children": [
+              {
+                "type": "Agenda",
+                "data_source": "$state.legs",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "date_field": "at",
+                "time_field": "at",
+                "title": "title",
+                "subtitle": "detail",
+                "empty": {
+                  "icon": "list",
+                  "title": "Nothing on the runsheet yet",
+                  "subtitle": "The host adds the day's blocks here."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The call",
+            "title": "Turn-back time",
+            "role": "schedule",
+            "children": [
+              {
+                "type": "Callout",
+                "icon": "⏱",
+                "title": "$state.turnback_note",
+                "content": "Agreed before we set off, so nobody has to argue about it at altitude."
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.turnback_note",
+                "value": "$state.turnback_note",
+                "placeholder": "The turn-back rule…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Between us",
+            "title": "The kit list",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.gear",
+                "iterator": "i",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "➕",
+                  "title": "$i.item",
+                  "trailing": "$i._have of $i.needed",
+                  "progress": "$i._fill",
+                  "trailing_badge": "Covered",
+                  "badge_when": "$i._full",
+                  "action_id": "claim_line",
+                  "action_payload": {
+                    "gear_id": "$i.id"
+                  }
+                },
+                "empty": {
+                  "icon": "check_circle",
+                  "title": "Every line is covered",
+                  "subtitle": "Map, kit and flask all have a name against them."
+                }
+              },
+              {
+                "type": "List",
+                "data_source": "$state.packed",
+                "iterator": "b",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "📦",
+                  "title": "$b.name",
+                  "subtitle": "$b._item",
+                  "actions": [
+                    {
+                      "label": "Not bringing it",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "unclaim_line",
+                      "action_payload": "$b.id",
+                      "confirm": "Take this off the list?"
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "inventory",
+                  "title": "Nothing claimed yet",
+                  "subtitle": "Tap something above and your name goes against it."
+                }
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "visible_when": "$context.is_host",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.line_draft",
+                    "placeholder": "Something else we need…"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "action_id": "add_line",
+                    "variant": "secondary",
+                    "disabled_when_empty": "$local.line_draft"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "role": "updates",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "data_source": "$state.questions",
+                "placeholder": "Ask anything…",
+                "empty": {
+                  "icon": "help",
+                  "title": "No questions yet",
+                  "subtitle": "Ask and the host answers here for everyone."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the day",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The walk",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The route, in the order it happened.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Timeline",
+                "data_source": "$state.legs",
+                "title": "title",
+                "subtitle": "detail",
+                "time_field": "at"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The top, the weather, whatever the view did.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "mimi_ideas": {
+    "cards": [
+      "notify_someone",
+      "map_pick"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d1": "Check the forecast and fill your water bottle"
+  },
+  "mimi_voice": {
+    "arc.commitments": "Kit for the hill – {commitments}.",
+    "arc.d0": "🎉 Boots on – {title} is {how_soon}",
+    "arc.d1": "⏰ Check the forecast, fill the flask – {title} is {how_soon}",
+    "arc.d7": "📅 Break in those boots – {title} is {how_soon}.",
+    "arc.wrap": "Tired legs all round. Thank you for walking {title} with us",
+    "ask.early": "Coming up the hill for {title}? Tap Going, Maybe or Can't so we can plan the group.",
+    "ask.halfway": "Still working out who's walking – are you joining {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you walking with us?",
+    "ask.vote.early": "We're picking a day for {title} – tap the ones you could walk.",
+    "ask.vote.halfway": "Still choosing the day for {title} – add yours so we can check the forecast.",
+    "ask.vote.last": "Last call to pick the walking day for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the walk.",
+    "guests.ask": "Who's walking with you on {title}? Add their names on the event so we know who's on the hill.",
+    "invite.email.intro": "{host} is heading for the hills on {title} – {date_and_time} {place}. No account needed – tap below to say if you're walking.",
+    "maybes.ask": "{title} is close – can you let us know if you're walking? It helps us plan kit and lifts.",
+    "nudge.reminder": "Before we set off – {commitments}. {when} {details}",
+    "roundup.plan": "The plan for the hill: {when} {details} {schedule} {still_to_sort} {rides} Pack for all weathers.",
+    "transport.ask": "{short} still need a lift to the trailhead for {title} – if you're driving with a spare seat, say so on the event."
+  },
+  "samples": [
+    "trailhead_line"
+  ]
+}

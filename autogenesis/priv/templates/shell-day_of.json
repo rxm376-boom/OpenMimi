@@ -1,0 +1,625 @@
+{
+  "slug": "shell-day_of",
+  "title": "Day of",
+  "icon": "📋",
+  "category": "day_of",
+  "subject_model": "open_guests",
+  "description": "The platform's starting page for a run of show: the band, a schedule people can pick blocks off, the RSVP and where it is. Times are seeded against the event date, so they never rot. ONE-PASS shell – cloned by the create path, never offered in the gallery.",
+  "copy_slots": [
+    "event_name",
+    "pitch"
+  ],
+  "tags": [
+    "shell"
+  ],
+  "ast": {
+    "initial_screen": "home",
+    "vibe": "graphite-pro",
+    "local": {
+      "new_time": "",
+      "new_title": "",
+      "new_place": ""
+    },
+    "state": {
+      "event_name": "The day",
+      "pitch": "Here is how the day runs. Put your name on anything you can take.",
+      "headcount": 0,
+      "blocks": [
+        {
+          "id": "setup",
+          "at": "$event_date@09:00",
+          "title": "Setting up",
+          "place": "",
+          "run_by": "",
+          "run_by_name": ""
+        },
+        {
+          "id": "doors",
+          "at": "$event_date@12:00",
+          "title": "Doors open",
+          "place": "",
+          "run_by": "",
+          "run_by_name": ""
+        },
+        {
+          "id": "pack",
+          "at": "$event_date@17:00",
+          "title": "Packing down",
+          "place": "",
+          "run_by": "",
+          "run_by_name": ""
+        }
+      ],
+      "shelf": []
+    },
+    "agenda": {
+      "source": "blocks",
+      "at": "at",
+      "title": "title",
+      "detail": "place"
+    },
+    "claims": {
+      "source": "blocks",
+      "item": "title",
+      "holder": "run_by_name",
+      "holder_key": "run_by"
+    },
+    "derived_keys": {
+      "block_count": {
+        "from": "array_count",
+        "source": "blocks"
+      },
+      "day_files": {
+        "from": "array_filter",
+        "source": "shelf",
+        "match_key": "kind",
+        "match_value": "file"
+      }
+    },
+    "pulse": "$state.block_count blocks on the day",
+    "actions": {
+      "claim_block": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "blocks",
+            "match": {
+              "id": "$action_payload",
+              "run_by_name": ""
+            },
+            "update_payload": {
+              "run_by": "$context.caller_id",
+              "run_by_name": "$context.caller_name"
+            }
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "$context.caller_name took one on."
+          },
+          {
+            "type": "show_toast",
+            "message": "It is yours – thanks for stepping up.",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_block": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "blocks",
+            "match_value": "$action_payload",
+            "own_only": true,
+            "own_field": "run_by",
+            "update_payload": {
+              "run_by": "",
+              "run_by_name": ""
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Back on the open list.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_block": {
+        "type": "array_push",
+        "target": "blocks",
+        "host_only": true,
+        "clear_bind": [
+          "$local.new_time",
+          "$local.new_title",
+          "$local.new_place"
+        ],
+        "toast": "On the runsheet",
+        "value_source": {
+          "id": "$generate_id",
+          "at": "$local.new_time",
+          "title": "$local.new_title",
+          "place": "$local.new_place",
+          "run_by": "",
+          "run_by_name": ""
+        }
+      },
+      "remove_block": {
+        "type": "array_remove",
+        "target": "blocks",
+        "host_only": true,
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "load_shelf": {
+        "type": "collection_query",
+        "collection": "shelf",
+        "target": "shelf",
+        "open_to": "everyone"
+      },
+      "add_file": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "shelf",
+            "value_source": {
+              "url": "$local.handout_url",
+              "kind": "file",
+              "name": "$local.handout_name",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.handout_url",
+              "$local.handout_name"
+            ]
+          },
+          {
+            "type": "collection_query",
+            "collection": "shelf",
+            "target": "shelf",
+            "open_to": "everyone"
+          },
+          {
+            "type": "show_toast",
+            "message": "Filed for next time.",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "inset",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "start",
+                "children": [
+                  {
+                    "type": "Match",
+                    "value": "$context.event.phase",
+                    "cases": {
+                      "during": {
+                        "type": "Flex",
+                        "direction": "column",
+                        "align": "start",
+                        "children": [
+                          {
+                            "type": "Overline",
+                            "align": "left",
+                            "tone": "neutral",
+                            "content": "It's today",
+                            "visible_when": "$context.event.date"
+                          },
+                          {
+                            "type": "Overline",
+                            "align": "left",
+                            "tone": "neutral",
+                            "content": "The run of show",
+                            "hidden_when": "$context.event.date"
+                          }
+                        ]
+                      },
+                      "after": {
+                        "type": "Overline",
+                        "align": "left",
+                        "tone": "neutral",
+                        "content": "That's a wrap"
+                      }
+                    },
+                    "default": {
+                      "type": "Overline",
+                      "align": "left",
+                      "tone": "neutral",
+                      "content": "The run of show"
+                    }
+                  },
+                  {
+                    "type": "EditInline",
+                    "variant": "display",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the day",
+                    "align": "left"
+                  },
+                  {
+                    "type": "EditInline",
+                    "multiline": true,
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line from the host…",
+                    "align": "left"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "left",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "left",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "tone": "neutral",
+                    "label": "until we start",
+                    "visible_when": "$context.event.date",
+                    "align": "left"
+                  },
+                  {
+                    "type": "Rsvp",
+                    "title": "Are you around?",
+                    "headcount_target": "headcount",
+                    "note_label": "Anything the host should know?",
+                    "empty": "Nobody has answered yet – be the first.",
+                    "show_list": true,
+                    "preset": "compact"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Edit the schedule",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "type": "Section",
+            "role": "schedule",
+            "eyebrow": "The schedule",
+            "title": "How the day runs",
+            "children": [
+              {
+                "type": "List",
+                "gap": "tight",
+                "iterator": "b",
+                "data_source": "$state.blocks",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "empty": {
+                  "icon": "calendar",
+                  "title": "Nothing on the runsheet yet",
+                  "subtitle": "Lay out the day with Edit the schedule – guests see it the moment it has something."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "calendar",
+                  "title": "$b.title",
+                  "subtitle": "$b.at | date:time",
+                  "trailing": "$b.run_by_name",
+                  "actions": [
+                    {
+                      "action_id": "claim_block",
+                      "action_payload": "$b.id",
+                      "icon": "check_circle",
+                      "label": "I will do this",
+                      "visible_when": "$b.run_by_name == ''"
+                    },
+                    {
+                      "action_id": "unclaim_block",
+                      "action_payload": "$b.id",
+                      "icon": "close",
+                      "label": "Not me after all",
+                      "tone": "danger",
+                      "own_only": true,
+                      "own_field": "run_by"
+                    }
+                  ]
+                }
+              }
+            ],
+            "visible_when": "$state.blocks || $context.is_host",
+            "treatment": "accent"
+          },
+          {
+            "type": "Section",
+            "role": "location",
+            "eyebrow": "Day of",
+            "title": "When and where",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "When",
+                    "value": "$context.event.when"
+                  },
+                  {
+                    "label": "Where",
+                    "value": "$context.event.venue"
+                  },
+                  {
+                    "label": "Per person",
+                    "value": "$context.event.cost | currency"
+                  },
+                  {
+                    "label": "Getting in",
+                    "value": "$context.event.arrival_note"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.locked_line",
+                "visible_when": "$context.event.locked_line"
+              },
+              {
+                "type": "Map",
+                "height": 220,
+                "markers": "$context.event.markers",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "The place is still being decided.",
+                "hidden_when": "$context.event.venue"
+              }
+            ],
+            "treatment": "paper"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Thanks for coming"
+                  },
+                  {
+                    "type": "EditInline",
+                    "variant": "display",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the day",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "How the day went",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Who covered what, in the order it happened.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoDrop"
+              },
+              {
+                "type": "List",
+                "variant": "grouped",
+                "gap": "tight",
+                "iterator": "d",
+                "data_source": "$state.blocks",
+                "empty": {
+                  "icon": "check_circle",
+                  "title": "Nothing was scheduled",
+                  "subtitle": "The day ran on whatever happened."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "check_circle",
+                  "title": "$d.title",
+                  "subtitle": "$d.run_by_name"
+                }
+              },
+              {
+                "type": "Text",
+                "content": "And what it looked like.",
+                "tone": "muted"
+              },
+              {
+                "type": "AttachmentList",
+                "data_source": "$state.day_files",
+                "empty": {
+                  "icon": "folder",
+                  "title": "Nothing filed yet",
+                  "subtitle": "The running order, the tally, whatever the next one will want."
+                }
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.handout_name",
+                "placeholder": "What is it? (e.g. Running order)"
+              },
+              {
+                "type": "FileInput",
+                "accept": "file",
+                "bind": "$local.handout_url",
+                "label": "Add a file"
+              },
+              {
+                "type": "Button",
+                "label": "File it",
+                "variant": "secondary",
+                "action_id": "add_file",
+                "visible_when": "$local.handout_url"
+              }
+            ],
+            "treatment": "paper"
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Host tools",
+            "title": "The schedule",
+            "subtitle": "The blocks of the day, and who has them."
+          },
+          {
+            "type": "Section",
+            "role": "schedule",
+            "eyebrow": "The schedule",
+            "title": "Lay out the day",
+            "children": [
+              {
+                "type": "TextInput",
+                "bind": "$local.new_title",
+                "label": "What happens",
+                "placeholder": "Doors open"
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.new_time",
+                "label": "When",
+                "placeholder": "18:00"
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.new_place",
+                "label": "Where",
+                "placeholder": "Optional"
+              },
+              {
+                "type": "Button",
+                "label": "Add to the day",
+                "variant": "primary",
+                "action_id": "add_block"
+              },
+              {
+                "type": "List",
+                "gap": "tight",
+                "iterator": "m",
+                "data_source": "$state.blocks",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "empty": {
+                  "icon": "calendar",
+                  "title": "Nothing yet",
+                  "subtitle": "Add the first block above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$m.title",
+                  "subtitle": "$m.at | date:time",
+                  "actions": [
+                    {
+                      "action_id": "remove_block",
+                      "action_payload": "$m.id",
+                      "icon": "close",
+                      "label": "Off the day",
+                      "tone": "danger",
+                      "confirm": "Remove it from the day?"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "shelf": {
+        "fields": {
+          "url": "image",
+          "kind": "text",
+          "name": "text",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_shelf"
+    ],
+    "theme": {
+      "heading_font": "Barlow Condensed",
+      "body_font": "Lato"
+    }
+  }
+}

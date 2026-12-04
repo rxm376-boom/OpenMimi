@@ -1,0 +1,76 @@
+{
+  "id": "star-drift",
+  "motion": {
+    "effect": "float",
+    "seconds": 26,
+    "count": 5
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "none"
+  },
+  "tags": {
+    "archetypes": [
+      "gathering",
+      "decision",
+      "day_of"
+    ],
+    "keywords": [
+      "night",
+      "evening",
+      "drinks",
+      "dinner party",
+      "new year",
+      "late",
+      "bar",
+      "gala"
+    ],
+    "language": "geometric"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 140,
+        "h": 140
+      },
+      "weight": 0.9,
+      "svg": "<g><path d=\"M30 18 l1.8 5.2 5.2 1.8 -5.2 1.8 -1.8 5.2 -1.8 -5.2 -5.2 -1.8 5.2 -1.8 z\" fill=\"accent\" fill-opacity=\"0.6\"/><path d=\"M104 46 l1.4 4 4 1.4 -4 1.4 -1.4 4 -1.4 -4 -4 -1.4 4 -1.4 z\" fill=\"accent2\" fill-opacity=\"0.55\"/><path d=\"M62 88 l1.6 4.6 4.6 1.6 -4.6 1.6 -1.6 4.6 -1.6 -4.6 -4.6 -1.6 4.6 -1.6 z\" fill=\"accent\" fill-opacity=\"0.45\"/><path d=\"M122 112 l1.2 3.4 3.4 1.2 -3.4 1.2 -1.2 3.4 -1.2 -3.4 -3.4 -1.2 3.4 -1.2 z\" fill=\"accent2\" fill-opacity=\"0.4\"/><circle cx=\"78\" cy=\"22\" r=\"1.5\" fill=\"ink\" fill-opacity=\"0.22\"/><circle cx=\"18\" cy=\"70\" r=\"1.7\" fill=\"accent2\" fill-opacity=\"0.4\"/><circle cx=\"94\" cy=\"128\" r=\"1.4\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"44\" cy=\"122\" r=\"1.2\" fill=\"ink\" fill-opacity=\"0.18\"/><circle cx=\"132\" cy=\"76\" r=\"1.3\" fill=\"accent\" fill-opacity=\"0.3\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><path d=\"M50 16 l4.6 13.4 13.4 4.6 -13.4 4.6 -4.6 13.4 -4.6 -13.4 -13.4 -4.6 13.4 -4.6 z\" fill=\"accent\" fill-opacity=\"0.85\"/><path d=\"M22 52 l2.8 8 8 2.8 -8 2.8 -2.8 8 -2.8 -8 -8 -2.8 8 -2.8 z\" fill=\"accent2\" fill-opacity=\"0.7\"/><path d=\"M80 58 l2.4 6.8 6.8 2.4 -6.8 2.4 -2.4 6.8 -2.4 -6.8 -6.8 -2.4 6.8 -2.4 z\" fill=\"accent2\" fill-opacity=\"0.6\"/><circle cx=\"66\" cy=\"72\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"34\" cy=\"30\" r=\"1.8\" fill=\"accent\" fill-opacity=\"0.5\"/></g>",
+      "fit": {
+        "x": 11.2,
+        "y": 16.0,
+        "w": 78.0,
+        "h": 60.4
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><path d=\"M150 18 l4.4 12.8 12.8 4.4 -12.8 4.4 -4.4 12.8 -4.4 -12.8 -12.8 -4.4 12.8 -4.4 z\" fill=\"accent\" fill-opacity=\"0.85\"/><path d=\"M108 48 l2.8 8 8 2.8 -8 2.8 -2.8 8 -2.8 -8 -8 -2.8 8 -2.8 z\" fill=\"accent2\" fill-opacity=\"0.7\"/><path d=\"M196 56 l2.4 6.8 6.8 2.4 -6.8 2.4 -2.4 6.8 -2.4 -6.8 -6.8 -2.4 6.8 -2.4 z\" fill=\"accent2\" fill-opacity=\"0.6\"/><path d=\"M74 70 l1.8 5 5 1.8 -5 1.8 -1.8 5 -1.8 -5 -5 -1.8 5 -1.8 z\" fill=\"accent\" fill-opacity=\"0.45\"/><path d=\"M232 32 l1.8 5 5 1.8 -5 1.8 -1.8 5 -1.8 -5 -5 -1.8 5 -1.8 z\" fill=\"accent\" fill-opacity=\"0.45\"/><circle cx=\"170\" cy=\"76\" r=\"2.2\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"128\" cy=\"26\" r=\"1.8\" fill=\"accent\" fill-opacity=\"0.5\"/><circle cx=\"210\" cy=\"82\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.4\"/></g>",
+      "fit": {
+        "x": 67.2,
+        "y": 18.0,
+        "w": 171.6,
+        "h": 65.6
+      }
+    }
+  ]
+}

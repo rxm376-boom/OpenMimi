@@ -1,0 +1,1241 @@
+{
+  "slug": "expense-splitter",
+  "subject_model": "own_devices",
+  "title": "Split the Bill",
+  "icon": "🧾",
+  "category": "gathering",
+  "description": "The shared tab for a weekend away, a house, or a night out: everyone logs what they paid, splits it evenly or between just the people who were there, and the settle-up card works out the fewest payments that square the group up. Mark a payment as made and the debt disappears. Flag rent and utilities as recurring and re-log them each month in one tap, and watch the month's spend break down by category and by person.",
+  "tags": [
+    "expenses",
+    "split",
+    "bill",
+    "money",
+    "roommates",
+    "trip",
+    "budget",
+    "settle",
+    "settle up",
+    "owed",
+    "balances",
+    "iou",
+    "splitwise",
+    "recurring",
+    "finance",
+    "split the bill",
+    "dinner",
+    "night out",
+    "the tab",
+    "the check",
+    "one bill",
+    "group dinner"
+  ],
+  "ast": {
+    "vibe": "graphite-pro",
+    "theme": {"heading_font": "Space Grotesk", "body_font": "Inter"},
+    "state": {
+      "event_name": "The Weekend Split",
+      "members": [],
+      "categories": [
+        "Food & Drink",
+        "Groceries",
+        "Rent & Utilities",
+        "Transport",
+        "Entertainment",
+        "Other"
+      ],
+      "expenses": [],
+      "settlements": [],
+      "member_prefs": [],
+      "memories": []
+    },
+    "local": {
+      "draft_desc": "",
+      "draft_amount": "",
+      "draft_payer": "",
+      "draft_category": "Groceries",
+      "draft_split": [],
+      "new_member": "",
+      "pref_category": "Food & Drink",
+      "pref_split": []
+    },
+    "derived_keys": {
+      "expenses_named": {
+        "from": "array_lookup_field",
+        "source": "expenses",
+        "source_key": "paid_by",
+        "lookup_source": "members",
+        "lookup_key": "id",
+        "bring": "name",
+        "as": "paid_by_name",
+        "default": "Someone"
+      },
+      "total_spent": {
+        "from": "array_sum",
+        "source": "expenses",
+        "field": "amount"
+      },
+      "expense_count": {
+        "from": "array_count",
+        "source": "expenses"
+      },
+      "month_expenses": {
+        "from": "array_date_filter",
+        "source": "expenses_named",
+        "field": "at",
+        "window": "this_month"
+      },
+      "month_total": {
+        "from": "array_sum",
+        "source": "month_expenses",
+        "field": "amount"
+      },
+      "month_count": {
+        "from": "array_count",
+        "source": "month_expenses"
+      },
+      "recent_expenses": {
+        "from": "array_sort",
+        "source": "expenses_named",
+        "sort_by": "at",
+        "order": "desc"
+      },
+      "recurring_expenses": {
+        "from": "array_filter",
+        "source": "expenses_named",
+        "match_key": "recurring",
+        "match_value": true
+      },
+      "recurring_count": {
+        "from": "array_count",
+        "source": "recurring_expenses"
+      },
+      "recurring_monthly_total": {
+        "from": "array_sum",
+        "source": "recurring_expenses",
+        "field": "amount"
+      },
+      "settlement_count": {
+        "from": "array_count",
+        "source": "settlements"
+      },
+      "settled_total": {
+        "from": "array_sum",
+        "source": "settlements",
+        "field": "amount"
+      },
+      "my_prefs": {
+        "from": "mine",
+        "source": "member_prefs",
+        "field": "user_id"
+      },
+      "my_pref": {
+        "from": "array_first",
+        "source": "my_prefs"
+      }
+    },
+    "actions": {
+      "go_add_expense": {
+        "type": "navigate",
+        "screen": "add"
+      },
+      "add_expense": {
+        "type": "collection_insert",
+        "collection": "expenses",
+        "value_source": "$action_payload",
+        "defaults": {
+          "at": "$now",
+          "recurring": false
+        },
+        "clear_bind": [
+          "$local.draft_desc",
+          "$local.draft_amount",
+          "$local.draft_split"
+        ],
+        "toast": "Expense added 💸",
+        "then": "overview"
+      },
+      "remove_expense": {
+        "type": "collection_delete",
+        "own_only": true,
+        "collection": "expenses",
+        "match_value": "$action_payload"
+      },
+      "toggle_recurring": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_toggle_field",
+            "collection": "expenses",
+            "match_value": "$action_payload",
+            "field": "recurring"
+          },
+          {
+            "type": "show_toast",
+            "message": "Recurring flag updated 🔁",
+            "tone": "info"
+          }
+        ]
+      },
+      "log_again": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "expenses",
+            "value_source": {
+              "id": "$generate_id",
+              "description": "$action_payload.description",
+              "amount": "$action_payload.amount",
+              "paid_by": "$action_payload.paid_by",
+              "category": "$action_payload.category",
+              "split_among": "$action_payload.split_among",
+              "recurring": false,
+              "at": "$now"
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "Logged again for this period 🔁",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_member": {
+        "type": "array_push",
+        "target": "members",
+        "unique_by": "name",
+        "clear_bind": "$local.new_member",
+        "value_source": {
+          "id": "$generate_id",
+          "name": "$local.new_member",
+          "avatar": "🙂"
+        }
+      },
+      "rename_member": {
+        "type": "array_update",
+        "target": "members",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "update_payload": {
+          "name": "$action_payload.value"
+        }
+      },
+      "remove_member": {
+        "type": "array_remove",
+        "target": "members",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "owner_only": true
+      },
+      "record_settlement": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "settlements",
+            "value_source": {
+              "id": "$generate_id",
+              "from": "$action_payload.from",
+              "to": "$action_payload.to",
+              "from_name": "$action_payload.from_name",
+              "to_name": "$action_payload.to_name",
+              "amount": "$action_payload.amount",
+              "recorded_by": "$context.caller_name",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "Payment recorded – balances updated ⚖️",
+            "tone": "success"
+          }
+        ]
+      },
+      "reset_settlements": {
+        "type": "sequence",
+        "owner_only": true,
+        "steps": [
+          {
+            "type": "collection_clear",
+            "collection": "settlements"
+          },
+          {
+            "type": "show_toast",
+            "message": "Settle-up history cleared",
+            "tone": "info"
+          }
+        ]
+      },
+      "save_my_prefs": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_upsert",
+            "target": "member_prefs",
+            "match_key": "user_id",
+            "match_value": "$context.caller_id",
+            "value_source": {
+              "user_id": "$context.caller_id",
+              "user_name": "$context.caller_name",
+              "default_category": "$local.pref_category",
+              "default_split": "$local.pref_split"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Your split defaults are saved ✅",
+            "tone": "success"
+          }
+        ]
+      },
+      "apply_my_defaults": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "set_local_fields",
+            "fields": {
+              "draft_category": "$state.my_pref.default_category",
+              "draft_split": "$state.my_pref.default_split"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Applied your usual split",
+            "tone": "info"
+          }
+        ]
+      },
+      "load_expenses": {
+        "type": "collection_query",
+        "collection": "expenses",
+        "target": "expenses",
+        "order_by": "created_at",
+        "order": "asc"
+      },
+      "load_settlements": {
+        "type": "collection_query",
+        "collection": "settlements",
+        "target": "settlements",
+        "order_by": "created_at",
+        "order": "asc"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_people": {
+        "type": "navigate",
+        "screen": "people",
+        "open_to": "everyone"
+      }
+    },
+    "initial_screen": "overview",
+    "pulse": "$state.total_spent spent · $state.expense_count expenses",
+    "screens": {
+      "overview": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "relaxed",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Shared expenses",
+                "tone": "accent"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.event_name",
+                "variant": "display",
+                "placeholder": "Name this group",
+                "bind": "$state.event_name"
+              },
+              {
+                "type": "Heading",
+                "level": 1,
+                "display": true,
+                "content": "$state.total_spent | currency"
+              },
+              {
+                "type": "Text",
+                "content": "all time · $state.members | count people splitting",
+                "tone": "muted",
+                "size": "sm"
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "People",
+                "icon": "users",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_people"
+              }
+            ]
+          },
+          {
+            "type": "Banner",
+            "tone": "info",
+            "icon": "users",
+            "title": "Add who's splitting",
+            "content": "Balances need people. Add everyone under People, then log the first expense.",
+            "hidden_when": "$state.members"
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "This month",
+                "value": "$state.month_total | currency",
+                "caption": "$state.month_count expenses",
+                "icon": "calendar"
+              },
+              {
+                "label": "Splitting",
+                "source": "$state.members",
+                "caption": "people in the group",
+                "icon": "users"
+              },
+              {
+                "label": "Recurring",
+                "value": "$state.recurring_monthly_total | currency",
+                "caption": "$state.recurring_count bills each month",
+                "icon": "refresh"
+              },
+              {
+                "label": "Settled",
+                "value": "$state.settled_total | currency",
+                "caption": "$state.settlement_count payments recorded",
+                "icon": "🤝"
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "+ Add expense",
+            "variant": "primary",
+            "full_width": true,
+            "action_id": "go_add_expense"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Settle up",
+            "title": "Who owes whom",
+            "children": [
+              {
+                "type": "Settlement",
+                "members_source": "$state.members",
+                "member_name_field": "name",
+                "expenses_source": "$state.expenses",
+                "amount_field": "amount",
+                "payer_field": "paid_by",
+                "settlements_source": "$state.settlements",
+                "settle_action": "record_settlement",
+                "empty": {
+                  "icon": "scale",
+                  "title": "Nothing to settle yet",
+                  "subtitle": "Add an expense to see everyone's balance and the fewest payments to square up."
+                },
+                "member_id_field": "id"
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "This month",
+            "title": "Where the money went",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Chart",
+                    "variant": "donut",
+                    "source": "$state.month_expenses",
+                    "group_by": "category",
+                    "sum": "amount",
+                    "height": 220,
+                    "empty": {
+                      "icon": "dessert",
+                      "title": "No spend this month",
+                      "subtitle": "This month's category mix appears here."
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Text",
+                    "weight": "bold",
+                    "size": "sm",
+                    "content": "Paid by each person (this month)"
+                  },
+                  {
+                    "type": "Chart",
+                    "variant": "hbar",
+                    "source": "$state.month_expenses",
+                    "group_by": "paid_by_name",
+                    "sum": "amount",
+                    "tone": "accent",
+                    "empty": {
+                      "icon": "chart",
+                      "title": "No payments yet",
+                      "subtitle": "Who fronted the money shows up here."
+                    }
+                  }
+                ]
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Trend",
+            "title": "Spend by month",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Chart",
+                    "variant": "bar",
+                    "source": "$state.expenses",
+                    "bucket": "month",
+                    "date_field": "at",
+                    "sum": "amount",
+                    "tone": "accent2",
+                    "empty": {
+                      "icon": "trending_up",
+                      "title": "No history yet",
+                      "subtitle": "Monthly totals build up as you log expenses."
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Latest",
+            "title": "Recent expenses",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.recent_expenses",
+                "iterator": "x",
+                "gap": "snug",
+                "paginate": 5,
+                "template": {
+                  "type": "ListRow",
+                  "icon": "receipt",
+                  "title": "$x.description",
+                  "subtitle": "$x.paid_by_name · $x.at | relative_time",
+                  "trailing": "$x.amount | currency",
+                  "trailing_badge": "$x.category",
+                  "tone": "neutral"
+                },
+                "empty": {
+                  "icon": "receipt",
+                  "title": "No expenses yet",
+                  "subtitle": "Add the first shared cost with the button above."
+                }
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Activity",
+            "title": "Expense log",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.expense_count expenses · $state.total_spent | currency all time"
+              },
+              {
+                "type": "TabView",
+                "tabs": [
+                  {
+                    "label": "Expenses",
+                    "children": [
+                      {
+                        "type": "List",
+                        "data_source": "$state.recent_expenses",
+                        "iterator": "x",
+                        "gap": "snug",
+                        "searchable": true,
+                        "filter": {
+                          "key": "category"
+                        },
+                        "paginate": 10,
+                        "template": {
+                          "type": "Card",
+                          "padding": "snug",
+                          "children": [
+                            {
+                              "type": "Flex",
+                              "direction": "row",
+                              "justify": "between",
+                              "align": "center",
+                              "gap": "snug",
+                              "children": [
+                                {
+                                  "type": "Text",
+                                  "weight": "bold",
+                                  "expanded": true,
+                                  "content": "$x.description"
+                                },
+                                {
+                                  "type": "Chip",
+                                  "label": "🔁 recurring",
+                                  "tone": "accent2",
+                                  "show": "$x.recurring"
+                                },
+                                {
+                                  "type": "Text",
+                                  "weight": "bold",
+                                  "content": "$x.amount | currency"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Text",
+                              "size": "sm",
+                              "tone": "muted",
+                              "content": "$x.paid_by_name · $x.category · $x.at | relative_time"
+                            },
+                            {
+                              "type": "Flex",
+                              "direction": "row",
+                              "gap": "tight",
+                              "wrap": true,
+                              "children": [
+                                {
+                                  "type": "Button",
+                                  "label": "Recurring on/off",
+                                  "icon": "refresh",
+                                  "variant": "ghost",
+                                  "size": "sm",
+                                  "action_id": "toggle_recurring",
+                                  "action_payload": "$x.id"
+                                },
+                                {
+                                  "type": "Button",
+                                  "label": "Remove",
+                                  "icon": "trash",
+                                  "variant": "ghost",
+                                  "size": "sm",
+                                  "tone": "danger",
+                                  "action_id": "remove_expense",
+                                  "action_payload": "$x.id",
+                                  "confirm": "Remove this expense for everyone? Balances will recalculate."
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "empty": {
+                          "icon": "receipt",
+                          "title": "No expenses yet",
+                          "subtitle": "Add the first shared cost with the Add button."
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Recurring",
+                    "children": [
+                      {
+                        "type": "Callout",
+                        "icon": "refresh",
+                        "title": "Monthly bills",
+                        "content": "Rent, internet, subscriptions – flag any expense as recurring, then re-log it here each period with one tap."
+                      },
+                      {
+                        "type": "List",
+                        "data_source": "$state.recurring_expenses",
+                        "iterator": "r",
+                        "gap": "snug",
+                        "template": {
+                          "type": "ListRow",
+                          "icon": "refresh",
+                          "title": "$r.description",
+                          "subtitle": "$r.paid_by_name usually pays · $r.category",
+                          "trailing": "$r.amount | currency",
+                          "tone": "accent2",
+                          "actions": [
+                            {
+                              "label": "Log again",
+                              "icon": "plus",
+                              "action_id": "log_again",
+                              "action_payload": "$r"
+                            }
+                          ]
+                        },
+                        "empty": {
+                          "icon": "refresh",
+                          "title": "No recurring bills yet",
+                          "subtitle": "Flag an expense as recurring when you log it."
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Settle-ups",
+                    "children": [
+                      {
+                        "type": "List",
+                        "data_source": "$state.settlements",
+                        "sort": {
+                          "by": "at",
+                          "order": "desc"
+                        },
+                        "iterator": "s",
+                        "gap": "snug",
+                        "template": {
+                          "type": "ListRow",
+                          "icon": "🤝",
+                          "title": "$s.from_name paid $s.to_name",
+                          "subtitle": "recorded by $s.recorded_by · $s.at | relative_time",
+                          "trailing": "$s.amount | currency",
+                          "tone": "success"
+                        },
+                        "empty": {
+                          "icon": "🤝",
+                          "title": "No payments recorded",
+                          "subtitle": "When someone pays a debt, mark it paid on the Overview settle-up card."
+                        }
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Clear settle-up history",
+                        "icon": "trash",
+                        "variant": "ghost",
+                        "size": "sm",
+                        "tone": "danger",
+                        "show": "$context.is_owner",
+                        "action_id": "reset_settlements",
+                        "confirm": "Clear all recorded payments? Balances will go back to raw expense math."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "role": "money"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name this group",
+                    "bind": "$state.event_name",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The night it came from",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Whatever you were all doing when the bill turned up.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "add": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "New expense",
+            "title": "Log an expense",
+            "subtitle": "Added by $context.caller_name"
+          },
+          {
+            "type": "Section",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Use my usual split",
+                "icon": "refresh",
+                "variant": "subtle",
+                "size": "sm",
+                "action_id": "apply_my_defaults",
+                "show": "$state.my_pref.user_id"
+              },
+              {
+                "type": "FormCard",
+                "submit": "add_expense",
+                "submit_label": "Add expense",
+                "fields": [
+                  {
+                    "bind": "$local.draft_desc",
+                    "key": "description",
+                    "label": "What for?",
+                    "placeholder": "e.g. Groceries run",
+                    "required": true
+                  },
+                  {
+                    "bind": "$local.draft_amount",
+                    "key": "amount",
+                    "label": "Amount",
+                    "type": "number",
+                    "placeholder": "0.00",
+                    "required": true
+                  },
+                  {
+                    "bind": "$local.draft_payer",
+                    "key": "paid_by",
+                    "label": "Paid by",
+                    "type": "select",
+                    "options_source": "$state.members",
+                    "option_value": "id",
+                    "option_label": "name",
+                    "required": true
+                  },
+                  {
+                    "bind": "$local.draft_category",
+                    "key": "category",
+                    "label": "Category",
+                    "type": "select",
+                    "options_source": "$state.categories"
+                  },
+                  {
+                    "bind": "$local.draft_split",
+                    "key": "split_among",
+                    "label": "Split between",
+                    "type": "multiselect",
+                    "options_source": "$state.members",
+                    "option_value": "id",
+                    "option_label": "name"
+                  }
+                ]
+              },
+              {
+                "type": "Callout",
+                "icon": "info",
+                "content": "Leave \"Split between\" blank to split evenly across everyone, or pick just the people who shared it. Balances and settle-up update instantly."
+              }
+            ]
+          }
+        ]
+      },
+      "people": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "The group",
+            "title": "People & preferences",
+            "subtitle": "Who's splitting, and how you usually split."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Group",
+            "title": "Members",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.members",
+                "iterator": "mem",
+                "gap": "tight",
+                "empty": {
+                  "icon": "people",
+                  "title": "No members yet",
+                  "subtitle": "Add the people splitting costs below."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "padding": "snug",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Flex",
+                          "direction": "row",
+                          "gap": "snug",
+                          "align": "center",
+                          "expanded": true,
+                          "children": [
+                            {
+                              "type": "Text",
+                              "content": "$mem.avatar",
+                              "size": "lg"
+                            },
+                            {
+                              "type": "EditInline",
+                              "value": "$mem.name",
+                              "action_id": "rename_member",
+                              "field": "name",
+                              "payload": {
+                                "id": "$mem.id"
+                              },
+                              "variant": "h4",
+                              "placeholder": "Name"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Remove",
+                          "action_id": "remove_member",
+                          "action_payload": "$mem.id",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "show": "$context.is_owner",
+                          "confirm": "Remove this person? Their past expenses stay in the log."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_member",
+                    "placeholder": "Add a person…",
+                    "expanded": true
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "icon": "plus",
+                    "action_id": "add_member",
+                    "variant": "secondary",
+                    "requires": [
+                      "$local.new_member"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Just for you",
+            "title": "My split defaults",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Your usual category and the people you usually split with. One tap applies them when you log an expense – everyone in the group sets their own."
+                  },
+                  {
+                    "type": "Text",
+                    "weight": "bold",
+                    "size": "sm",
+                    "content": "Default category"
+                  },
+                  {
+                    "type": "Select",
+                    "bind": "$local.pref_category",
+                    "options_source": "$state.categories"
+                  },
+                  {
+                    "type": "Text",
+                    "weight": "bold",
+                    "size": "sm",
+                    "content": "I usually split with"
+                  },
+                  {
+                    "type": "MultiSelect",
+                    "bind": "$local.pref_split",
+                    "options_source": "$state.members",
+                    "option_value": "id",
+                    "option_label": "name"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Save my defaults",
+                    "icon": "check",
+                    "variant": "primary",
+                    "full_width": true,
+                    "action_id": "save_my_prefs"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "show": "$state.my_pref.user_id",
+                    "content": "Saved: $state.my_pref.default_category – tap \"Use my usual split\" on the add sheet."
+                  }
+                ]
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Organize",
+            "title": "Categories",
+            "children": [
+              {
+                "type": "Card",
+                "children": [
+                  {
+                    "type": "Text",
+                    "content": "These tag each expense and drive the category charts. Tap a chip to remove it, or type to add your own.",
+                    "tone": "muted",
+                    "size": "sm"
+                  },
+                  {
+                    "type": "ChipGroup",
+                    "items": "$state.categories",
+                    "placeholder": "Add a category…",
+                    "tone": "accent"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "All time",
+            "title": "Category totals",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Chart",
+                    "variant": "hbar",
+                    "source": "$state.expenses",
+                    "group_by": "category",
+                    "sum": "amount",
+                    "tone": "accent2",
+                    "empty": {
+                      "icon": "chart",
+                      "title": "Nothing logged yet",
+                      "subtitle": "All-time totals per category appear here."
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "expenses": {
+        "fields": {
+          "description": "text",
+          "amount": "number",
+          "paid_by": "text",
+          "category": "text",
+          "split_among": "list",
+          "recurring": "boolean",
+          "at": "datetime"
+        }
+      },
+      "settlements": {
+        "fields": {
+          "from": "text",
+          "to": "text",
+          "from_name": "text",
+          "to_name": "text",
+          "amount": "number",
+          "recorded_by": "text",
+          "at": "datetime"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_expenses",
+      "load_settlements",
+      "load_memories"
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "expense-splitter",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"25\" y=\"18\" width=\"50\" height=\"66\" rx=\"4\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M32 33.84 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M32 44.4 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M32 54.96 h20\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M32 65.52 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><rect x=\"-17\" y=\"30\" width=\"35\" height=\"52.8\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.4\" transform=\"rotate(-8 0.5 56.4)\"/><rect x=\"81\" y=\"32\" width=\"35\" height=\"51.48\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.3\" transform=\"rotate(7 98.5 57.74)\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"125\" y=\"18\" width=\"50\" height=\"66\" rx=\"4\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M132 33.84 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M132 44.4 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M132 54.96 h20\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M132 65.52 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><rect x=\"83\" y=\"30\" width=\"35\" height=\"52.8\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.4\" transform=\"rotate(-8 100.5 56.4)\"/><rect x=\"181\" y=\"32\" width=\"35\" height=\"51.48\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.3\" transform=\"rotate(7 198.5 57.74)\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "receipt_scan",
+      "export_csv",
+      "reminders",
+      "threshold_alert"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps keep the tab straight.",
+    "invite.email.intro": "{host} started {title} to keep the shared costs straight – {date_and_time} {place}. No account needed – tap below to join in.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} keep the tab for {event}."
+  }
+}

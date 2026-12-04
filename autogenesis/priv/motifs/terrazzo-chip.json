@@ -1,0 +1,74 @@
+{
+  "id": "terrazzo-chip",
+  "motion": "none",
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "gathering",
+      "series"
+    ],
+    "keywords": [
+      "dinner",
+      "brunch",
+      "potluck",
+      "supper",
+      "club",
+      "salon",
+      "housewarming",
+      "friendsgiving",
+      "thanksgiving",
+      "feast",
+      "dish"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 140,
+        "h": 140
+      },
+      "weight": 0.9,
+      "svg": "<g><path d=\"M18 22 l9 -4 5 7 -7 6 z\" fill=\"accent\" fill-opacity=\"0.55\"/><path d=\"M96 16 l8 3 -2 8 -8 -2 z\" fill=\"accent2\" fill-opacity=\"0.5\"/><path d=\"M56 44 l7 -5 6 6 -5 7 z\" fill=\"ink\" fill-opacity=\"0.22\"/><path d=\"M118 58 l7 4 -4 7 -7 -3 z\" fill=\"accent\" fill-opacity=\"0.45\"/><path d=\"M28 76 l8 -3 4 8 -8 3 z\" fill=\"accent2\" fill-opacity=\"0.45\"/><path d=\"M80 92 l9 2 -3 8 -8 -2 z\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M42 116 l6 -6 7 5 -5 7 z\" fill=\"ink\" fill-opacity=\"0.2\"/><path d=\"M108 122 l8 4 -5 6 -6 -4 z\" fill=\"accent2\" fill-opacity=\"0.42\"/><circle cx=\"70\" cy=\"12\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.4\"/><circle cx=\"12\" cy=\"98\" r=\"2.2\" fill=\"accent\" fill-opacity=\"0.4\"/><circle cx=\"130\" cy=\"90\" r=\"2\" fill=\"ink\" fill-opacity=\"0.18\"/><circle cx=\"94\" cy=\"64\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.35\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><path d=\"M22 82 L22 48 A 28 28 0 0 1 78 48 L78 82 Z\" fill=\"accent\" fill-opacity=\"0.2\"/><path d=\"M22 82 L22 48 A 28 28 0 0 1 78 48 L78 82\" fill=\"none\" stroke=\"accent\" stroke-width=\"2.4\" stroke-opacity=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M40 62 l7 -4 5 7 -6 5 z\" fill=\"accent2\" fill-opacity=\"0.75\"/><path d=\"M58 44 l6 3 -2 7 -6 -2 z\" fill=\"accent2\" fill-opacity=\"0.55\"/><path d=\"M32 70 l6 -3 3 7 -6 3 z\" fill=\"accent\" fill-opacity=\"0.5\"/><circle cx=\"62\" cy=\"70\" r=\"3\" fill=\"accent\" fill-opacity=\"0.6\"/><circle cx=\"12\" cy=\"40\" r=\"3.4\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"90\" cy=\"66\" r=\"3\" fill=\"accent\" fill-opacity=\"0.4\"/></g>",
+      "fit": {
+        "x": 8.6,
+        "y": 20.0,
+        "w": 84.4,
+        "h": 62.0
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><path d=\"M126 84 L126 50 A 24 24 0 0 1 174 50 L174 84 Z\" fill=\"accent\" fill-opacity=\"0.2\"/><path d=\"M126 84 L126 50 A 24 24 0 0 1 174 50 L174 84\" fill=\"none\" stroke=\"accent\" stroke-width=\"2.4\" stroke-opacity=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M92 84 L92 58 A 16 16 0 0 1 124 58 L124 84\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.8\" stroke-opacity=\"0.5\" stroke-linejoin=\"round\"/><path d=\"M176 84 L176 58 A 16 16 0 0 1 208 58 L208 84\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.8\" stroke-opacity=\"0.5\" stroke-linejoin=\"round\"/><path d=\"M142 62 l7 -4 5 7 -6 5 z\" fill=\"accent2\" fill-opacity=\"0.75\"/><path d=\"M158 48 l6 3 -2 7 -6 -2 z\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"136\" cy=\"72\" r=\"3\" fill=\"accent\" fill-opacity=\"0.55\"/><circle cx=\"76\" cy=\"46\" r=\"3.2\" fill=\"accent2\" fill-opacity=\"0.4\"/><circle cx=\"224\" cy=\"52\" r=\"3\" fill=\"accent\" fill-opacity=\"0.38\"/></g>",
+      "fit": {
+        "x": 72.8,
+        "y": 26.0,
+        "w": 154.2,
+        "h": 58.0
+      }
+    }
+  ]
+}

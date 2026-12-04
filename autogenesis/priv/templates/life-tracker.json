@@ -1,0 +1,940 @@
+{
+  "slug": "life-tracker",
+  "subject_model": "own_devices",
+  "title": "Deck Night",
+  "icon": "🎴",
+  "category": "series",
+  "description": "The playgroup's standing page: tonight's life totals on everyone's own phone, and every game you have played together behind them. Say who is coming and what they are bringing, then take a seat with your deck - swing the count by 1 or 5, keep poison and energy on the same card, and log what each player has dealt every other on a head-to-head grid. The winner goes on the record when the game ends, the history keeps every night, and the table and the winning turn stay on the page.",
+  "tags": [
+    "deck night",
+    "game night",
+    "commander",
+    "edh",
+    "magic",
+    "mtg",
+    "card game",
+    "board game",
+    "life total",
+    "life counter",
+    "table",
+    "poison",
+    "energy",
+    "players",
+    "seats",
+    "winner",
+    "tonight",
+    "playgroup",
+    "pod",
+    "rematch"
+  ],
+  "ast": {
+    "vibe": "cosmic-dark",
+    "theme": {"heading_font": "Cinzel", "body_font": "Source Sans 3"},
+    "state": {
+      "event_name": "Tonight's pod",
+      "start_life": 40,
+      "seats": [],
+      "commander_damage": [],
+      "history": [],
+      "finished": false,
+      "winner_name": "",
+      "memories": [],
+      "headcount": 0
+    },
+    "local": {
+      "deck_draft": "",
+      "winner_id": "",
+      "start_choice": 40
+    },
+    "derived_keys": {
+      "winner": {
+        "from": "array_find",
+        "source": "seats",
+        "match_key": "id",
+        "match_value": "$local.winner_id"
+      },
+      "seat_count": {
+        "from": "array_count",
+        "source": "seats"
+      },
+      "my_seat": {
+        "from": "mine",
+        "source": "seats",
+        "field": "id"
+      },
+      "i_am_seated": {
+        "from": "array_count",
+        "source": "my_seat"
+      }
+    },
+    "actions": {
+      "take_seat": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "seats",
+            "unique_by": "id",
+            "clear_bind": "$local.deck_draft",
+            "value_source": {
+              "id": "$context.caller_id",
+              "name": "$context.caller_name",
+              "deck": "$local.deck_draft",
+              "life": "$state.start_life",
+              "poison": 0,
+              "energy": 0,
+              "out": false
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "You're in – your total follows your phone.",
+            "tone": "success"
+          }
+        ]
+      },
+      "leave_seat": {
+        "type": "array_remove",
+        "target": "seats",
+        "match_key": "id",
+        "match_value": "$context.caller_id"
+      },
+      "remove_seat": {
+        "type": "array_remove",
+        "target": "seats",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "owner_only": true
+      },
+      "adjust_life": {
+        "type": "array_increment_field",
+        "target": "seats",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "field": "life",
+        "by": "$action_payload.delta"
+      },
+      "adjust_poison": {
+        "type": "array_increment_field",
+        "target": "seats",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "field": "poison",
+        "by": "$action_payload.delta"
+      },
+      "adjust_energy": {
+        "type": "array_increment_field",
+        "target": "seats",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "field": "energy",
+        "by": "$action_payload.delta"
+      },
+      "deal_damage": {
+        "type": "array_upsert",
+        "target": "commander_damage",
+        "match_key": "id",
+        "match_value": "$action_payload.pair_id",
+        "value_source": {
+          "id": "$action_payload.pair_id",
+          "from": "$action_payload.row_id",
+          "to": "$action_payload.col_id",
+          "value": "$action_payload.value"
+        }
+      },
+      "eliminate": {
+        "type": "array_update",
+        "target": "seats",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "update_payload": {
+          "out": true
+        }
+      },
+      "revive": {
+        "type": "array_update",
+        "target": "seats",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "update_payload": {
+          "out": false
+        }
+      },
+      "set_start_life": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "start_life",
+            "value_source": "$local.start_choice"
+          },
+          {
+            "type": "show_toast",
+            "message": "New games start at $state.start_life.",
+            "tone": "success"
+          }
+        ]
+      },
+      "reset_table": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_map_to",
+            "target": "seats",
+            "set_field": "life",
+            "to_value": "$state.start_life"
+          },
+          {
+            "type": "array_map_to",
+            "target": "seats",
+            "set_field": "poison",
+            "to_value": 0
+          },
+          {
+            "type": "array_map_to",
+            "target": "seats",
+            "set_field": "energy",
+            "to_value": 0
+          },
+          {
+            "type": "array_map_to",
+            "target": "seats",
+            "set_field": "out",
+            "to_value": false
+          },
+          {
+            "type": "array_clear",
+            "target": "commander_damage"
+          },
+          {
+            "type": "update_state",
+            "target": "finished",
+            "value_source": false
+          },
+          {
+            "type": "show_toast",
+            "message": "Table reset – everyone back to $state.start_life.",
+            "tone": "info"
+          }
+        ]
+      },
+      "finish_game": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "winner_name",
+            "value_source": "$state.winner.name"
+          },
+          {
+            "type": "array_push",
+            "target": "history",
+            "max_length": 50,
+            "value_source": {
+              "id": "$generate_id",
+              "at": "$now",
+              "winner_id": "$local.winner_id",
+              "winner_name": "$state.winner.name",
+              "seats": "$state.seat_count"
+            }
+          },
+          {
+            "type": "update_state",
+            "target": "finished",
+            "value_source": true
+          },
+          {
+            "type": "array_map_to",
+            "target": "seats",
+            "set_field": "life",
+            "to_value": "$state.start_life"
+          },
+          {
+            "type": "array_map_to",
+            "target": "seats",
+            "set_field": "poison",
+            "to_value": 0
+          },
+          {
+            "type": "array_map_to",
+            "target": "seats",
+            "set_field": "energy",
+            "to_value": 0
+          },
+          {
+            "type": "array_map_to",
+            "target": "seats",
+            "set_field": "out",
+            "to_value": false
+          },
+          {
+            "type": "array_clear",
+            "target": "commander_damage"
+          },
+          {
+            "type": "update_state",
+            "target": "$local.winner_id",
+            "value_source": ""
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "navigate",
+            "screen": "board"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_games": {
+        "type": "navigate",
+        "screen": "games",
+        "open_to": "everyone"
+      },
+      "nav_to_setup": {
+        "type": "navigate",
+        "screen": "setup",
+        "open_to": "everyone"
+      }
+    },
+    "initial_screen": "board",
+    "pulse": "$state.seats seated · $state.history games logged",
+    "screens": {
+      "board": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Flex",
+            "direction": "column",
+            "gap": "xtight",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Tonight's table",
+                "tone": "accent"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.event_name",
+                "bind": "$state.event_name",
+                "variant": "heading",
+                "placeholder": "Name tonight's pod"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Starting life $state.start_life · poison out at 10 · commander damage lethal at 21"
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Games",
+                "icon": "trophy",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_games"
+              },
+              {
+                "type": "Button",
+                "label": "Setup",
+                "icon": "settings",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_setup"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The table",
+            "title": "Who is sitting down?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Playing?",
+                "headcount_target": "headcount",
+                "note_label": "Anything the table should know? (only we see it)",
+                "asks": [
+                  {
+                    "key": "bringing",
+                    "label": "What are you bringing to play?",
+                    "kind": "text"
+                  }
+                ],
+                "empty": "Nobody has answered yet - be the first."
+              }
+            ]
+          },
+          {
+            "type": "Banner",
+            "tone": "success",
+            "icon": "trophy",
+            "title": "$state.winner_name takes it",
+            "content": "Board's been reset – deal again when you're ready.",
+            "visible_when": "$state.finished"
+          },
+          {
+            "type": "List",
+            "data_source": "$state.seats",
+            "iterator": "p",
+            "gap": "normal",
+            "empty": {
+              "icon": "🎴",
+              "title": "Nobody's sat down yet",
+              "subtitle": "Take your seat under Setup and your life total appears here."
+            },
+            "template": {
+              "type": "Card",
+              "variant": "elevated",
+              "children": [
+                {
+                  "type": "Flex",
+                  "direction": "row",
+                  "justify": "between",
+                  "align": "center",
+                  "children": [
+                    {
+                      "type": "Heading",
+                      "level": 4,
+                      "content": "$p.name"
+                    },
+                    {
+                      "type": "Badge",
+                      "content": "$p.deck",
+                      "tone": "accent"
+                    }
+                  ]
+                },
+                {
+                  "type": "Counter",
+                  "label": "Life",
+                  "value": "$p.life",
+                  "size": "lg",
+                  "action_id": "adjust_life",
+                  "action_payload": {
+                    "id": "$p.id"
+                  },
+                  "steps": [
+                    1,
+                    5
+                  ],
+                  "min": 0
+                },
+                {
+                  "type": "Flex",
+                  "direction": "row",
+                  "gap": "snug",
+                  "justify": "center",
+                  "children": [
+                    {
+                      "type": "Counter",
+                      "label": "Poison",
+                      "value": "$p.poison",
+                      "size": "sm",
+                      "action_id": "adjust_poison",
+                      "action_payload": {
+                        "id": "$p.id"
+                      },
+                      "steps": [
+                        1
+                      ],
+                      "min": 0,
+                      "max": 10,
+                      "tone": "danger"
+                    },
+                    {
+                      "type": "Counter",
+                      "label": "Energy",
+                      "value": "$p.energy",
+                      "size": "sm",
+                      "action_id": "adjust_energy",
+                      "action_payload": {
+                        "id": "$p.id"
+                      },
+                      "steps": [
+                        1
+                      ],
+                      "min": 0
+                    }
+                  ]
+                },
+                {
+                  "type": "Button",
+                  "label": "Knocked out",
+                  "variant": "ghost",
+                  "size": "sm",
+                  "tone": "danger",
+                  "action_id": "eliminate",
+                  "action_payload": "$p.id",
+                  "confirm": "Knock this player out of the game?",
+                  "hidden_when": "$p.out"
+                },
+                {
+                  "type": "Button",
+                  "label": "Back in",
+                  "variant": "ghost",
+                  "size": "sm",
+                  "action_id": "revive",
+                  "action_payload": "$p.id",
+                  "visible_when": "$p.out"
+                }
+              ]
+            }
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Head to head",
+            "title": "Commander damage",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Tracked apart from life – 21 from a single commander ends it."
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Arm an amount, then tap the cell where the row dealt it to the column."
+              },
+              {
+                "type": "Matrix",
+                "rows_source": "$state.seats",
+                "label_field": "name",
+                "id_field": "id",
+                "values_source": "$state.commander_damage",
+                "row_key": "from",
+                "col_key": "to",
+                "corner_label": "dealt ↓ took →",
+                "action_id": "deal_damage",
+                "steps": [
+                  1,
+                  3
+                ],
+                "min": 0,
+                "highlight_at": 21,
+                "row_total": true,
+                "empty": {
+                  "icon": "⚔️",
+                  "title": "Two seats needed",
+                  "subtitle": "Once a second player sits down on Setup, the grid opens up."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The game",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Stat",
+                "label": "Won by",
+                "value": "$state.winner_name",
+                "visible_when": "$state.finished"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The table, the board state, the winning turn.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "games": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Call it",
+            "title": "Finish the game",
+            "subtitle": "Name the winner and the table resets for the next one."
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "children": [
+              {
+                "type": "Select",
+                "bind": "$local.winner_id",
+                "label": "Who won?",
+                "placeholder": "Pick the winner",
+                "options_source": "$state.seats",
+                "option_label": "name",
+                "option_value": "id"
+              },
+              {
+                "type": "Text",
+                "tone": "muted",
+                "content": "Recording the win for $state.winner.name",
+                "visible_when": "$local.winner_id"
+              },
+              {
+                "type": "Button",
+                "label": "Record and reset",
+                "icon": "trophy",
+                "variant": "primary",
+                "full_width": true,
+                "action_id": "finish_game",
+                "requires": [
+                  "$local.winner_id"
+                ],
+                "disabled_when": "$state.seat_count < 2",
+                "confirm": "Log this win and clear the board?"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "History",
+            "title": "Games played",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.history",
+                "iterator": "g",
+                "gap": "tight",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "paginate": 8,
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No games recorded yet",
+                  "subtitle": "Finish one above and the result lands here."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "trophy",
+                  "title": "$g.winner_name",
+                  "subtitle": "$g.at | relative_time",
+                  "trailing": "$g.seats at the table"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "setup": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Sit down",
+            "title": "The pod",
+            "subtitle": "Everyone taps this on their own phone – the seat sticks to you."
+          },
+          {
+            "type": "Card",
+            "variant": "surface",
+            "children": [
+              {
+                "type": "TextInput",
+                "bind": "$local.deck_draft",
+                "placeholder": "Your commander or deck",
+                "hidden_when": "$state.i_am_seated"
+              },
+              {
+                "type": "Button",
+                "label": "Take a seat",
+                "icon": "plus",
+                "variant": "primary",
+                "full_width": true,
+                "action_id": "take_seat",
+                "requires": [
+                  "$local.deck_draft"
+                ],
+                "hidden_when": "$state.i_am_seated"
+              },
+              {
+                "type": "Button",
+                "label": "Leave the table",
+                "variant": "outlined",
+                "tone": "danger",
+                "full_width": true,
+                "action_id": "leave_seat",
+                "visible_when": "$state.i_am_seated",
+                "confirm": "Give up your seat for tonight?"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "At the table",
+            "title": "Seats",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.seats",
+                "iterator": "s",
+                "gap": "tight",
+                "empty": {
+                  "icon": "🪑",
+                  "title": "Nobody seated",
+                  "subtitle": "Tap Take a seat above to join the pod."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "user",
+                  "title": "$s.name",
+                  "subtitle": "$s.deck",
+                  "trailing": "$s.life life",
+                  "actions": [
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "owner_only": true,
+                      "action_id": "remove_seat",
+                      "action_payload": "$s.id",
+                      "confirm": "Clear this seat?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "House rules",
+            "title": "Starting life",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "What every new game starts everyone on."
+                  },
+                  {
+                    "type": "SegmentedControl",
+                    "bind": "$local.start_choice",
+                    "action_id": "set_start_life",
+                    "options": [
+                      {
+                        "value": 20,
+                        "label": "20"
+                      },
+                      {
+                        "value": 25,
+                        "label": "25"
+                      },
+                      {
+                        "value": 30,
+                        "label": "30"
+                      },
+                      {
+                        "value": 40,
+                        "label": "40"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Reset the table now",
+                    "icon": "refresh",
+                    "variant": "outlined",
+                    "full_width": true,
+                    "action_id": "reset_table",
+                    "confirm": "Put everyone back to starting life and clear commander damage?"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_memories"
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "life-tracker",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><circle cx=\"30\" cy=\"30\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.6\"/><circle cx=\"90\" cy=\"90\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.6\"/><circle cx=\"90\" cy=\"30\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"30\" cy=\"90\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"60\" cy=\"60\" r=\"1.2\" fill=\"ink\" fill-opacity=\"0.25\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(0 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(45 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(90 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(135 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(180 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(225 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(270 50 50)\"/><ellipse cx=\"50\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(315 50 50)\"/><circle cx=\"50\" cy=\"50\" r=\"9\" fill=\"ink\" fill-opacity=\"0.22\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(0 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(45 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(90 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(135 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(180 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(225 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent\" fill-opacity=\"0.34\" transform=\"rotate(270 150 50)\"/><ellipse cx=\"150\" cy=\"26\" rx=\"11\" ry=\"24\" fill=\"accent2\" fill-opacity=\"0.34\" transform=\"rotate(315 150 50)\"/><circle cx=\"150\" cy=\"50\" r=\"9\" fill=\"ink\" fill-opacity=\"0.22\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "scoreboard",
+      "dashboard",
+      "spin_wheel"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.commitments": "For deck night – {commitments}.",
+    "arc.d0": "🎉 Draw your opening hand – {title} is {how_soon}",
+    "arc.d1": "⏰ Sleeves on, decks shuffled – {title} is {how_soon}",
+    "arc.d7": "📅 Tune your deck – {title} is {how_soon}.",
+    "arc.round_wrap": "Good games. That's this {round_label} of {title} on the record",
+    "arc.series_wrap.last": "That was the last {title} – thanks for every game and every close call.",
+    "arc.series_wrap.rounds": "{rounds} {rounds_label} of {title}, and that's the lot – thanks for sitting down with us.",
+    "ask.early": "Sitting down at {title}? Tap Going, Maybe or Can't so we know how many seats to set.",
+    "ask.halfway": "Still counting seats – are you playing at {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you bringing a deck?",
+    "ask.vote.early": "We're picking the night for {title} – tap every one you could play.",
+    "ask.vote.halfway": "Still settling the night for {title} – add yours so we can lock it.",
+    "ask.vote.last": "Last call to choose the night for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us set the table.",
+    "invite.email.intro": "{host} is saving you a seat at {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is close – can you let us know if you're playing? It helps us plan the tables.",
+    "roundup.plan": "Table's set: {when} {details} {schedule} {still_to_sort} {rides} Bring your best deck."
+  }
+}

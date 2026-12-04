@@ -1,0 +1,75 @@
+{
+  "id": "pan-simmer",
+  "motion": {
+    "effect": "float",
+    "seconds": 42,
+    "count": 2
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "series",
+      "gathering"
+    ],
+    "keywords": [
+      "cooking",
+      "cookery",
+      "recipe",
+      "meal prep",
+      "batch cook",
+      "cook",
+      "bake off",
+      "chef"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(24,26)\"><path d=\"M-7 -3 L7 -3 L5 6 L-5 6 Z\" fill=\"accent\" fill-opacity=\"0.26\"/><rect x=\"-8\" y=\"-6\" width=\"16\" height=\"3\" rx=\"1.4\" fill=\"accent\" fill-opacity=\"0.22\"/></g><g transform=\"translate(84,62)\"><path d=\"M-6 -3 L6 -3 L4.4 5 L-4.4 5 Z\" fill=\"accent2\" fill-opacity=\"0.26\"/><rect x=\"-7\" y=\"-6\" width=\"14\" height=\"3\" rx=\"1.4\" fill=\"accent2\" fill-opacity=\"0.22\"/></g><g transform=\"translate(46,94)\"><ellipse cx=\"0\" cy=\"0\" rx=\"7\" ry=\"3.4\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.14\" stroke-width=\"1.6\"/></g><circle cx=\"104\" cy=\"22\" r=\"2.8\" fill=\"accent\" fill-opacity=\"0.22\"/><circle cx=\"12\" cy=\"68\" r=\"2.6\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"translate(50,50)\"><rect x=\"-26\" y=\"-6\" width=\"10\" height=\"5.4\" rx=\"2.6\" fill=\"accent\" fill-opacity=\"0.75\"/><rect x=\"16\" y=\"-6\" width=\"10\" height=\"5.4\" rx=\"2.6\" fill=\"accent\" fill-opacity=\"0.75\"/><path d=\"M-20 -8 L20 -8 L15 22 L-15 22 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-24\" y=\"-15\" width=\"48\" height=\"7\" rx=\"3.4\" fill=\"accent2\" fill-opacity=\"0.95\"/><rect x=\"-3.4\" y=\"-22\" width=\"6.8\" height=\"8\" rx=\"3\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M-16 4 L16 4 L14 12 L-14 12 Z\" fill=\"surface\" fill-opacity=\"0.3\"/></g>",
+      "fit": {
+        "x": 24.0,
+        "y": 28.0,
+        "w": 52.0,
+        "h": 44.0
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g opacity=\"0.45\"><g transform=\"translate(92,52) scale(0.56)\"><rect x=\"-26\" y=\"-6\" width=\"10\" height=\"5.4\" rx=\"2.6\" fill=\"accent2\" fill-opacity=\"0.75\"/><rect x=\"16\" y=\"-6\" width=\"10\" height=\"5.4\" rx=\"2.6\" fill=\"accent2\" fill-opacity=\"0.75\"/><path d=\"M-20 -8 L20 -8 L15 22 L-15 22 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"-24\" y=\"-15\" width=\"48\" height=\"7\" rx=\"3.4\" fill=\"accent\" fill-opacity=\"0.95\"/><rect x=\"-3.4\" y=\"-22\" width=\"6.8\" height=\"8\" rx=\"3\" fill=\"accent\" fill-opacity=\"0.95\"/><path d=\"M-16 4 L16 4 L14 12 L-14 12 Z\" fill=\"surface\" fill-opacity=\"0.3\"/></g></g><g opacity=\"0.4\"><g transform=\"translate(212,52) scale(0.48)\"><rect x=\"-26\" y=\"-6\" width=\"10\" height=\"5.4\" rx=\"2.6\" fill=\"accent\" fill-opacity=\"0.75\"/><rect x=\"16\" y=\"-6\" width=\"10\" height=\"5.4\" rx=\"2.6\" fill=\"accent\" fill-opacity=\"0.75\"/><path d=\"M-20 -8 L20 -8 L15 22 L-15 22 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-24\" y=\"-15\" width=\"48\" height=\"7\" rx=\"3.4\" fill=\"accent2\" fill-opacity=\"0.95\"/><rect x=\"-3.4\" y=\"-22\" width=\"6.8\" height=\"8\" rx=\"3\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M-16 4 L16 4 L14 12 L-14 12 Z\" fill=\"surface\" fill-opacity=\"0.3\"/></g></g><g transform=\"translate(150,50) scale(1.0)\"><rect x=\"-26\" y=\"-6\" width=\"10\" height=\"5.4\" rx=\"2.6\" fill=\"accent\" fill-opacity=\"0.75\"/><rect x=\"16\" y=\"-6\" width=\"10\" height=\"5.4\" rx=\"2.6\" fill=\"accent\" fill-opacity=\"0.75\"/><path d=\"M-20 -8 L20 -8 L15 22 L-15 22 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-24\" y=\"-15\" width=\"48\" height=\"7\" rx=\"3.4\" fill=\"accent2\" fill-opacity=\"0.95\"/><rect x=\"-3.4\" y=\"-22\" width=\"6.8\" height=\"8\" rx=\"3\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M-16 4 L16 4 L14 12 L-14 12 Z\" fill=\"surface\" fill-opacity=\"0.3\"/></g></g>",
+      "fit": {
+        "x": 77.44,
+        "y": 28.0,
+        "w": 147.04,
+        "h": 44.0
+      }
+    }
+  ]
+}

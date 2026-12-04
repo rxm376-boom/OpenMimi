@@ -1,0 +1,1019 @@
+{
+  "slug": "gift-exchange",
+  "subject_model": "own_devices",
+  "title": "Gift Exchange",
+  "icon": "🎁",
+  "category": "gathering",
+  "description": "A secret present swap for the group, start to finish. Everyone joins with a few gift hints, the organizer sets the budget, and one tap draws names – each person gets a PRIVATE notification saying who they're buying for, and can re-send it to themselves whenever they forget. Per-person wishlists let gifters claim exact items without spoiling anything (your own list never shows you who claimed what), with a countdown to exchange day and an automatic nudge a few days out.",
+  "tags": [
+    "gifts",
+    "secret",
+    "santa",
+    "secret santa",
+    "swap",
+    "wishlist",
+    "claim",
+    "holiday",
+    "exchange",
+    "party",
+    "budget",
+    "countdown",
+    "elfster"
+  ],
+  "ast": {
+    "vibe": "bubblegum-pop",
+    "theme": {"heading_font": "Mountains of Christmas", "body_font": "Nunito"},
+    "state": {
+      "event_name": "Gift Exchange",
+      "participants": [],
+      "wishes": [],
+      "drawn": false,
+      "memories": [],
+      "thanks": []
+    },
+    "local": {
+      "wish_item": "",
+      "wish_url": ""
+    },
+    "derived_keys": {
+      "participant_count": {
+        "from": "array_count",
+        "source": "participants"
+      },
+      "can_draw": {
+        "from": "compute",
+        "expression": "$state.participant_count >= 2"
+      },
+      "my_entries": {
+        "from": "mine",
+        "source": "participants",
+        "field": "user_id"
+      },
+      "my_entry": {
+        "from": "array_first",
+        "source": "my_entries"
+      },
+      "my_wishes": {
+        "from": "mine",
+        "source": "wishes",
+        "field": "owner_id"
+      },
+      "others_wishes": {
+        "from": "mine",
+        "source": "wishes",
+        "field": "owner_id",
+        "invert": true
+      },
+      "others_wishes_flagged": {
+        "from": "row_compute",
+        "source": "others_wishes",
+        "fields": {
+          "is_my_claim": "$item.claimed_by_id == $context.caller_id"
+        }
+      }
+    },
+    "schemas": {
+      "participants": {
+        "fields": {
+          "name": "text",
+          "user_id": "text",
+          "wishlist": "text"
+        }
+      },
+      "wishes": {
+        "fields": {
+          "claimed": "boolean",
+          "claimed_by_id": "text",
+          "claimed_by_name": "text",
+          "item": "text",
+          "owner_id": "text",
+          "owner_name": "text",
+          "url": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_participants": {
+        "type": "collection_query",
+        "collection": "participants",
+        "target": "participants",
+        "order_by": "name",
+        "order": "asc"
+      },
+      "load_wishes": {
+        "type": "collection_query",
+        "collection": "wishes",
+        "target": "wishes",
+        "order_by": "created_at",
+        "order": "desc"
+      },
+      "join_swap": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "participants",
+            "value_source": {
+              "user_id": "$context.caller_id",
+              "name": "$action_payload.name",
+              "wishlist": "$action_payload.wishlist"
+            }
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🎁 $context.caller_name joined the gift exchange"
+          },
+          {
+            "type": "show_toast",
+            "message": "You're in! Add exact items to your wishlist below 🎉",
+            "tone": "success"
+          }
+        ]
+      },
+      "save_my_hints": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_update",
+            "collection": "participants",
+            "own_only": true,
+            "match_key": "id",
+            "match_value": "$state.my_entry.id",
+            "update_payload": {
+              "wishlist": "$action_payload.wishlist"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Your gift hints are updated ✏️",
+            "tone": "success"
+          }
+        ]
+      },
+      "leave_swap": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "participants",
+            "own_only": true,
+            "match_key": "id",
+            "match_value": "$state.my_entry.id"
+          },
+          {
+            "type": "show_toast",
+            "message": "You've left the swap.",
+            "tone": "info"
+          }
+        ]
+      },
+      "remove_participant": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "participants",
+            "match_key": "id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "show_toast",
+            "message": "Removed from the swap.",
+            "tone": "info"
+          }
+        ],
+        "host_only": true
+      },
+      "draw": {
+        "type": "sequence",
+        "owner_only": true,
+        "steps": [
+          {
+            "type": "secret_assign",
+            "collection": "participants",
+            "name_field": "name",
+            "wishlist_field": "wishlist",
+            "state_flag": "drawn",
+            "message": "🎁 You're giving a gift to {receiver}!\nTheir hints: {wishlist}\nTheir exact wishes are on the event page."
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "Names drawn! Everyone got a private notification 🎁",
+            "tone": "success"
+          }
+        ]
+      },
+      "reveal": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "secret_reveal",
+            "message": "🎁 You're giving a gift to {receiver}!\nTheir hints: {wishlist}\nTheir exact wishes are on the event page."
+          },
+          {
+            "type": "show_toast",
+            "message": "Sent to your notifications 🎁",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_wish": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "wishes",
+            "value_source": {
+              "owner_id": "$context.caller_id",
+              "owner_name": "$context.caller_name",
+              "item": "$local.wish_item",
+              "url": "$local.wish_url",
+              "claimed": false,
+              "claimed_by_id": "",
+              "claimed_by_name": ""
+            },
+            "clear_bind": [
+              "$local.wish_item",
+              "$local.wish_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added to your wishlist ⭐",
+            "tone": "success"
+          }
+        ]
+      },
+      "delete_wish": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "wishes",
+            "own_only": true,
+            "match_key": "id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "show_toast",
+            "message": "Removed from your wishlist.",
+            "tone": "info"
+          }
+        ]
+      },
+      "claim_wish": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_update",
+            "collection": "wishes",
+            "match": {
+              "id": "$action_payload",
+              "claimed_by_name": ""
+            },
+            "update_payload": {
+              "claimed": true,
+              "claimed_by_id": "$context.caller_id",
+              "claimed_by_name": "$context.caller_name"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Claimed – it won't show on their own list 🤫",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_wish": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_update",
+            "collection": "wishes",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "update_payload": {
+              "claimed": false,
+              "claimed_by_id": "",
+              "claimed_by_name": ""
+            },
+            "own_only": true,
+            "own_field": "claimed_by_id"
+          },
+          {
+            "type": "show_toast",
+            "message": "Claim released – it's up for grabs again.",
+            "tone": "info"
+          }
+        ]
+      },
+      "open_wish_link": {
+        "type": "open_url",
+        "url": "$action_payload"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_thanks": {
+        "type": "collection_query",
+        "collection": "thanks",
+        "target": "thanks",
+        "open_to": "everyone"
+      }
+    },
+    "triggers": [],
+    "initial_screen": "home",
+    "on_mount": [
+      "load_participants",
+      "load_wishes",
+      "load_thanks"
+    ],
+    "pulse": "$state.participant_count in the swap · $state.wishes wishes listed",
+    "claims": {
+      "source": "wishes",
+      "item": "item",
+      "holder": "claimed_by_name",
+      "holder_key": "claimed_by_id"
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Secret gift exchange",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name this exchange",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "Join, build your wishlist, then the organizer draws names. Each person gets a private message with who they're buying for – the matches stay secret.",
+                    "size": "md",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until exchange day",
+                    "tone": "neutral",
+                    "show": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "In the swap",
+                "value": "$state.participant_count",
+                "caption": "people joined",
+                "icon": "users"
+              },
+              {
+                "label": "Wishes",
+                "source": "$state.wishes",
+                "caption": "$state.my_wishes | count are yours",
+                "icon": "star"
+              },
+              {
+                "label": "Claimed",
+                "source": "$state.others_wishes",
+                "where": {
+                  "claimed": true
+                },
+                "caption": "gifts spoken for",
+                "icon": "check_circle"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The plan",
+            "title": "Exchange details",
+            "children": [
+              {
+                "type": "NextUp",
+                "title": "Exchange day",
+                "empty": "No date yet – set one so the countdown, the reminders and everyone's calendar have a day."
+              },
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "KeyValue",
+                    "items": [
+                      {
+                        "label": "Budget per gift",
+                        "value": "$context.event.cost | currency"
+                      }
+                    ],
+                    "visible_when": "$context.event.cost"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "No budget set yet.",
+                    "hidden_when": "$context.event.cost"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Set it as the cost per person in the event's details – it shows here for everyone.",
+                    "visible_when": "$context.is_host",
+                    "hidden_when": "$context.event.cost"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Who's in",
+            "title": "Participants",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "hidden_when": "$state.my_entry.id",
+                "children": [
+                  {
+                    "type": "Form",
+                    "action_id": "join_swap",
+                    "submit_label": "Join the swap",
+                    "fields": [
+                      {
+                        "key": "name",
+                        "label": "Your name",
+                        "type": "text",
+                        "required": true,
+                        "placeholder": "e.g. Alex"
+                      },
+                      {
+                        "key": "wishlist",
+                        "label": "Gift hints (optional)",
+                        "type": "textarea",
+                        "placeholder": "Sizes, favorites, allergies – anything to help your gifter."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "tone": "accent",
+                "visible_when": "$state.my_entry.id",
+                "children": [
+                  {
+                    "type": "Text",
+                    "weight": "bold",
+                    "content": "You're in as $state.my_entry.name ✅"
+                  },
+                  {
+                    "type": "Form",
+                    "action_id": "save_my_hints",
+                    "submit_label": "Update my hints",
+                    "values": "$state.my_entry",
+                    "fields": [
+                      {
+                        "key": "wishlist",
+                        "label": "Gift hints your gifter will see",
+                        "type": "textarea",
+                        "placeholder": "Sizes, favorites, allergies…"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Leave the swap",
+                    "variant": "ghost",
+                    "size": "sm",
+                    "tone": "danger",
+                    "action_id": "leave_swap",
+                    "confirm": "Leave the swap? If names were already drawn, the organizer should redraw."
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.participants",
+                "iterator": "p",
+                "gap": "snug",
+                "empty": {
+                  "icon": "gift",
+                  "title": "Nobody yet",
+                  "subtitle": "Add yourself with the form above to start the swap."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "gift",
+                  "title": "$p.name",
+                  "subtitle": "$p.wishlist",
+                  "tone": "accent",
+                  "actions": [
+                    {
+                      "label": "Remove",
+                      "icon": "trash",
+                      "action_id": "remove_participant",
+                      "action_payload": "$p.id",
+                      "tone": "danger",
+                      "visible_when": "$context.is_host",
+                      "confirm": "Remove this person from the swap?"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "people"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The draw",
+            "title": "Draw names",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "hidden_when": "$state.drawn",
+                "children": [
+                  {
+                    "type": "Text",
+                    "content": "When the organizer draws, everyone gets a private notification naming who they're giving to. Nothing is ever shown on screen.",
+                    "size": "sm",
+                    "tone": "muted"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "🎲 Draw names",
+                    "variant": "gradient",
+                    "full_width": true,
+                    "action_id": "draw",
+                    "visible_when": "$state.can_draw",
+                    "show": "$context.is_owner"
+                  },
+                  {
+                    "type": "Callout",
+                    "tone": "accent",
+                    "icon": "info",
+                    "content": "Two people have to be in before names can be drawn.",
+                    "hidden_when": "$state.can_draw"
+                  }
+                ]
+              },
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "tone": "success",
+                "visible_when": "$state.drawn",
+                "children": [
+                  {
+                    "type": "Heading",
+                    "level": 3,
+                    "content": "Names are drawn 🎉"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "Everyone got a private notification with who they're giving to. Forgot yours? Tap below and it's re-sent – only to you. Then head to Wishlists and claim their gift.",
+                    "size": "sm",
+                    "tone": "muted"
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "wrap": true,
+                    "children": [
+                      {
+                        "type": "Button",
+                        "label": "Who do I have?",
+                        "icon": "gift",
+                        "variant": "primary",
+                        "action_id": "reveal"
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Redraw",
+                        "variant": "ghost",
+                        "action_id": "draw",
+                        "show": "$context.is_owner",
+                        "confirm": "Reshuffle and notify everyone again?"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "No spoiled surprises",
+            "title": "Wishlists",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Add exact items you'd love. Gifters claim from each other's lists – your own list never shows you who claimed what – no peeking."
+              },
+              {
+                "type": "TabView",
+                "tabs": [
+                  {
+                    "label": "My wishlist",
+                    "children": [
+                      {
+                        "type": "Card",
+                        "variant": "elevated",
+                        "children": [
+                          {
+                            "type": "TextInput",
+                            "bind": "$local.wish_item",
+                            "placeholder": "Something you'd love (e.g. Pour-over coffee kit)"
+                          },
+                          {
+                            "type": "TextInput",
+                            "bind": "$local.wish_url",
+                            "placeholder": "Link (optional)"
+                          },
+                          {
+                            "type": "Button",
+                            "label": "Add to my wishlist",
+                            "icon": "plus",
+                            "variant": "primary",
+                            "full_width": true,
+                            "action_id": "add_wish",
+                            "requires": [
+                              "$local.wish_item"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "List",
+                        "data_source": "$state.my_wishes",
+                        "iterator": "mw",
+                        "gap": "snug",
+                        "empty": {
+                          "icon": "star",
+                          "title": "Your wishlist is empty",
+                          "subtitle": "Add a few items above so your secret gifter isn't guessing."
+                        },
+                        "template": {
+                          "type": "ListRow",
+                          "icon": "star",
+                          "title": "$mw.item",
+                          "subtitle": "$mw.url",
+                          "tone": "accent",
+                          "actions": [
+                            {
+                              "label": "Remove",
+                              "icon": "trash",
+                              "action_id": "delete_wish",
+                              "action_payload": "$mw.id",
+                              "tone": "danger",
+                              "own_only": true,
+                              "confirm": "Remove this from your wishlist?"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Shop for others",
+                    "children": [
+                      {
+                        "type": "Callout",
+                        "icon": "info",
+                        "title": "Claim before you buy",
+                        "content": "Claiming tells other gifters it's covered. Budget: $context.event.cost | currency per gift.",
+                        "show": "$context.event.cost"
+                      },
+                      {
+                        "type": "List",
+                        "data_source": "$state.others_wishes_flagged",
+                        "iterator": "w",
+                        "gap": "snug",
+                        "filter": {
+                          "key": "owner_name"
+                        },
+                        "empty": {
+                          "icon": "cart",
+                          "title": "Nobody else has wishes yet",
+                          "subtitle": "Items your giftees add show up here, grouped by person."
+                        },
+                        "template": {
+                          "type": "Card",
+                          "padding": "snug",
+                          "children": [
+                            {
+                              "type": "Flex",
+                              "direction": "row",
+                              "justify": "between",
+                              "align": "center",
+                              "gap": "snug",
+                              "children": [
+                                {
+                                  "type": "Flex",
+                                  "direction": "column",
+                                  "gap": "xtight",
+                                  "expanded": true,
+                                  "children": [
+                                    {
+                                      "type": "Text",
+                                      "weight": "bold",
+                                      "content": "$w.item"
+                                    },
+                                    {
+                                      "type": "Text",
+                                      "size": "sm",
+                                      "tone": "muted",
+                                      "content": "for $w.owner_name"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "Chip",
+                                  "label": "🤫 $w.claimed_by_name has it",
+                                  "tone": "success",
+                                  "show": "$w.claimed"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Flex",
+                              "direction": "row",
+                              "gap": "tight",
+                              "wrap": true,
+                              "children": [
+                                {
+                                  "type": "Button",
+                                  "label": "Open link",
+                                  "icon": "external",
+                                  "variant": "ghost",
+                                  "size": "sm",
+                                  "action_id": "open_wish_link",
+                                  "action_payload": "$w.url",
+                                  "show": "$w.url"
+                                },
+                                {
+                                  "type": "Button",
+                                  "label": "I'll get this",
+                                  "icon": "check",
+                                  "variant": "secondary",
+                                  "size": "sm",
+                                  "action_id": "claim_wish",
+                                  "action_payload": "$w.id",
+                                  "hidden_when": "$w.claimed"
+                                },
+                                {
+                                  "type": "Button",
+                                  "label": "Release claim",
+                                  "variant": "ghost",
+                                  "size": "sm",
+                                  "action_id": "unclaim_wish",
+                                  "action_payload": "$w.id",
+                                  "visible_when": "$w.is_my_claim",
+                                  "confirm": "Release this claim so someone else can grab it?",
+                                  "own_only": true,
+                                  "own_field": "claimed_by_id"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "role": "stuff"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name this exchange",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The unwrapping",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "What everyone got, and the face they made.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "Nothing yet - put the first one up."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Guestbook",
+                "collection": "thanks",
+                "title": "Thank-yous",
+                "placeholder": "Tell them what you thought of it…",
+                "empty": {
+                  "icon": "mail",
+                  "title": "Nothing yet",
+                  "subtitle": "Whoever got you something is reading."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "gift-exchange",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><rect x=\"18\" y=\"18\" width=\"22\" height=\"22\" rx=\"4\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.6\" stroke-opacity=\"0.45\"/><rect x=\"78\" y=\"78\" width=\"22\" height=\"22\" rx=\"4\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.4\"/><rect x=\"82\" y=\"22\" width=\"10\" height=\"10\" rx=\"2\" fill=\"accent\" fill-opacity=\"0.3\"/><rect x=\"26\" y=\"86\" width=\"10\" height=\"10\" rx=\"2\" fill=\"accent2\" fill-opacity=\"0.28\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"38\" y=\"25.35\" width=\"24\" height=\"9.3\" rx=\"4.65\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(-22 50 30)\"/><rect x=\"28.4\" y=\"48.28\" width=\"19.2\" height=\"7.44\" rx=\"3.72\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(16 38 52)\"/><rect x=\"51.6\" y=\"53.97\" width=\"20.8\" height=\"8.06\" rx=\"4.03\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(-40 62 58)\"/><rect x=\"36\" y=\"72.9\" width=\"16\" height=\"6.2\" rx=\"3.1\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(30 44 76)\"/><rect x=\"50\" y=\"18.9\" width=\"16\" height=\"6.2\" rx=\"3.1\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(44 58 22)\"/><rect x=\"22.8\" y=\"33.21\" width=\"14.4\" height=\"5.58\" rx=\"2.79\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(-12 30 36)\"/><rect x=\"61.2\" y=\"38.59\" width=\"17.6\" height=\"6.82\" rx=\"3.41\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(24 70 42)\"/><rect x=\"45.6\" y=\"85.52\" width=\"12.8\" height=\"4.96\" rx=\"2.48\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(-30 52 88)\"/><rect x=\"18.4\" y=\"65.83\" width=\"11.2\" height=\"4.34\" rx=\"2.17\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(20 24 68)\"/><rect x=\"69.6\" y=\"71.52\" width=\"12.8\" height=\"4.96\" rx=\"2.48\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(-18 76 74)\"/><circle cx=\"34\" cy=\"24\" r=\"2.2\" fill=\"ink\" fill-opacity=\"0.2\"/><circle cx=\"66\" cy=\"82\" r=\"1.98\" fill=\"ink\" fill-opacity=\"0.2\"/><circle cx=\"46\" cy=\"46\" r=\"1.54\" fill=\"ink\" fill-opacity=\"0.2\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"138\" y=\"25.35\" width=\"24\" height=\"9.3\" rx=\"4.65\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(-22 150 30)\"/><rect x=\"104.4\" y=\"48.28\" width=\"19.2\" height=\"7.44\" rx=\"3.72\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(16 114 52)\"/><rect x=\"175.6\" y=\"53.97\" width=\"20.8\" height=\"8.06\" rx=\"4.03\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(-40 186 58)\"/><rect x=\"124\" y=\"72.9\" width=\"16\" height=\"6.2\" rx=\"3.1\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(30 132 76)\"/><rect x=\"166\" y=\"18.9\" width=\"16\" height=\"6.2\" rx=\"3.1\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(44 174 22)\"/><rect x=\"82.8\" y=\"33.21\" width=\"14.4\" height=\"5.58\" rx=\"2.79\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(-12 90 36)\"/><rect x=\"201.2\" y=\"38.59\" width=\"17.6\" height=\"6.82\" rx=\"3.41\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(24 210 42)\"/><rect x=\"149.6\" y=\"85.52\" width=\"12.8\" height=\"4.96\" rx=\"2.48\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(-30 156 88)\"/><rect x=\"66.4\" y=\"65.83\" width=\"11.2\" height=\"4.34\" rx=\"2.17\" fill=\"accent\" fill-opacity=\"0.85\" transform=\"rotate(20 72 68)\"/><rect x=\"221.6\" y=\"71.52\" width=\"12.8\" height=\"4.96\" rx=\"2.48\" fill=\"accent2\" fill-opacity=\"0.85\" transform=\"rotate(-18 228 74)\"/><circle cx=\"102\" cy=\"24\" r=\"2.2\" fill=\"ink\" fill-opacity=\"0.2\"/><circle cx=\"198\" cy=\"82\" r=\"1.98\" fill=\"ink\" fill-opacity=\"0.2\"/><circle cx=\"138\" cy=\"46\" r=\"1.54\" fill=\"ink\" fill-opacity=\"0.2\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "rsvp_plus_ones",
+      "bring_list",
+      "event_playlist"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d7": "Shop for your match",
+    "arc.d1": "Wrap your gift"
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Gifts at the ready – {title} is {how_soon}",
+    "arc.d1": "⏰ Wrapped yet? {title} is {how_soon}",
+    "arc.d7": "📅 Time to shop for your match – {title} is {how_soon}.",
+    "arc.wrap": "Secrets out, paper everywhere. Thank you for joining {title}",
+    "ask.early": "Are you joining {title}? Tap Going, Maybe or Can't so we know who's in the draw.",
+    "ask.halfway": "The draw's better with you in it – are you joining {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you in the swap?",
+    "ask.place.early": "Where shall we swap? We're choosing a spot for {title} – put one up or vote.",
+    "ask.place.halfway": "Still deciding where we swap for {title} – add your vote so we can settle it.",
+    "ask.place.last": "Last call to vote on where we swap for {title} – {closes}.",
+    "ask.vote.early": "We're picking a day to swap for {title} – tap the ones that work.",
+    "ask.vote.halfway": "Still choosing the swap day for {title} – add yours so we can settle it.",
+    "ask.vote.last": "Last call to pick the swap day for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the swap.",
+    "invite.email.intro": "{host} is running a secret swap: {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you let us know if you're in for {title}? It helps us draw names fairly.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} with {event} – and I'm good at keeping secrets.",
+    "roundup.plan": "Swap plan: {when} {details} {schedule} {still_to_sort} {rides} Bring your gift, and keep the secret."
+  }
+}

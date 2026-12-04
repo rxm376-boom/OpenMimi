@@ -1,0 +1,991 @@
+{
+  "ast": {
+    "actions": {
+      "add_course": {
+        "clear_bind": "$local.new_course",
+        "target": "courses",
+        "toast": "Course added",
+        "type": "array_push",
+        "value_source": {
+          "id": "$generate_id",
+          "label": "$local.new_course",
+          "needed": 2
+        },
+        "host_only": true
+      },
+      "pick_course": {
+        "open_to": "everyone",
+        "steps": [
+          {
+            "fields": {
+              "course_pick": "$action_payload"
+            },
+            "type": "set_local_fields"
+          },
+          {
+            "anchor": "claim",
+            "type": "scroll_to"
+          }
+        ],
+        "type": "sequence"
+      },
+      "bring_dish": {
+        "open_to": "everyone",
+        "steps": [
+          {
+            "clear_bind": [
+              "$local.dish_draft",
+              "$local.serves_draft",
+              "$local.dietary_draft"
+            ],
+            "collection": "dishes",
+            "type": "collection_insert",
+            "value_source": {
+              "course_id": "$local.course_pick",
+              "course_label": "$state.picked_course_label",
+              "dietary": "$local.dietary_draft",
+              "dish": "$local.dish_draft",
+              "name": "$context.caller_name",
+              "serves": "$local.serves_draft",
+              "user_id": "$context.caller_id"
+            }
+          },
+          {
+            "message": "🍽️ $context.caller_name is bringing $local.dish_draft",
+            "to": "$owner",
+            "type": "notify"
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "message": "It's on the table – thank you!",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "load_dishes": {
+        "open_to": "everyone",
+        "collection": "dishes",
+        "order": "asc",
+        "order_by": "created_at",
+        "target": "dishes",
+        "type": "collection_query"
+      },
+      "need_fewer": {
+        "by": 1,
+        "field": "needed",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "min": 0,
+        "target": "courses",
+        "type": "array_decrement_field",
+        "host_only": true
+      },
+      "need_more": {
+        "by": 1,
+        "field": "needed",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "target": "courses",
+        "type": "array_increment_field",
+        "host_only": true
+      },
+      "remove_course": {
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "target": "courses",
+        "type": "array_remove",
+        "host_only": true
+      },
+      "remove_dish": {
+        "open_to": "everyone",
+        "steps": [
+          {
+            "collection": "dishes",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true,
+            "type": "collection_delete"
+          },
+          {
+            "message": "Taken off the table.",
+            "tone": "info",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "export_bring_list": {
+        "type": "export_data",
+        "collection": "dishes",
+        "filename": "bring-list",
+        "host_only": true,
+        "columns": [
+          {
+            "key": "name",
+            "header": "Who"
+          },
+          {
+            "key": "dish",
+            "header": "Dish"
+          },
+          {
+            "key": "course_label",
+            "header": "Course"
+          },
+          {
+            "key": "serves",
+            "header": "Serves"
+          },
+          {
+            "key": "dietary",
+            "header": "Notes"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_dish_reviews": {
+        "type": "collection_query",
+        "collection": "dish_reviews",
+        "target": "dish_reviews",
+        "open_to": "everyone"
+      }
+    },
+    "derived_keys": {
+      "courses_filled": {
+        "as": "filled",
+        "bring": "value",
+        "default": 0,
+        "from": "array_lookup_field",
+        "lookup_key": "label",
+        "lookup_source": "dishes_by_course",
+        "source": "courses",
+        "source_key": "id"
+      },
+      "courses_flagged": {
+        "fields": {
+          "is_covered": "$item.filled >= $item.needed",
+          "still_need": "$item.needed - $item.filled"
+        },
+        "from": "row_compute",
+        "source": "courses_filled"
+      },
+      "dish_count": {
+        "from": "array_count",
+        "source": "dishes"
+      },
+      "dishes_by_course": {
+        "from": "array_group_count",
+        "key": "course_id",
+        "source": "dishes"
+      },
+      "picked_course_label": {
+        "default": "",
+        "field": "label",
+        "from": "array_find",
+        "match_key": "id",
+        "match_value": "$local.course_pick",
+        "source": "courses"
+      },
+      "still_need_total": {
+        "field": "still_need",
+        "from": "array_sum",
+        "source": "courses_flagged"
+      }
+    },
+    "initial_screen": "home",
+    "local": {
+      "course_pick": "",
+      "dietary_draft": [],
+      "dish_draft": "",
+      "new_course": "",
+      "plus_ones": 0,
+      "serves_draft": ""
+    },
+    "on_mount": [
+      "load_dishes",
+      "load_dish_reviews"
+    ],
+    "schemas": {
+      "dishes": {
+        "fields": {
+          "course_id": "text",
+          "course_label": "text",
+          "dietary": "text",
+          "dish": "text",
+          "name": "text",
+          "serves": "number",
+          "user_id": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "screens": {
+      "home": {
+        "children": [
+          {
+            "background": "accent",
+            "children": [
+              {
+                "align": "center",
+                "children": [
+                  {
+                    "align": "center",
+                    "content": "Potluck",
+                    "tone": "neutral",
+                    "type": "Overline"
+                  },
+                  {
+                    "bind": "$state.event_name",
+                    "placeholder": "Name the dinner",
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "bind": "$state.pitch",
+                    "multiline": true,
+                    "placeholder": "A line from the host…",
+                    "type": "EditInline",
+                    "value": "$state.pitch",
+                    "align": "center"
+                  },
+                  {
+                    "align": "center",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "type": "Text"
+                  },
+                  {
+                    "label": "until we eat",
+                    "to": "$context.event.date",
+                    "tone": "neutral",
+                    "type": "Countdown",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ],
+                "direction": "column",
+                "gap": "snug",
+                "type": "Flex"
+              }
+            ],
+            "pad_y": "loose",
+            "type": "Band"
+          },
+          {
+            "type": "Button",
+            "label": "Set the table",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "items": [
+              {
+                "icon": "restaurant",
+                "label": "Dishes claimed",
+                "value": "$state.dish_count"
+              },
+              {
+                "icon": "plus",
+                "label": "Still needed",
+                "value": "$state.still_need_total"
+              }
+            ],
+            "type": "StatRow"
+          },
+          {
+            "children": [
+              {
+                "data_source": "$state.courses_flagged",
+                "empty": {
+                  "icon": "restaurant",
+                  "subtitle": "The host is still working out the courses.",
+                  "title": "No courses set"
+                },
+                "gap": "tight",
+                "iterator": "co",
+                "template": {
+                  "cases": {
+                    "true": {
+                      "icon": "check_circle",
+                      "subtitle": "$co.filled of $co.needed claimed",
+                      "title": "$co.label",
+                      "tone": "success",
+                      "trailing_badge": "Covered",
+                      "type": "ListRow"
+                    }
+                  },
+                  "default": {
+                    "action_id": "pick_course",
+                    "action_payload": "$co.id",
+                    "icon": "plus",
+                    "subtitle": "$co.filled of $co.needed claimed",
+                    "title": "$co.label",
+                    "tone": "warning",
+                    "trailing": "$co.still_need more",
+                    "type": "ListRow"
+                  },
+                  "type": "Match",
+                  "value": "$co.is_covered"
+                },
+                "type": "List",
+                "variant": "grouped"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.needs.vegetarian vegetarian and $state.needs.vegan vegan coming – make sure a main covers them.",
+                "visible_when": "$state.needs.vegetarian && $state.needs.vegan"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.needs.vegetarian vegetarian coming – make sure a main covers them.",
+                "visible_when": "$state.needs.vegetarian && !$state.needs.vegan"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.needs.vegan vegan coming – make sure a main covers them.",
+                "visible_when": "$state.needs.vegan && !$state.needs.vegetarian"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Allergies at the table: $state.needs.nut_allergy nut · $state.needs.shellfish_allergy shellfish · $state.needs.gluten_free gluten-free – label your dish.",
+                "visible_when": "$state.needs.nut_allergy"
+              }
+            ],
+            "eyebrow": "The spread",
+            "title": "What the table still needs",
+            "type": "Section",
+            "role": "food"
+          },
+          {
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Are you coming?",
+                "headcount_target": "headcount",
+                "note_label": "A heads-up for the host?",
+                "empty": "Nobody's answered yet – be the first.",
+                "needs_target": "needs",
+                "show_list": true
+              }
+            ],
+            "eyebrow": "Headcount",
+            "title": "Are you coming?",
+            "type": "Section",
+            "role": "people"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "bind": "$local.course_pick",
+                    "label": "Course",
+                    "option_label": "label",
+                    "option_value": "id",
+                    "options_source": "$state.courses",
+                    "placeholder": "Pick a course",
+                    "type": "Select"
+                  },
+                  {
+                    "bind": "$local.dish_draft",
+                    "placeholder": "The dish, e.g. Sweet potato casserole",
+                    "required": true,
+                    "type": "TextInput"
+                  },
+                  {
+                    "children": [
+                      {
+                        "bind": "$local.serves_draft",
+                        "min": 1,
+                        "placeholder": "Serves how many?",
+                        "type": "NumberInput"
+                      },
+                      {
+                        "type": "MultiSelect",
+                        "bind": "$local.dietary_draft",
+                        "label": "Anything this suits?",
+                        "options": [
+                          {
+                            "value": "vegetarian",
+                            "label": "Vegetarian"
+                          },
+                          {
+                            "value": "vegan",
+                            "label": "Vegan"
+                          },
+                          {
+                            "value": "gluten_free",
+                            "label": "Gluten-free"
+                          },
+                          {
+                            "value": "dairy_free",
+                            "label": "Dairy-free"
+                          },
+                          {
+                            "value": "nut_free",
+                            "label": "Nut-free"
+                          }
+                        ]
+                      }
+                    ],
+                    "direction": "row",
+                    "gap": "snug",
+                    "type": "Flex",
+                    "wrap": true
+                  },
+                  {
+                    "action_id": "bring_dish",
+                    "icon": "restaurant",
+                    "label": "I'm bringing this",
+                    "requires": [
+                      "$local.course_pick",
+                      "$local.dish_draft"
+                    ],
+                    "type": "Button",
+                    "variant": "primary"
+                  }
+                ],
+                "type": "Card",
+                "variant": "surface"
+              }
+            ],
+            "anchor": "claim",
+            "eyebrow": "Claim a course",
+            "title": "What are you bringing?",
+            "treatment": "accent",
+            "type": "Section",
+            "role": "food"
+          },
+          {
+            "children": [
+              {
+                "data_source": "$state.dishes",
+                "empty": {
+                  "icon": "🍽️",
+                  "subtitle": "Be the first – claim a course just above.",
+                  "title": "Nothing claimed yet"
+                },
+                "filter": {
+                  "key": "course_label",
+                  "label": "courses"
+                },
+                "gap": "tight",
+                "iterator": "d",
+                "template": {
+                  "actions": [
+                    {
+                      "action_id": "remove_dish",
+                      "action_payload": "$d.id",
+                      "confirm": "Take this dish off the table?",
+                      "icon": "close",
+                      "label": "Not bringing it",
+                      "tone": "danger",
+                      "visible_when": "$d.created_by == $context.caller_id || $context.is_host"
+                    }
+                  ],
+                  "icon": "🍽️",
+                  "subtitle": "$d.name · serves $d.serves · $d.dietary",
+                  "title": "$d.dish",
+                  "trailing_badge": "$d.course_label",
+                  "type": "ListRow"
+                },
+                "type": "List",
+                "searchable": true
+              }
+            ],
+            "eyebrow": "On the table so far",
+            "title": "The menu",
+            "treatment": "paper",
+            "type": "Section",
+            "role": "food"
+          },
+          {
+            "children": [
+              {
+                "items": [
+                  {
+                    "label": "When",
+                    "value": "$context.event.when"
+                  },
+                  {
+                    "label": "Where",
+                    "value": "$context.event.venue"
+                  }
+                ],
+                "type": "KeyValue"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "height": 220,
+                "markers": "$context.event.markers",
+                "type": "Map",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "content": "The host hasn't set the venue yet.",
+                "hidden_when": "$context.event.venue",
+                "size": "sm",
+                "tone": "muted",
+                "type": "Text"
+              }
+            ],
+            "eyebrow": "Day of",
+            "title": "Where to bring it",
+            "type": "Section",
+            "role": "location"
+          }
+        ],
+        "type": "Page"
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "bind": "$state.event_name",
+                    "placeholder": "Name the dinner",
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The table",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The spread before anyone touched it, and the wreckage after.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "Nothing yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Reviews",
+                "collection": "dish_reviews",
+                "title": "Whose do we ask for again?",
+                "cta_label": "Rate a dish",
+                "empty": {
+                  "icon": "star",
+                  "title": "No verdicts yet",
+                  "subtitle": "Say what you would happily eat every year."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "manage": {
+        "children": [
+          {
+            "overline": "Host tools",
+            "subtitle": "How many of each course you want, the date, and the venue.",
+            "title": "Set the table",
+            "type": "PageHeader"
+          },
+          {
+            "children": [
+              {
+                "align": "center",
+                "children": [
+                  {
+                    "bind": "$local.new_course",
+                    "expanded": true,
+                    "placeholder": "Add a course, e.g. Appetizers",
+                    "type": "TextInput"
+                  },
+                  {
+                    "action_id": "add_course",
+                    "icon": "plus",
+                    "label": "Add",
+                    "requires": [
+                      "$local.new_course"
+                    ],
+                    "type": "Button",
+                    "variant": "secondary"
+                  }
+                ],
+                "direction": "row",
+                "gap": "snug",
+                "type": "Flex"
+              },
+              {
+                "data_source": "$state.courses_flagged",
+                "empty": {
+                  "icon": "restaurant",
+                  "subtitle": "Add the first one above.",
+                  "title": "No courses yet"
+                },
+                "gap": "tight",
+                "iterator": "mc",
+                "template": {
+                  "actions": [
+                    {
+                      "action_id": "need_fewer",
+                      "action_payload": "$mc.id",
+                      "icon": "minus",
+                      "label": "Fewer"
+                    },
+                    {
+                      "action_id": "need_more",
+                      "action_payload": "$mc.id",
+                      "icon": "plus",
+                      "label": "More"
+                    },
+                    {
+                      "action_id": "remove_course",
+                      "action_payload": "$mc.id",
+                      "confirm": "Remove this course? Dishes already claimed for it stay on the menu.",
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger"
+                    }
+                  ],
+                  "icon": "restaurant",
+                  "subtitle": "$mc.filled claimed of $mc.needed wanted",
+                  "title": "$mc.label",
+                  "type": "ListRow"
+                },
+                "type": "List",
+                "variant": "grouped"
+              }
+            ],
+            "eyebrow": "Courses",
+            "title": "How many of each",
+            "type": "Section"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The bring list",
+            "title": "Everything coming",
+            "role": "food",
+            "children": [
+              {
+                "type": "Table",
+                "data_source": "$state.dishes",
+                "searchable": true,
+                "total_row": true,
+                "columns": [
+                  {
+                    "header": "Who",
+                    "key": "name"
+                  },
+                  {
+                    "header": "Dish",
+                    "key": "dish"
+                  },
+                  {
+                    "header": "Course",
+                    "key": "course_label"
+                  },
+                  {
+                    "header": "Serves",
+                    "key": "serves",
+                    "align": "end"
+                  },
+                  {
+                    "header": "Notes",
+                    "key": "dietary"
+                  }
+                ],
+                "empty": {
+                  "icon": "restaurant",
+                  "title": "Nothing claimed yet",
+                  "subtitle": "Dishes show up here as people sign up."
+                }
+              },
+              {
+                "type": "Button",
+                "label": "Download as CSV",
+                "icon": "download",
+                "variant": "secondary",
+                "size": "sm",
+                "action_id": "export_bring_list"
+              }
+            ]
+          },
+          {
+            "children": [
+              {
+                "type": "NextUp",
+                "title": "When & where",
+                "show_countdown": false
+              }
+            ],
+            "eyebrow": "The day",
+            "title": "When and where",
+            "type": "Section",
+            "role": "location"
+          }
+        ],
+        "type": "Page"
+      }
+    },
+    "state": {
+      "courses": [
+        {
+          "id": "mains",
+          "label": "Mains",
+          "needed": 2
+        },
+        {
+          "id": "sides",
+          "label": "Sides",
+          "needed": 4
+        },
+        {
+          "id": "desserts",
+          "label": "Desserts",
+          "needed": 3
+        },
+        {
+          "id": "drinks",
+          "label": "Drinks",
+          "needed": 2
+        }
+      ],
+      "dishes": [],
+      "event_name": "Friendsgiving",
+      "pitch": "Everyone brings a dish. Claim a course below so the spread balances out.",
+      "headcount": 0,
+      "needs": {},
+      "memories": [],
+      "dish_reviews": []
+    },
+    "vibe": "retro-diner",
+    "theme": {"heading_font": "Shrikhand", "body_font": "Nunito"},
+    "pulse": "$state.headcount coming · $state.still_need_total dishes still needed",
+    "claims": {
+      "source": "courses",
+      "item": "label",
+      "needed": "needed",
+      "category": "id",
+      "via": {
+        "source": "dishes",
+        "key": "course_id",
+        "who": "name",
+        "who_key": "user_id",
+        "diet": "dietary"
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "category": "gathering",
+  "description": "Friendsgiving, the block party, the team's end-of-season dinner – every potluck's real problem is the table. The host sets how many mains, sides, desserts and drinks the night needs, guests RSVP with plus-ones and claim a course with the dish they're bringing (how many it serves, what's in it for the allergic), and the board shows what's still missing so nobody arrives with the fourth potato salad. A countdown to the day, the venue on a map, a 'still need' pulse for the host, and a guest list that reads as a menu.",
+  "icon": "🥘",
+  "slug": "potluck",
+  "subject_model": "open_guests",
+  "tags": [
+    "potluck",
+    "friendsgiving",
+    "thanksgiving",
+    "bring a dish",
+    "dish",
+    "dishes",
+    "who's bringing what",
+    "sign up to bring",
+    "covered dish",
+    "block party",
+    "team dinner",
+    "holiday dinner",
+    "dinner party",
+    "cookout",
+    "bbq",
+    "barbecue",
+    "picnic",
+    "rsvp",
+    "plus one",
+    "headcount",
+    "menu",
+    "courses",
+    "dietary",
+    "vegetarian",
+    "gluten free",
+    "party"
+  ],
+  "title": "Potluck",
+  "motif": {
+    "id": "potluck",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><circle cx=\"60\" cy=\"60\" r=\"20\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.6\" stroke-opacity=\"0.4\"/><circle cx=\"60\" cy=\"60\" r=\"9\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.4\"/><circle cx=\"0\" cy=\"0\" r=\"3\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"120\" cy=\"0\" r=\"3\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"0\" cy=\"120\" r=\"3\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"120\" cy=\"120\" r=\"3\" fill=\"accent\" fill-opacity=\"0.35\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"accent\" fill-opacity=\"0.16\"/><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.8\" stroke-opacity=\"0.7\"/><circle cx=\"50\" cy=\"50\" r=\"30\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.6\"/><circle cx=\"50\" cy=\"50\" r=\"16\" fill=\"accent2\" fill-opacity=\"0.22\"/><circle cx=\"-12\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/><circle cx=\"112\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><circle cx=\"150\" cy=\"50\" r=\"42\" fill=\"accent\" fill-opacity=\"0.16\"/><circle cx=\"150\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.8\" stroke-opacity=\"0.7\"/><circle cx=\"150\" cy=\"50\" r=\"30\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.6\"/><circle cx=\"150\" cy=\"50\" r=\"16\" fill=\"accent2\" fill-opacity=\"0.22\"/><circle cx=\"88\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/><circle cx=\"212\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "questions_box",
+      "event_playlist"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d1": "Prep your dish",
+    "arc.d0": "Bring your dish"
+  },
+  "mimi_voice": {
+    "arc.commitments": "Kitchen reminder – {commitments}.",
+    "arc.d0": "🎉 Bring your best dish – {title} is {how_soon}",
+    "arc.d1": "⏰ Time to start the prep – {title} is {how_soon}",
+    "arc.d7": "📅 What are you cooking? {title} is {how_soon}.",
+    "arc.wrap": "Thank you for bringing a dish, and yourselves, to {title}",
+    "ask.early": "Joining us for {title}? Tap Going, Maybe or Can't so we can plan the spread.",
+    "ask.halfway": "Still planning the table – will you be at {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you be pulling up a chair?",
+    "ask.place.early": "Whose table for {title}? Suggest a place or vote for one.",
+    "ask.place.halfway": "Still choosing the host kitchen for {title} – add your vote so we can settle it.",
+    "ask.place.last": "Last call to vote on where we eat for {title} – {closes}.",
+    "ask.vote.early": "When should we eat? Tap the days that work for {title}.",
+    "ask.vote.halfway": "Still settling the day for {title} – add yours so we can set the table.",
+    "ask.vote.last": "Last call to choose the day for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the table.",
+    "guests.ask": "Who are you bringing to {title}? Add their names on the event so we plan enough food.",
+    "invite.email.intro": "{host} is saving you a spot at the table for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is close – can you let us know if you're coming? It helps us balance the dishes.",
+    "nudge.reminder": "Thanks for filling a spot on the table – {commitments}. {when} {details}",
+    "roundup.plan": "The potluck plan: {when} {details} {schedule} {still_to_sort} {rides} Bring a serving spoon.",
+    "transport.ask": "{short} still need a lift to {title} – got a spare seat (and somewhere safe for a casserole)? Say so on the event."
+  }
+}

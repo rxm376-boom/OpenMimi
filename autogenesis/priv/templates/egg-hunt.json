@@ -1,0 +1,654 @@
+{
+  "slug": "egg-hunt",
+  "title": "Egg Hunt",
+  "icon": "🥚",
+  "category": "gathering",
+  "subject_model": "open_guests",
+  "description": "The hunt where knowing the ground early would ruin it – an Easter egg hunt, a treasure hunt, a scavenger trail. Families say which age group they're bringing so the trail can be set at the right height, the meeting point is public from the start, and the ground itself only appears on the page when you choose. A list of what still needs filling and hiding.",
+  "tags": [
+    "egg hunt",
+    "easter",
+    "easter egg hunt",
+    "treasure hunt",
+    "scavenger hunt",
+    "trail",
+    "kids",
+    "family",
+    "hunt",
+    "hidden",
+    "age groups",
+    "prizes",
+    "garden"
+  ],
+  "motif_variant": "subject",
+  "motif": {
+    "id": "egg-hunt",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><ellipse cx=\"60\" cy=\"58\" rx=\"11\" ry=\"14\" fill=\"accent\" fill-opacity=\"0.16\"/><ellipse cx=\"18\" cy=\"100\" rx=\"6\" ry=\"8\" fill=\"accent2\" fill-opacity=\"0.2\"/><ellipse cx=\"102\" cy=\"18\" rx=\"6\" ry=\"8\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><ellipse cx=\"50\" cy=\"48\" rx=\"24\" ry=\"31\" fill=\"accent\" fill-opacity=\"0.4\" stroke=\"ink\" stroke-width=\"1.3\" stroke-opacity=\"0.32\"/><path d=\"M27 44 q23 -9 46 0 M27 56 q23 9 46 0\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.7\" fill=\"none\"/><circle cx=\"50\" cy=\"34\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.6\"/><path d=\"M10 88 q14 -8 28 0 q14 -8 28 0 q14 -8 24 0\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.45\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><ellipse cx=\"150\" cy=\"48\" rx=\"24\" ry=\"31\" fill=\"accent\" fill-opacity=\"0.4\" stroke=\"ink\" stroke-width=\"1.3\" stroke-opacity=\"0.32\"/><path d=\"M127 44 q23 -9 46 0 M127 56 q23 9 46 0\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.7\" fill=\"none\"/><circle cx=\"150\" cy=\"34\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.6\"/><path d=\"M10 88 q20 -8 40 0 q20 -8 40 0 q20 -8 40 0 q20 -8 40 0 q20 -8 40 0 q20 -8 40 0 q20 -8 20 0\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.45\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "ast": {
+    "vibe": "bubblegum-pop",
+    "theme": {"heading_font": "Chewy", "body_font": "Nunito"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "The Egg Hunt",
+      "pitch": "Two trails, three age groups, one very serious prize.",
+      "meet_line": "The green by the church gate",
+      "reveal_line": "The trail itself goes up on this page when the hunt starts – no early scouting.",
+      "rules_note": "Under-fives have the short trail by the benches. Everyone else takes the long one. Six each, then stop.",
+      "kit": [
+        {
+          "id": "k1",
+          "item": "Filled eggs",
+          "needed": 4
+        },
+        {
+          "id": "k2",
+          "item": "Baskets to borrow",
+          "needed": 6
+        },
+        {
+          "id": "k3",
+          "item": "The big prize",
+          "needed": 1
+        },
+        {
+          "id": "k4",
+          "item": "A hider for the long trail",
+          "needed": 2
+        }
+      ],
+      "brought": [],
+      "questions": [],
+      "headcount": 0,
+      "memories": [],
+      "stickers": []
+    },
+    "local": {
+      "line_draft": ""
+    },
+    "schemas": {
+      "brought": {
+        "fields": {
+          "kit_id": "text",
+          "name": "text",
+          "user_id": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {},
+    "pulse": "$state.headcount hunting",
+    "claims": {
+      "source": "kit",
+      "item": "item",
+      "needed": "needed",
+      "via": {
+        "source": "brought",
+        "key": "kit_id",
+        "who": "name",
+        "who_key": "user_id"
+      }
+    },
+    "on_mount": [
+      "load_brought",
+      "load_questions",
+      "load_memories",
+      "load_stickers"
+    ],
+    "actions": {
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "add_line": {
+        "type": "array_push",
+        "target": "kit",
+        "host_only": true,
+        "clear_bind": "$local.line_draft",
+        "toast": "Added",
+        "value_source": {
+          "id": "$generate_id",
+          "item": "$local.line_draft",
+          "needed": 1
+        }
+      },
+      "load_brought": {
+        "type": "collection_query",
+        "collection": "brought",
+        "target": "brought",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "claim_line": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "brought",
+            "value_source": {
+              "kit_id": "$action_payload.kit_id",
+              "name": "$context.caller_name",
+              "user_id": "$context.caller_id"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Got it – that's yours.",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_line": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "brought",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Off your list.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_stickers": {
+        "type": "collection_query",
+        "collection": "stickers",
+        "target": "stickers",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "The hunt is on",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the hunt",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the hunt…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until the whistle",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where",
+            "title": "Where we gather",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Meet",
+                    "value": "$state.meet_line",
+                    "visible_when": "!$context.is_owner"
+                  }
+                ]
+              },
+              {
+                "type": "Callout",
+                "icon": "🔒",
+                "title": "The trail stays secret",
+                "content": "$state.reveal_line"
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "Text",
+                "content": "$context.event.address",
+                "tone": "muted",
+                "size": "sm",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.meet_line",
+                "value": "$state.meet_line",
+                "placeholder": "Where everyone gathers…",
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.reveal_line",
+                "value": "$state.reveal_line",
+                "placeholder": "How the reveal works…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Are you bringing them?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Coming?",
+                "headcount_target": "headcount",
+                "plus_ones": true,
+                "note_label": "Anything we should know? (only we see it)",
+                "asks": [
+                  {
+                    "key": "age_group",
+                    "label": "Which trail do they need?",
+                    "kind": "choice",
+                    "options": [
+                      "Under five",
+                      "Five to eight",
+                      "Nine and up",
+                      "A mix"
+                    ],
+                    "required": true
+                  },
+                  {
+                    "key": "helping",
+                    "label": "Can you help hide beforehand?",
+                    "kind": "yes_no"
+                  }
+                ],
+                "empty": "Nobody's answered yet – be the first."
+              },
+              {
+                "type": "Text",
+                "content": "The age groups just tell us how high to hide things – nothing is checked at the gate.",
+                "tone": "muted",
+                "size": "sm"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Between us",
+            "title": "What still needs filling",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.kit",
+                "iterator": "i",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "➕",
+                  "title": "$i.item",
+                  "trailing": "$i._have of $i.needed",
+                  "progress": "$i._fill",
+                  "trailing_badge": "Covered",
+                  "badge_when": "$i._full",
+                  "action_id": "claim_line",
+                  "action_payload": {
+                    "kit_id": "$i.id"
+                  }
+                },
+                "empty": {
+                  "icon": "check_circle",
+                  "title": "Everything's covered",
+                  "subtitle": "Eggs, baskets and hiders all have someone against them."
+                }
+              },
+              {
+                "type": "List",
+                "data_source": "$state.brought",
+                "iterator": "b",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "📦",
+                  "title": "$b.name",
+                  "subtitle": "$b._item",
+                  "actions": [
+                    {
+                      "label": "Not bringing it",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "unclaim_line",
+                      "action_payload": "$b.id",
+                      "confirm": "Take this off the list?"
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "inventory",
+                  "title": "Nothing claimed yet",
+                  "subtitle": "Tap something above and your name goes against it."
+                }
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "visible_when": "$context.is_host",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.line_draft",
+                    "placeholder": "Something else we need…"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "action_id": "add_line",
+                    "variant": "secondary",
+                    "disabled_when_empty": "$local.line_draft"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "How it runs",
+            "title": "The rules",
+            "role": "schedule",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.rules_note",
+                "tone": "muted",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.rules_note",
+                "value": "$state.rules_note",
+                "placeholder": "How the hunt runs…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "role": "updates",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "data_source": "$state.questions",
+                "placeholder": "Ask anything…",
+                "empty": {
+                  "icon": "help",
+                  "title": "No questions yet",
+                  "subtitle": "Ask and the host answers here for everyone."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the hunt",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The morning",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Baskets, muddy knees, the one they never found.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "Sign it - no typing needed.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "StickerWall",
+                "collection": "stickers",
+                "data_source": "$state.stickers",
+                "empty": "Nobody has signed it yet - go on, you first."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "mimi_ideas": {
+    "cards": [
+      "weather",
+      "scoreboard",
+      "celebrate"
+    ],
+    "media": [
+      {
+        "blurb": "Bright spring songs playing while the kids search the trail – one tap to open it.",
+        "card": "event_playlist",
+        "request": "Add an Easter playlist card near the top of the page for guests to play during the hunt; the host will paste the Spotify or Apple Music playlist link.",
+        "title": "An Easter playlist for the hunt"
+      }
+    ],
+    "theme": "Easter"
+  },
+  "mimi_voice": {
+    "arc.commitments": "For the hunt – {commitments}.",
+    "arc.d0": "🎉 Baskets out – {title} is {how_soon}",
+    "arc.d1": "⏰ Wellies by the door – {title} is {how_soon}",
+    "arc.d7": "📅 Baskets at the ready – {title} is {how_soon}.",
+    "arc.wrap": "Baskets full, knees muddy. Thank you for hunting with us at {title}",
+    "ask.early": "Will your little ones join {title}? Tap Going, Maybe or Can't so we hide enough eggs.",
+    "ask.halfway": "Still counting hunters – will your family come to {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you be hunting with us?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us set the trail.",
+    "guests.ask": "Who's hunting with you at {title}? Add their names on the event so we plan for every basket.",
+    "invite.email.intro": "{host} is hiding eggs for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is almost here – can you let us know if you're coming? It helps us plan the trail.",
+    "nudge.reminder": "Thank you for helping with the hunt – {commitments}. {when} {details}",
+    "roundup.plan": "Hunt plan: {when} {details} {schedule} {still_to_sort} {rides} See you at the meeting point.",
+    "transport.ask": "Driving to {title} with a spare seat? {short} still need a lift – say so on the event."
+  },
+  "samples": [
+    "meet_line"
+  ]
+}

@@ -1,0 +1,528 @@
+{
+  "slug": "launch-party",
+  "title": "Launch Party",
+  "icon": "🎉",
+  "category": "gathering",
+  "channel_flexible": true,
+  "subject_model": "open_guests",
+  "description": "The night the thing goes out – a product launch, an opening, a book, a record, a new studio. The room has a cap, so the page holds the line: a live headcount against it, a waitlist that fills the moment somebody drops, and a guest list people can actually see, because half the reason anyone comes is who else is going to be there.",
+  "tags": [
+    "launch",
+    "launch party",
+    "opening",
+    "release party",
+    "premiere",
+    "book launch",
+    "product launch",
+    "opening night",
+    "gallery opening",
+    "press night",
+    "capacity",
+    "waitlist",
+    "guest list",
+    "doors"
+  ],
+  "motif_variant": "subject",
+  "motif": {
+    "id": "launch-party",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M60 20 v18 M60 82 v18 M20 60 h18 M82 60 h18\" stroke=\"accent\" stroke-width=\"0.9\" stroke-opacity=\"0.26\" fill=\"none\"/><path d=\"M60 48 l5 9 l-5 9 l-5 -9 z\" fill=\"accent2\" fill-opacity=\"0.4\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><defs><linearGradient id=\"beam\" x1=\"0\" y1=\"1\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"accent\" stop-opacity=\"0.55\"/><stop offset=\"1\" stop-color=\"accent\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M50 86 L18 18 h64 z\" fill=\"url(#beam)\"/><circle cx=\"50\" cy=\"22\" r=\"7\" fill=\"accent2\" fill-opacity=\"0.75\"/><path d=\"M24 40 l4 -7 l4 7 l7 4 l-7 4 l-4 7 l-4 -7 l-7 -4 z\" fill=\"accent2\" fill-opacity=\"0.5\"/><path d=\"M76 56 l3 -5 l3 5 l5 3 l-5 3 l-3 5 l-3 -5 l-5 -3 z\" fill=\"accent2\" fill-opacity=\"0.4\"/><path d=\"M8 86 h84\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.55\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><defs><linearGradient id=\"beam\" x1=\"0\" y1=\"1\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"accent\" stop-opacity=\"0.55\"/><stop offset=\"1\" stop-color=\"accent\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M150 86 L118 18 h64 z\" fill=\"url(#beam)\"/><circle cx=\"150\" cy=\"22\" r=\"7\" fill=\"accent2\" fill-opacity=\"0.75\"/><path d=\"M124 40 l4 -7 l4 7 l7 4 l-7 4 l-4 7 l-4 -7 l-7 -4 z\" fill=\"accent2\" fill-opacity=\"0.5\"/><path d=\"M176 56 l3 -5 l3 5 l5 3 l-5 3 l-3 5 l-3 -5 l-5 -3 z\" fill=\"accent2\" fill-opacity=\"0.4\"/><path d=\"M20 86 h260\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.55\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "ast": {
+    "vibe": "cosmic-dark",
+    "theme": {"heading_font": "Syne", "body_font": "Inter"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "Launch Night",
+      "pitch": "The talking bit is short, we promise – then it's drinks.",
+      "place_line": "The Foundry",
+      "door_line": "Ask for the list at the door – your name is on it once you've said yes here.",
+      "run_note": "7.00 doors · 8.00 the short speech · 8.15 back to it · 11.00 out",
+      "questions": [],
+      "headcount": 0,
+      "memories": [],
+      "door_list": []
+    },
+    "local": {},
+    "scopes": {
+      "door_list": {
+        "hide_fields": {
+          "email": {
+            "read_roles": [
+              "owner"
+            ]
+          }
+        }
+      }
+    },
+    "derived_keys": {
+      "door_count": {
+        "from": "array_count",
+        "source": "door_list"
+      }
+    },
+    "pulse": "$state.headcount on the list",
+    "on_mount": [
+      "load_questions",
+      "load_memories",
+      "load_door_list"
+    ],
+    "actions": {
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_door_list": {
+        "type": "collection_query",
+        "collection": "door_list",
+        "target": "door_list"
+      },
+      "join_door_list": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "door_list",
+            "value_source": {
+              "name": "$local.door_name",
+              "email": "$local.door_email"
+            },
+            "clear_bind": [
+              "$local.door_name",
+              "$local.door_email"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "You're on the list",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "You're invited",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the night",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the night…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until doors",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where",
+            "title": "Where it is",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Where",
+                    "value": "$state.place_line",
+                    "visible_when": "!$context.is_owner"
+                  },
+                  {
+                    "label": "On the door",
+                    "value": "$state.door_line",
+                    "visible_when": "!$context.is_owner"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.address",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "content": "The street address appears once you've answered.",
+                "tone": "muted",
+                "size": "sm",
+                "visible_when": "$context.event.locked"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.place_line",
+                "value": "$state.place_line",
+                "placeholder": "The venue, not the street…",
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.door_line",
+                "value": "$state.door_line",
+                "placeholder": "How the door works…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Who's going",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Coming?",
+                "headcount_target": "headcount",
+                "plus_ones": true,
+                "show_list": true,
+                "note_label": "Anything we should know? (only we see it)",
+                "empty": "Nobody's answered yet – be the first.",
+                "guest_names": "optional"
+              },
+              {
+                "type": "Text",
+                "content": "The room has a cap. Once it's full, saying yes puts you in line for a spot – if one opens, you hear the moment you're let in.",
+                "tone": "muted",
+                "size": "sm",
+                "visible_when": "$context.event.capacity"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "On the night",
+            "title": "How it runs",
+            "role": "schedule",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.run_note",
+                "tone": "muted",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.run_note",
+                "value": "$state.run_note",
+                "placeholder": "The run of show…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "role": "updates",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "data_source": "$state.questions",
+                "placeholder": "Ask anything…",
+                "empty": {
+                  "icon": "help",
+                  "title": "No questions yet",
+                  "subtitle": "Ask and the host answers here for everyone."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "At the door",
+            "role": "people",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.door_line",
+                "tone": "muted",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "ContactCapture",
+                "title": "Want the follow-up?",
+                "fields": [
+                  {
+                    "bind": "$local.door_name",
+                    "label": "Name",
+                    "from": "caller_name",
+                    "required": true
+                  },
+                  {
+                    "bind": "$local.door_email",
+                    "label": "Email",
+                    "type": "email",
+                    "from": "caller_email"
+                  }
+                ]
+              },
+              {
+                "type": "Button",
+                "label": "Add me",
+                "variant": "primary",
+                "action_id": "join_door_list",
+                "visible_when": "$local.door_name"
+              },
+              {
+                "type": "Stat",
+                "label": "On the list",
+                "value": "$state.door_count",
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the night",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Photos from the night",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Tag the room, the wall, the queue at the door. Anything but the slides.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "Nothing yet – add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      },
+      "door_list": {
+        "fields": {
+          "name": "text",
+          "email": "text"
+        },
+        "names": [
+          "name"
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "mimi_ideas": {
+    "cards": [
+      "must_watch",
+      "day_of",
+      "guestbook"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 The big reveal – {title} is {how_soon}",
+    "arc.d1": "⏰ Almost launch time – {title} is {how_soon}",
+    "arc.d7": "📅 Save the night – {title} is {how_soon}.",
+    "arc.wrap": "It's out in the world. Thank you for being there for {title}",
+    "ask.early": "Will you be there for {title}? Tap Going, Maybe or Can't – the room has a cap, so every answer helps.",
+    "ask.halfway": "Spots are limited, and we'd love one to be yours – are you coming to {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you be on the list?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us get the night right.",
+    "guests.ask": "Who's coming with you to {title}? Add their names on the event so they're on the door list.",
+    "invite.email.intro": "{host} is launching and wants you in the room: {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is nearly here – can you let us know if you're coming? It helps us manage the door.",
+    "roundup.plan": "Launch plan: {when} {details} {schedule} {still_to_sort} {rides} See you at the door."
+  },
+  "samples": [
+    "place_line"
+  ]
+}

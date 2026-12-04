@@ -1,0 +1,1531 @@
+{
+  "ast": {
+    "actions": {
+      "add_review": {
+        "type": "conditional",
+        "condition": "$local.rating_draft >= 1",
+        "on_true": [
+          {
+            "clear_bind": [
+              "$local.review_draft"
+            ],
+            "collection": "reviews",
+            "type": "collection_insert",
+            "value_source": {
+              "book": "$state.current_book.title",
+              "author": "$state.current_book.author",
+              "name": "$context.caller_name",
+              "rating": "$local.rating_draft",
+              "text": "$local.review_draft"
+            }
+          },
+          {
+            "target": "$local.rating_draft",
+            "type": "update_state",
+            "value_source": 0
+          },
+          {
+            "message": "Review in ⭐",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "on_false": [
+          {
+            "message": "Pick a star first.",
+            "tone": "warning",
+            "type": "show_toast"
+          }
+        ]
+      },
+      "check_in": {
+        "steps": [
+          {
+            "clear_bind": [
+              "$local.percent_draft",
+              "$local.note_draft"
+            ],
+            "collection": "progress",
+            "type": "collection_insert",
+            "value_source": {
+              "book": "$state.current_book.title",
+              "author": "$state.current_book.author",
+              "name": "$context.caller_name",
+              "note": "$local.note_draft",
+              "percent": "$local.percent_draft"
+            }
+          },
+          {
+            "message": "Progress shared 📖",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "delete_checkin": {
+        "collection": "progress",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true,
+        "type": "collection_delete"
+      },
+      "delete_review": {
+        "collection": "reviews",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true,
+        "type": "collection_delete"
+      },
+      "delete_shelf_row": {
+        "collection": "shelf",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "type": "collection_delete",
+        "host_only": true
+      },
+      "delete_suggestion": {
+        "collection": "suggestions",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true,
+        "type": "collection_delete"
+      },
+      "load_progress": {
+        "collection": "progress",
+        "target": "progress",
+        "type": "collection_query"
+      },
+      "load_reviews": {
+        "collection": "reviews",
+        "target": "reviews",
+        "type": "collection_query"
+      },
+      "load_shelf": {
+        "collection": "shelf",
+        "target": "shelf",
+        "type": "collection_query"
+      },
+      "load_suggestions": {
+        "collection": "suggestions",
+        "target": "suggestions",
+        "type": "collection_query"
+      },
+      "load_votes": {
+        "collection": "votes",
+        "target": "votes",
+        "type": "collection_query"
+      },
+      "lookup_book": {
+        "params": {
+          "query": "$local.sug_title_draft"
+        },
+        "target": "book_lookup",
+        "topic": "books",
+        "type": "fetch_data"
+      },
+      "prefill_book": {
+        "fields": {
+          "book_author_draft": "$state.current_book.author",
+          "book_pages_draft": "$state.current_book.pages",
+          "book_title_draft": "$state.current_book.title"
+        },
+        "type": "set_local_fields"
+      },
+      "save_book": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "current_book",
+            "value_source": {
+              "author": "$local.book_author_draft",
+              "cover_url": "$state.current_book.cover_url",
+              "id": "$state.current_book.id",
+              "pages": "$local.book_pages_draft",
+              "title": "$local.book_title_draft"
+            }
+          },
+          {
+            "type": "show_toast",
+            "tone": "success",
+            "message": "Saved."
+          }
+        ]
+      },
+      "shelve_book": {
+        "owner_only": true,
+        "steps": [
+          {
+            "clear_bind": [
+              "$local.shelf_title_draft",
+              "$local.shelf_author_draft",
+              "$local.shelf_note_draft"
+            ],
+            "collection": "shelf",
+            "type": "collection_insert",
+            "value_source": {
+              "author": "$local.shelf_author_draft",
+              "note": "$local.shelf_note_draft",
+              "rating": 0,
+              "title": "$local.shelf_title_draft"
+            }
+          },
+          {
+            "message": "Added to the shelf.",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "suggest_book": {
+        "steps": [
+          {
+            "clear_bind": [
+              "$local.sug_title_draft",
+              "$local.sug_author_draft",
+              "$local.sug_pitch_draft"
+            ],
+            "collection": "suggestions",
+            "type": "collection_insert",
+            "value_source": {
+              "author": "$local.sug_author_draft",
+              "name": "$context.caller_name",
+              "pitch": "$local.sug_pitch_draft",
+              "title": "$local.sug_title_draft"
+            }
+          },
+          {
+            "message": "On the list 🗳️",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "suggest_from_lookup": {
+        "steps": [
+          {
+            "clear_bind": [
+              "$local.sug_title_draft",
+              "$local.sug_pitch_draft"
+            ],
+            "collection": "suggestions",
+            "type": "collection_insert",
+            "value_source": {
+              "author": "$state.book_lookup.first.author",
+              "cover_url": "$state.book_lookup.first.cover_url",
+              "name": "$context.caller_name",
+              "pages": "$state.book_lookup.first.pages",
+              "pitch": "$local.sug_pitch_draft",
+              "title": "$state.book_lookup.first.title",
+              "year": "$state.book_lookup.first.year"
+            }
+          },
+          {
+            "target": "book_lookup",
+            "type": "update_state",
+            "value_source": {}
+          },
+          {
+            "message": "On the list 🗳️",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "vote": {
+        "collection": "votes",
+        "emoji": "$action_payload.emoji",
+        "post_id": "$action_payload.post_id",
+        "type": "react"
+      },
+      "prefill_prompt": {
+        "type": "set_local_fields",
+        "fields": {
+          "prompt_draft": "$state.meeting.prompt"
+        }
+      },
+      "save_prompt": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "meeting",
+            "value_source": {
+              "prompt": "$local.prompt_draft"
+            }
+          },
+          {
+            "type": "show_toast",
+            "tone": "success",
+            "message": "Prompt set – it's on the club page."
+          }
+        ]
+      },
+      "advance_book": {
+        "type": "sequence",
+        "owner_only": true,
+        "steps": [
+          {
+            "type": "conditional",
+            "condition": "$state.current_book.title",
+            "on_true": [
+              {
+                "type": "collection_insert",
+                "collection": "shelf",
+                "value_source": {
+                  "title": "$state.current_book.title",
+                  "author": "$state.current_book.author",
+                  "cover_url": "$state.current_book.cover_url",
+                  "rating": "$state.rating_avg",
+                  "note": ""
+                }
+              }
+            ],
+            "on_false": []
+          },
+          {
+            "type": "array_first",
+            "source": "suggestions_ranked",
+            "target": "current_book",
+            "default": {
+              "title": "",
+              "author": "",
+              "cover_url": "",
+              "pages": "",
+              "id": ""
+            }
+          },
+          {
+            "type": "collection_delete",
+            "collection": "suggestions",
+            "match_key": "id",
+            "match_value": "$state.current_book.id"
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "tone": "success",
+            "message": "Shelved – the vote's winner is the new read."
+          }
+        ]
+      },
+      "pick_next": {
+        "type": "sequence",
+        "owner_only": true,
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "current_book",
+            "value_source": {
+              "author": "$action_payload.author",
+              "cover_url": "$action_payload.cover_url",
+              "id": "$action_payload.id",
+              "pages": "$action_payload.pages",
+              "title": "$action_payload.title"
+            }
+          },
+          {
+            "type": "collection_delete",
+            "collection": "suggestions",
+            "match_key": "id",
+            "match_value": "$action_payload.id"
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "tone": "success",
+            "message": "Next book picked – the club page has it."
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_shelf": {
+        "type": "navigate",
+        "screen": "shelf",
+        "open_to": "everyone"
+      },
+      "nav_to_suggest": {
+        "type": "navigate",
+        "screen": "suggest",
+        "open_to": "everyone"
+      }
+    },
+    "derived_keys": {
+      "checkin_count": {
+        "from": "array_count",
+        "source": "progress"
+      },
+      "current_reviews": {
+        "from": "array_filter",
+        "match_key": "book",
+        "match_value": "$state.current_book.title",
+        "where": {
+          "field": "author",
+          "op": "eq",
+          "value": "$state.current_book.author"
+        },
+        "source": "reviews"
+      },
+      "rating_avg": {
+        "field": "rating",
+        "from": "array_avg",
+        "source": "current_reviews"
+      },
+      "suggestions_ranked": {
+        "from": "array_sort",
+        "order": "desc",
+        "sort_by": "vote_count",
+        "source": "suggestions_with_votes"
+      },
+      "suggestions_with_votes": {
+        "as": "vote_count",
+        "bring": "value",
+        "default": 0,
+        "from": "array_lookup_field",
+        "lookup_key": "label",
+        "lookup_source": "vote_counts",
+        "source": "suggestions",
+        "source_key": "id"
+      },
+      "vote_counts": {
+        "from": "array_group_count",
+        "key": "post_id",
+        "source": "votes"
+      }
+    },
+    "epochs": {
+      "state": [
+        "meeting"
+      ],
+      "collections": [
+        "progress"
+      ],
+      "on_rollover": "advance_book",
+      "label": "meeting"
+    },
+    "initial_screen": "club",
+    "local": {
+      "book_author_draft": "",
+      "book_pages_draft": "",
+      "book_title_draft": "",
+      "prompt_draft": "",
+      "note_draft": "",
+      "percent_draft": "",
+      "rating_draft": 0,
+      "review_draft": "",
+      "shelf_author_draft": "",
+      "shelf_note_draft": "",
+      "shelf_title_draft": "",
+      "sug_author_draft": "",
+      "sug_pitch_draft": "",
+      "sug_title_draft": ""
+    },
+    "on_mount": [
+      "load_progress",
+      "load_reviews",
+      "load_suggestions",
+      "load_votes",
+      "load_shelf",
+      "load_memories"
+    ],
+    "schemas": {
+      "progress": {
+        "fields": {
+          "author": "text",
+          "book": "text",
+          "name": "text",
+          "note": "text",
+          "percent": "number"
+        }
+      },
+      "reviews": {
+        "fields": {
+          "author": "text",
+          "book": "text",
+          "name": "text",
+          "rating": "number",
+          "text": "text"
+        }
+      },
+      "shelf": {
+        "fields": {
+          "author": "text",
+          "note": "text",
+          "rating": "number",
+          "title": "text",
+          "cover_url": "text"
+        }
+      },
+      "suggestions": {
+        "fields": {
+          "author": "text",
+          "cover_url": "text",
+          "name": "text",
+          "pages": "number",
+          "pitch": "text",
+          "title": "text",
+          "year": "number"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "screens": {
+      "club": {
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "relaxed",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Reading now"
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "normal",
+                "align": "start",
+                "wrap": true,
+                "children": [
+                  {
+                    "type": "Image",
+                    "src": "$state.current_book.cover_url",
+                    "aspect": "portrait",
+                    "alt": "$state.current_book.title",
+                    "visible_when": "$state.current_book.cover_url"
+                  },
+                  {
+                    "type": "Container",
+                    "expanded": true,
+                    "children": [
+                      {
+                        "type": "Heading",
+                        "level": 1,
+                        "content": "$state.current_book.title",
+                        "visible_when": "$state.current_book.title"
+                      },
+                      {
+                        "type": "Heading",
+                        "level": 1,
+                        "tone": "muted",
+                        "content": "No book picked yet",
+                        "hidden_when": "$state.current_book.title"
+                      },
+                      {
+                        "type": "Text",
+                        "tone": "muted",
+                        "content": "by $state.current_book.author · $state.current_book.pages pages",
+                        "visible_when": "$state.current_book.title"
+                      },
+                      {
+                        "type": "Text",
+                        "size": "sm",
+                        "tone": "muted",
+                        "content": "The vote's winner becomes the next read the morning after each meeting – or the owner picks one under Next read.",
+                        "hidden_when": "$state.current_book.title"
+                      },
+                      {
+                        "type": "Flex",
+                        "direction": "row",
+                        "gap": "snug",
+                        "wrap": true,
+                        "show": "$context.is_owner",
+                        "children": [
+                          {
+                            "type": "Button",
+                            "label": "Edit book",
+                            "icon": "edit",
+                            "size": "sm",
+                            "variant": "ghost",
+                            "action_id": "prefill_book",
+                            "opens_modal": "book_modal"
+                          },
+                          {
+                            "type": "Button",
+                            "label": "Wrap up this book",
+                            "icon": "check",
+                            "size": "sm",
+                            "variant": "ghost",
+                            "action_id": "advance_book",
+                            "visible_when": "$state.current_book.title",
+                            "confirm": {
+                              "title": "Wrap up this book?",
+                              "message": "It moves to the shelf with the club's rating and the vote's winner becomes the new read. Progress updates clear when the next meeting starts.",
+                              "confirm_label": "Wrap it up"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Shelf",
+                "icon": "history",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_shelf"
+              },
+              {
+                "type": "Button",
+                "label": "Next read",
+                "icon": "star",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_suggest"
+              }
+            ]
+          },
+          {
+            "type": "NextUp",
+            "title": "Next meeting",
+            "note": "$state.meeting.prompt",
+            "empty": "No meeting on the calendar yet."
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "gap": "snug",
+            "wrap": true,
+            "show": "$context.is_owner",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Set the discussion prompt",
+                "icon": "chat",
+                "size": "sm",
+                "variant": "secondary",
+                "action_id": "prefill_prompt",
+                "opens_modal": "prompt_modal"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Who's coming",
+            "title": "Coming to the meeting?",
+            "treatment": "paper",
+            "visible_when": "$context.event.date",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Coming to the meeting?",
+                "headcount_target": "headcount",
+                "needs": false,
+                "plus_ones": false,
+                "show_list": true,
+                "empty": "Nobody's said yet – will you make it?"
+              }
+            ],
+            "role": "people"
+          },
+          {
+            "type": "StatRow",
+            "items": [
+              {
+                "icon": "users",
+                "label": "Progress updates",
+                "value": "$state.checkin_count"
+              },
+              {
+                "icon": "star",
+                "label": "Club rating",
+                "value": "$state.rating_avg | round"
+              },
+              {
+                "icon": "book",
+                "label": "Books finished",
+                "value": "$state.shelf | count"
+              }
+            ]
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "bind": "$local.percent_draft",
+                    "max": 100,
+                    "min": 0,
+                    "placeholder": "% through",
+                    "type": "NumberInput"
+                  },
+                  {
+                    "bind": "$local.note_draft",
+                    "expanded": true,
+                    "placeholder": "No spoilers – how's it going?",
+                    "type": "TextInput"
+                  }
+                ],
+                "direction": "row",
+                "gap": "snug",
+                "type": "Flex",
+                "wrap": true
+              },
+              {
+                "action_id": "check_in",
+                "icon": "check",
+                "label": "Share my progress",
+                "requires": [
+                  "$local.percent_draft"
+                ],
+                "type": "Button",
+                "variant": "primary"
+              },
+              {
+                "data_source": "$state.progress",
+                "empty": {
+                  "icon": "bookmark",
+                  "subtitle": "Be first – even page 3 counts.",
+                  "title": "No updates yet"
+                },
+                "gap": "snug",
+                "iterator": "c",
+                "sort": {
+                  "by": "created_at",
+                  "order": "desc"
+                },
+                "template": {
+                  "children": [
+                    {
+                      "align": "center",
+                      "children": [
+                        {
+                          "content": "$c.name · $c.percent%",
+                          "type": "Text",
+                          "weight": "semibold"
+                        },
+                        {
+                          "content": "$c.created_at | relative_time",
+                          "size": "sm",
+                          "tone": "muted",
+                          "type": "Text"
+                        }
+                      ],
+                      "direction": "row",
+                      "gap": "snug",
+                      "justify": "between",
+                      "type": "Flex",
+                      "wrap": true
+                    },
+                    {
+                      "max": 100,
+                      "type": "ProgressBar",
+                      "value": "$c.percent"
+                    },
+                    {
+                      "content": "$c.note",
+                      "size": "sm",
+                      "tone": "muted",
+                      "type": "Text",
+                      "visible_when": "$c.note"
+                    },
+                    {
+                      "action_id": "delete_checkin",
+                      "action_payload": "$c.id",
+                      "label": "Remove",
+                      "size": "sm",
+                      "tone": "danger",
+                      "type": "Button",
+                      "variant": "ghost",
+                      "visible_when": "$c.created_by == $context.caller_id || $context.is_host"
+                    }
+                  ],
+                  "padding": "snug",
+                  "type": "Card",
+                  "variant": "outlined"
+                },
+                "type": "List"
+              }
+            ],
+            "eyebrow": "Where is everyone",
+            "title": "Reading progress",
+            "treatment": "accent",
+            "type": "Section",
+            "visible_when": "$state.current_book.title"
+          },
+          {
+            "children": [
+              {
+                "bind": "$local.book_title_draft",
+                "label": "Title",
+                "type": "TextInput"
+              },
+              {
+                "bind": "$local.book_author_draft",
+                "label": "Author",
+                "type": "TextInput"
+              },
+              {
+                "bind": "$local.book_pages_draft",
+                "label": "Pages",
+                "min": 1,
+                "type": "NumberInput"
+              },
+              {
+                "action_id": "save_book",
+                "closes_modal": "book_modal",
+                "label": "Save",
+                "requires": [
+                  "$local.book_title_draft"
+                ],
+                "type": "Button",
+                "variant": "primary"
+              }
+            ],
+            "id": "book_modal",
+            "title": "The current book",
+            "type": "Modal"
+          },
+          {
+            "type": "Modal",
+            "id": "prompt_modal",
+            "title": "This round's discussion prompt",
+            "children": [
+              {
+                "type": "TextArea",
+                "bind": "$local.prompt_draft",
+                "label": "Discussion prompt",
+                "placeholder": "One question everyone should come ready to answer"
+              },
+              {
+                "type": "Button",
+                "label": "Save",
+                "variant": "primary",
+                "action_id": "save_prompt",
+                "closes_modal": "prompt_modal"
+              }
+            ]
+          }
+        ],
+        "type": "Page"
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The club",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The room, the table, whichever meeting went long.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "What we read",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Last read: $state.current_book.title · $state.current_book.author",
+                "tone": "muted",
+                "visible_when": "$state.current_book.title"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.shelf",
+                "iterator": "b",
+                "gap": "tight",
+                "sort": {
+                  "by": "created_at",
+                  "order": "desc"
+                },
+                "empty": {
+                  "icon": "book",
+                  "title": "Nothing on the shelf",
+                  "subtitle": "The books the club finished together land here."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "book",
+                  "title": "$b.title",
+                  "subtitle": "$b.author",
+                  "trailing": "$b.rating | round",
+                  "image": "$b.cover_url"
+                }
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "wrap": true,
+                "gap": "snug",
+                "children": [
+                  {
+                    "type": "Button",
+                    "label": "Shelf and reviews",
+                    "icon": "history",
+                    "variant": "secondary",
+                    "size": "sm",
+                    "action_id": "nav_to_shelf"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Past meetings",
+                    "icon": "calendar",
+                    "variant": "ghost",
+                    "size": "sm",
+                    "action_id": "__epoch_history__"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "shelf": {
+        "children": [
+          {
+            "overline": "Finished",
+            "subtitle": "$state.shelf | count read together. Reviews stay forever – the shelf is the club's memory.",
+            "title": "The shelf",
+            "type": "PageHeader"
+          },
+          {
+            "children": [
+              {
+                "content": "Finished $state.current_book.title? Leave the club your verdict – it travels with the book to the shelf.",
+                "size": "sm",
+                "tone": "muted",
+                "type": "Text"
+              },
+              {
+                "bind": "$local.rating_draft",
+                "max": 5,
+                "type": "Rating"
+              },
+              {
+                "bind": "$local.review_draft",
+                "placeholder": "Two sentences is plenty.",
+                "type": "TextArea"
+              },
+              {
+                "action_id": "add_review",
+                "icon": "star",
+                "label": "Post review",
+                "disabled": "$local.rating_draft < 1",
+                "type": "Button",
+                "variant": "primary"
+              }
+            ],
+            "eyebrow": "The current book",
+            "title": "Rate and review",
+            "type": "Section",
+            "visible_when": "$state.current_book.title"
+          },
+          {
+            "children": [
+              {
+                "data_source": "$state.reviews",
+                "empty": {
+                  "icon": "star",
+                  "subtitle": "The first verdict sets the tone.",
+                  "title": "No reviews yet"
+                },
+                "gap": "snug",
+                "iterator": "r",
+                "sort": {
+                  "by": "created_at",
+                  "order": "desc"
+                },
+                "template": {
+                  "children": [
+                    {
+                      "align": "center",
+                      "children": [
+                        {
+                          "content": "$r.name on $r.book",
+                          "type": "Text",
+                          "weight": "semibold"
+                        },
+                        {
+                          "readonly": true,
+                          "type": "Rating",
+                          "value": "$r.rating"
+                        }
+                      ],
+                      "direction": "row",
+                      "gap": "snug",
+                      "justify": "between",
+                      "type": "Flex",
+                      "wrap": true
+                    },
+                    {
+                      "content": "$r.text",
+                      "size": "sm",
+                      "type": "Text",
+                      "visible_when": "$r.text"
+                    },
+                    {
+                      "action_id": "delete_review",
+                      "action_payload": "$r.id",
+                      "label": "Remove",
+                      "size": "sm",
+                      "tone": "danger",
+                      "type": "Button",
+                      "variant": "ghost",
+                      "visible_when": "$r.created_by == $context.caller_id || $context.is_host"
+                    }
+                  ],
+                  "padding": "snug",
+                  "type": "Card",
+                  "variant": "outlined"
+                },
+                "type": "List"
+              }
+            ],
+            "eyebrow": "What the club thought",
+            "title": "Reviews",
+            "type": "Section"
+          },
+          {
+            "children": [
+              {
+                "data_source": "$state.shelf",
+                "empty": {
+                  "icon": "book",
+                  "subtitle": "When the club finishes a book, the owner taps Wrap up and it lands here.",
+                  "title": "Nothing shelved yet"
+                },
+                "gap": "tight",
+                "iterator": "b",
+                "sort": {
+                  "by": "created_at",
+                  "order": "desc"
+                },
+                "template": {
+                  "actions": [
+                    {
+                      "action_id": "delete_shelf_row",
+                      "action_payload": "$b.id",
+                      "confirm": "Remove this book from the shelf?",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "visible_when": "$context.is_host"
+                    }
+                  ],
+                  "icon": "book",
+                  "subtitle": "$b.author · finished $b.created_at | date:medium",
+                  "title": "$b.title",
+                  "trailing": "$b.rating | round",
+                  "type": "ListRow",
+                  "image": "$b.cover_url"
+                },
+                "type": "List"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "bind": "$local.shelf_title_draft",
+                        "expanded": true,
+                        "placeholder": "Title",
+                        "type": "TextInput"
+                      },
+                      {
+                        "bind": "$local.shelf_author_draft",
+                        "placeholder": "Author",
+                        "type": "TextInput"
+                      }
+                    ],
+                    "direction": "row",
+                    "gap": "snug",
+                    "type": "Flex",
+                    "wrap": true
+                  },
+                  {
+                    "bind": "$local.shelf_note_draft",
+                    "placeholder": "One-line verdict (optional)",
+                    "size": "sm",
+                    "type": "TextInput"
+                  },
+                  {
+                    "action_id": "shelve_book",
+                    "icon": "plus",
+                    "label": "Add to shelf",
+                    "requires": [
+                      "$local.shelf_title_draft"
+                    ],
+                    "type": "Button",
+                    "variant": "secondary"
+                  }
+                ],
+                "show": "$context.is_owner",
+                "title": "➕ Add a past read by hand",
+                "type": "Accordion"
+              }
+            ],
+            "eyebrow": "Read together",
+            "title": "Past books",
+            "type": "Section"
+          }
+        ],
+        "type": "Page"
+      },
+      "suggest": {
+        "children": [
+          {
+            "overline": "The vote",
+            "subtitle": "$state.suggestions | count on the list. One thumbs-up each – tap again to take it back. The top pick becomes the next read the morning after each meeting.",
+            "title": "What's next?",
+            "type": "PageHeader"
+          },
+          {
+            "children": [
+              {
+                "align": "end",
+                "children": [
+                  {
+                    "bind": "$local.sug_title_draft",
+                    "expanded": true,
+                    "placeholder": "Title (or title + author)",
+                    "type": "TextInput"
+                  },
+                  {
+                    "action_id": "lookup_book",
+                    "disabled_when_empty": "$local.sug_title_draft",
+                    "icon": "search",
+                    "label": "Look it up",
+                    "type": "Button",
+                    "variant": "secondary"
+                  }
+                ],
+                "direction": "row",
+                "gap": "snug",
+                "type": "Flex",
+                "wrap": true
+              },
+              {
+                "bind": "$local.sug_pitch_draft",
+                "placeholder": "Why this one? One line.",
+                "size": "sm",
+                "type": "TextInput"
+              },
+              {
+                "children": [
+                  {
+                    "eyebrow": "Found it",
+                    "image": "$state.book_lookup.first.cover_url",
+                    "meta": "$state.book_lookup.first.author · $state.book_lookup.first.year · $state.book_lookup.first.pages pages",
+                    "title": "$state.book_lookup.first.title",
+                    "type": "MediaRow"
+                  },
+                  {
+                    "action_id": "suggest_from_lookup",
+                    "icon": "plus",
+                    "label": "Add this one",
+                    "type": "Button",
+                    "variant": "primary"
+                  }
+                ],
+                "padding": "snug",
+                "type": "Card",
+                "variant": "outlined",
+                "visible_when": "$state.book_lookup.found"
+              },
+              {
+                "content": "No match for that title – add it by hand below.",
+                "title": "Couldn't find it",
+                "tone": "accent",
+                "type": "Callout",
+                "visible_when": "$state.book_lookup.query && !$state.book_lookup.found"
+              },
+              {
+                "children": [
+                  {
+                    "bind": "$local.sug_author_draft",
+                    "placeholder": "Author",
+                    "type": "TextInput"
+                  },
+                  {
+                    "action_id": "suggest_book",
+                    "icon": "plus",
+                    "label": "Add as typed",
+                    "requires": [
+                      "$local.sug_title_draft"
+                    ],
+                    "type": "Button",
+                    "variant": "secondary"
+                  }
+                ],
+                "title": "Add by hand",
+                "type": "Accordion"
+              }
+            ],
+            "eyebrow": "Pitch one",
+            "title": "Suggest a book",
+            "type": "Section"
+          },
+          {
+            "children": [
+              {
+                "data_source": "$state.suggestions_ranked",
+                "empty": {
+                  "icon": "🗳️",
+                  "subtitle": "Pitch the book you keep telling everyone about.",
+                  "title": "No suggestions yet"
+                },
+                "gap": "snug",
+                "iterator": "sug",
+                "template": {
+                  "children": [
+                    {
+                      "image": "$sug.cover_url",
+                      "meta": "$sug.author",
+                      "title": "$sug.title",
+                      "type": "MediaRow"
+                    },
+                    {
+                      "align": "center",
+                      "children": [
+                        {
+                          "content": "$sug.pitch · from $sug.name",
+                          "size": "sm",
+                          "tone": "muted",
+                          "type": "Text",
+                          "visible_when": "$sug.pitch"
+                        },
+                        {
+                          "content": "$sug.vote_count | pluralize:vote:votes",
+                          "tone": "accent",
+                          "type": "Badge"
+                        }
+                      ],
+                      "direction": "row",
+                      "gap": "snug",
+                      "justify": "between",
+                      "type": "Flex",
+                      "wrap": true
+                    },
+                    {
+                      "align": "center",
+                      "children": [
+                        {
+                          "action_id": "vote",
+                          "data_source": "$state.votes",
+                          "post_id": "$sug.id",
+                          "set": [
+                            "👍"
+                          ],
+                          "type": "ReactionBar"
+                        },
+                        {
+                          "children": [
+                            {
+                              "action_id": "pick_next",
+                              "action_payload": {
+                                "author": "$sug.author",
+                                "cover_url": "$sug.cover_url",
+                                "id": "$sug.id",
+                                "pages": "$sug.pages",
+                                "title": "$sug.title"
+                              },
+                              "confirm": "Make this the club's next book now? It leaves the vote.",
+                              "label": "Make it the next book now",
+                              "show": "$context.is_owner",
+                              "size": "sm",
+                              "type": "Button",
+                              "variant": "secondary"
+                            },
+                            {
+                              "action_id": "delete_suggestion",
+                              "action_payload": "$sug.id",
+                              "label": "Remove",
+                              "size": "sm",
+                              "tone": "danger",
+                              "type": "Button",
+                              "variant": "ghost",
+                              "visible_when": "$sug.created_by == $context.caller_id || $context.is_host"
+                            }
+                          ],
+                          "direction": "row",
+                          "gap": "tight",
+                          "type": "Flex"
+                        }
+                      ],
+                      "direction": "row",
+                      "gap": "snug",
+                      "justify": "between",
+                      "type": "Flex",
+                      "wrap": true
+                    }
+                  ],
+                  "padding": "snug",
+                  "type": "Card",
+                  "variant": "outlined"
+                },
+                "type": "List"
+              }
+            ],
+            "eyebrow": "Ranked by votes",
+            "title": "The list",
+            "type": "Section"
+          }
+        ],
+        "type": "Page"
+      }
+    },
+    "state": {
+      "book_lookup": {},
+      "current_book": {
+        "author": "Matt Haig",
+        "cover_url": "",
+        "id": "",
+        "pages": 288,
+        "title": "The Midnight Library"
+      },
+      "meeting": {
+        "prompt": ""
+      },
+      "progress": [],
+      "reviews": [],
+      "shelf": [],
+      "suggestions": [],
+      "votes": [],
+      "headcount": 0,
+      "memories": []
+    },
+    "vibe": "royal-editorial",
+    "theme": {"heading_font": "Playfair Display", "body_font": "Lora"},
+    "pulse": "$state.headcount going · $state.checkin_count progress updates",
+    "poll": [
+      {
+        "source": "suggestions",
+        "votes": "votes",
+        "vote_key": "post_id",
+        "label": "title"
+      }
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "category": "series",
+  "lifecycle": "recurring",
+  "lifecycle_param": "monthly:15",
+  "channel_flexible": true,
+  "description": "A book club that runs itself between meetings and resets cleanly for each one. The current read up top with its cover, the next meeting as the platform knows it (a countdown, the time and place, one tap for the owner to move it), one-tap RSVPs for who's coming, member progress updates with a progress bar so nobody walks in blind, star ratings and short reviews when the book wraps, a shelf of everything the club has finished, and a suggestion box where typing a title looks up the real book (cover, author, year, pages) before it joins the vote. One thumbs-up per member ranks what to read next. The morning after each meeting the round rolls over by itself: progress updates and the prompt are archived, the book goes to the shelf with the club's rating, and the vote's winner becomes the new read – the owner can also wrap it up or pick by hand. The exemplar for any recurring series with a rotating 'current thing'.",
+  "icon": "📚",
+  "slug": "book-club",
+  "subject_model": "own_devices",
+  "tags": [
+    "book",
+    "book club",
+    "books",
+    "chapters",
+    "check in",
+    "club",
+    "film club",
+    "goodreads",
+    "library",
+    "literature",
+    "media club",
+    "meeting",
+    "monthly",
+    "movie club",
+    "next read",
+    "novel",
+    "ratings",
+    "read",
+    "reading",
+    "reading group",
+    "recurring",
+    "reviews",
+    "rotating",
+    "rounds",
+    "series",
+    "suggestions",
+    "vote"
+  ],
+  "title": "Book Club",
+  "motif": {
+    "id": "book-club",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><circle cx=\"30\" cy=\"30\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.6\"/><circle cx=\"90\" cy=\"90\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.6\"/><circle cx=\"90\" cy=\"30\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"30\" cy=\"90\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"60\" cy=\"60\" r=\"1.2\" fill=\"ink\" fill-opacity=\"0.25\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M50 30 Q20 18 -12 26 L-12 74 Q20 66 50 78 Z\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M50 30 Q80 18 112 26 L112 74 Q80 66 50 78 Z\" fill=\"accent2\" fill-opacity=\"0.42\"/><path d=\"M50 30 v48\" stroke=\"ink\" stroke-width=\"2\" stroke-opacity=\"0.3\" fill=\"none\"/><path d=\"M0 42 h34 M66 42 h34\" stroke=\"ink\" stroke-width=\"1.5\" stroke-opacity=\"0.18\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M150 30 Q120 18 88 26 L88 74 Q120 66 150 78 Z\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M150 30 Q180 18 212 26 L212 74 Q180 66 150 78 Z\" fill=\"accent2\" fill-opacity=\"0.42\"/><path d=\"M150 30 v48\" stroke=\"ink\" stroke-width=\"2\" stroke-opacity=\"0.3\" fill=\"none\"/><path d=\"M100 42 h34 M166 42 h34\" stroke=\"ink\" stroke-width=\"1.5\" stroke-opacity=\"0.18\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "bring_list",
+      "reminders",
+      "must_watch"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d0": "Bring your book"
+  },
+  "mimi_voice": {
+    "arc.commitments": "Before we meet – {commitments}.",
+    "arc.d0": "🎉 Bring your book and your opinions – {title} is {how_soon}",
+    "arc.d1": "⏰ Final chapters, anyone? {title} is {how_soon}",
+    "arc.d7": "📅 How far in are you? {title} is {how_soon}.",
+    "arc.round_wrap": "Another good discussion. That's this {round_label} of {title} on the shelf",
+    "arc.series_wrap.last": "That was the last {title} – thank you for reading along with us.",
+    "arc.series_wrap.rounds": "{rounds} {rounds_label} of {title}, and that's the final chapter – thank you for reading with us.",
+    "ask.early": "Joining us for {title}? Tap Going, Maybe or Can't so we know how many chairs to pull up.",
+    "ask.halfway": "Will you make it to {title}? Finished or not, we'd love to hear what you thought.",
+    "ask.last": "Last call for {title} – {closes}. Will you join the discussion?",
+    "ask.place.early": "Where shall we meet for {title}? Suggest a spot or vote for one.",
+    "ask.place.halfway": "Still choosing where we meet for {title} – add your vote so we can settle it.",
+    "ask.place.last": "Last call to vote on where we meet for {title} – {closes}.",
+    "ask.vote.early": "Help us pick when we meet for {title} – tap the days that suit you.",
+    "ask.vote.halfway": "Still settling the day for {title} – add yours so we can pencil it in.",
+    "ask.vote.last": "Final chance to choose our day for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the discussion.",
+    "invite.email.intro": "{host} is saving you a chair at {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you let us know if you'll join {title}? We'd like to save you a seat.",
+    "nudge.reminder": "For book club – {commitments}. {when} {details}",
+    "roundup.plan": "Here's the plan for book club. {when} {details} {schedule} {still_to_sort} {rides} Happy reading till then.",
+    "transport.ask": "{short} still need a lift to {title} – if you're driving and can fit a fellow reader, say so on the event."
+  }
+}

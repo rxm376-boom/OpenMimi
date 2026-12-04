@@ -1,0 +1,76 @@
+{
+  "id": "court-net",
+  "motion": {
+    "effect": "float",
+    "seconds": 34,
+    "count": 3
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "series",
+      "day_of",
+      "gathering"
+    ],
+    "keywords": [
+      "tennis",
+      "padel",
+      "badminton",
+      "squash",
+      "pickleball",
+      "court",
+      "doubles",
+      "racket"
+    ],
+    "language": "geometric"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(24,26)\"><ellipse cx=\"0\" cy=\"-3\" rx=\"5\" ry=\"6\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.28\" stroke-width=\"2\"/><rect x=\"-1\" y=\"3\" width=\"2\" height=\"7\" fill=\"accent\" fill-opacity=\"0.22\"/></g><g transform=\"translate(84,62)\"><circle cx=\"0\" cy=\"0\" r=\"4.4\" fill=\"accent2\" fill-opacity=\"0.26\"/></g><g transform=\"translate(46,94)\"><ellipse cx=\"0\" cy=\"-2\" rx=\"4.4\" ry=\"5.4\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.14\" stroke-width=\"1.8\"/></g><circle cx=\"104\" cy=\"22\" r=\"2.8\" fill=\"accent\" fill-opacity=\"0.22\"/><circle cx=\"12\" cy=\"68\" r=\"2.6\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"translate(50,50)\"><ellipse cx=\"-3\" cy=\"-9\" rx=\"15\" ry=\"17\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.9\" stroke-width=\"4.6\"/><g stroke=\"accent2\" stroke-opacity=\"0.7\" stroke-width=\"1.5\"><line x1=\"-11\" y1=\"-16\" x2=\"-11\" y2=\"-2\"/><line x1=\"-6\" y1=\"-22\" x2=\"-6\" y2=\"3\"/><line x1=\"-1\" y1=\"-24\" x2=\"-1\" y2=\"4\"/><line x1=\"4\" y1=\"-22\" x2=\"4\" y2=\"3\"/><line x1=\"9\" y1=\"-16\" x2=\"9\" y2=\"-2\"/><line x1=\"-16\" y1=\"-16\" x2=\"10\" y2=\"-16\"/><line x1=\"-17\" y1=\"-10\" x2=\"11\" y2=\"-10\"/><line x1=\"-16\" y1=\"-4\" x2=\"10\" y2=\"-4\"/></g><rect x=\"-6\" y=\"6\" width=\"6\" height=\"19\" rx=\"3\" fill=\"accent\" fill-opacity=\"0.9\" transform=\"rotate(9 -3 14)\"/><circle cx=\"19\" cy=\"16\" r=\"6.4\" fill=\"accent2\" fill-opacity=\"0.95\"/></g>",
+      "fit": {
+        "x": 32.0,
+        "y": 24.0,
+        "w": 43.4,
+        "h": 51.33
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g opacity=\"0.45\"><g transform=\"translate(92,52) scale(0.56)\"><ellipse cx=\"-3\" cy=\"-9\" rx=\"15\" ry=\"17\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.9\" stroke-width=\"4.6\"/><g stroke=\"accent\" stroke-opacity=\"0.7\" stroke-width=\"1.5\"><line x1=\"-11\" y1=\"-16\" x2=\"-11\" y2=\"-2\"/><line x1=\"-6\" y1=\"-22\" x2=\"-6\" y2=\"3\"/><line x1=\"-1\" y1=\"-24\" x2=\"-1\" y2=\"4\"/><line x1=\"4\" y1=\"-22\" x2=\"4\" y2=\"3\"/><line x1=\"9\" y1=\"-16\" x2=\"9\" y2=\"-2\"/><line x1=\"-16\" y1=\"-16\" x2=\"10\" y2=\"-16\"/><line x1=\"-17\" y1=\"-10\" x2=\"11\" y2=\"-10\"/><line x1=\"-16\" y1=\"-4\" x2=\"10\" y2=\"-4\"/></g><rect x=\"-6\" y=\"6\" width=\"6\" height=\"19\" rx=\"3\" fill=\"accent2\" fill-opacity=\"0.9\" transform=\"rotate(9 -3 14)\"/><circle cx=\"19\" cy=\"16\" r=\"6.4\" fill=\"accent\" fill-opacity=\"0.95\"/></g></g><g opacity=\"0.4\"><g transform=\"translate(212,52) scale(0.48)\"><ellipse cx=\"-3\" cy=\"-9\" rx=\"15\" ry=\"17\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.9\" stroke-width=\"4.6\"/><g stroke=\"accent2\" stroke-opacity=\"0.7\" stroke-width=\"1.5\"><line x1=\"-11\" y1=\"-16\" x2=\"-11\" y2=\"-2\"/><line x1=\"-6\" y1=\"-22\" x2=\"-6\" y2=\"3\"/><line x1=\"-1\" y1=\"-24\" x2=\"-1\" y2=\"4\"/><line x1=\"4\" y1=\"-22\" x2=\"4\" y2=\"3\"/><line x1=\"9\" y1=\"-16\" x2=\"9\" y2=\"-2\"/><line x1=\"-16\" y1=\"-16\" x2=\"10\" y2=\"-16\"/><line x1=\"-17\" y1=\"-10\" x2=\"11\" y2=\"-10\"/><line x1=\"-16\" y1=\"-4\" x2=\"10\" y2=\"-4\"/></g><rect x=\"-6\" y=\"6\" width=\"6\" height=\"19\" rx=\"3\" fill=\"accent\" fill-opacity=\"0.9\" transform=\"rotate(9 -3 14)\"/><circle cx=\"19\" cy=\"16\" r=\"6.4\" fill=\"accent2\" fill-opacity=\"0.95\"/></g></g><g transform=\"translate(150,50) scale(1.0)\"><ellipse cx=\"-3\" cy=\"-9\" rx=\"15\" ry=\"17\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.9\" stroke-width=\"4.6\"/><g stroke=\"accent2\" stroke-opacity=\"0.7\" stroke-width=\"1.5\"><line x1=\"-11\" y1=\"-16\" x2=\"-11\" y2=\"-2\"/><line x1=\"-6\" y1=\"-22\" x2=\"-6\" y2=\"3\"/><line x1=\"-1\" y1=\"-24\" x2=\"-1\" y2=\"4\"/><line x1=\"4\" y1=\"-22\" x2=\"4\" y2=\"3\"/><line x1=\"9\" y1=\"-16\" x2=\"9\" y2=\"-2\"/><line x1=\"-16\" y1=\"-16\" x2=\"10\" y2=\"-16\"/><line x1=\"-17\" y1=\"-10\" x2=\"11\" y2=\"-10\"/><line x1=\"-16\" y1=\"-4\" x2=\"10\" y2=\"-4\"/></g><rect x=\"-6\" y=\"6\" width=\"6\" height=\"19\" rx=\"3\" fill=\"accent\" fill-opacity=\"0.9\" transform=\"rotate(9 -3 14)\"/><circle cx=\"19\" cy=\"16\" r=\"6.4\" fill=\"accent2\" fill-opacity=\"0.95\"/></g></g>",
+      "fit": {
+        "x": 81.92,
+        "y": 24.0,
+        "w": 142.27,
+        "h": 51.33
+      }
+    }
+  ]
+}

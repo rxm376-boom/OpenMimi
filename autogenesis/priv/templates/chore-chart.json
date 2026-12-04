@@ -1,0 +1,1010 @@
+{
+  "slug": "chore-chart",
+  "subject_model": "roster_managed",
+  "title": "Power Chore Day",
+  "icon": "🧹",
+  "category": "gathering",
+  "description": "The spring clean, the pre-visitors tidy, the pre-move blitz: one day, one house, everybody in. The host picks the day (the platform keeps it – reminders, the calendar file and the countdown follow one tap) and posts the job list room by room with what each job is worth, then the crew claims jobs and taps them done as they go – the house-done bar fills in front of everyone and points pile up per person on a live scoreboard. A countdown runs to go time, and when the bar hits 100% the whole crew unlocks the prize the host wrote at the top. Built for the spring clean, the pre-visitors panic tidy, the Saturday reset before the season starts.",
+  "tags": [
+    "power chore day",
+    "chore day",
+    "cleaning day",
+    "cleanup",
+    "spring clean",
+    "deep clean",
+    "blitz",
+    "house reset",
+    "chores",
+    "family",
+    "kids",
+    "household",
+    "jobs",
+    "rooms",
+    "points",
+    "scoreboard",
+    "claim",
+    "reward",
+    "prize",
+    "countdown",
+    "teamwork",
+    "tidy"
+  ],
+  "ast": {
+    "vibe": "citrus-startup",
+    "theme": {"heading_font": "Baloo 2", "body_font": "Nunito"},
+    "state": {
+      "event_name": "Power Chore Day",
+      "prize": "Pizza and a movie the second the bar hits 100%.",
+      "rooms": [
+        "Kitchen",
+        "Bathroom",
+        "Bedrooms",
+        "Living room",
+        "Outside"
+      ],
+      "members": [],
+      "jobs": [],
+      "done_log": [],
+      "house_rules": [
+        "Claim it before you start it",
+        "Only tick it off when it's really done",
+        "Nobody stops until the bar hits 100%"
+      ],
+      "memories": []
+    },
+    "local": {
+      "who": "",
+      "draft_title": "",
+      "draft_room": "",
+      "draft_points": 5,
+      "new_member": ""
+    },
+    "derived_keys": {
+      "jobs_done": {
+        "from": "array_annotate_exists",
+        "source": "jobs",
+        "lookup_source": "done_log",
+        "source_key": "id",
+        "lookup_key": "job_id",
+        "as": "done"
+      },
+      "jobs_view": {
+        "from": "array_lookup_field",
+        "source": "jobs_done",
+        "lookup_source": "done_log",
+        "source_key": "id",
+        "lookup_key": "job_id",
+        "bring": "who",
+        "as": "done_by",
+        "default": ""
+      },
+      "job_count": {
+        "from": "array_count",
+        "source": "jobs"
+      },
+      "done_count": {
+        "from": "array_count",
+        "source": "done_log"
+      },
+      "left_count": {
+        "from": "compute",
+        "expression": "$state.job_count - $state.done_count"
+      },
+      "points_scored": {
+        "from": "array_sum",
+        "source": "done_log",
+        "field": "points"
+      },
+      "all_done": {
+        "from": "compute",
+        "expression": "$state.done_count >= $state.job_count"
+      }
+    },
+    "actions": {
+      "go_add_job": {
+        "type": "navigate",
+        "screen": "add_job"
+      },
+      "create_job": {
+        "type": "array_add",
+        "target": "jobs",
+        "value_source": {
+          "title": "$action_payload.title",
+          "room": "$action_payload.room",
+          "points": "$action_payload.points",
+          "claimed_by": ""
+        },
+        "clear_bind": [
+          "$local.draft_title"
+        ],
+        "toast": "Job on the list ✨",
+        "then": "jobs"
+      },
+      "claim_job": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_set_field",
+            "target": "jobs",
+            "match_value": "$action_payload",
+            "field": "claimed_by",
+            "value": "$local.who"
+          },
+          {
+            "type": "show_toast",
+            "message": "It's yours – go get it.",
+            "tone": "info"
+          }
+        ]
+      },
+      "complete_job": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "done_log",
+            "value_source": {
+              "id": "$generate_id",
+              "job_id": "$action_payload.id",
+              "who": "$local.who",
+              "title": "$action_payload.title",
+              "room": "$action_payload.room",
+              "points": "$action_payload.points",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "conditional",
+            "condition": "$state.done_count + 1 >= $state.job_count",
+            "on_true": [
+              {
+                "type": "celebrate"
+              },
+              {
+                "type": "show_toast",
+                "message": "That's the whole house – reward time!",
+                "tone": "success"
+              }
+            ],
+            "on_false": [
+              {
+                "type": "show_toast",
+                "message": "Ticked off – points on the board.",
+                "tone": "success"
+              }
+            ]
+          }
+        ]
+      },
+      "reopen_job": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "done_log",
+            "match": {
+              "job_id": "$action_payload"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Back on the list.",
+            "tone": "info"
+          }
+        ]
+      },
+      "remove_job": {
+        "type": "array_remove",
+        "target": "jobs",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "add_member": {
+        "type": "array_push",
+        "target": "members",
+        "host_only": true,
+        "clear_bind": "$local.new_member",
+        "value_source": {
+          "id": "$generate_id",
+          "kind": "subject",
+          "name": "$local.new_member",
+          "avatar": "🙂"
+        }
+      },
+      "remove_member": {
+        "type": "array_remove",
+        "target": "members",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "load_done_log": {
+        "type": "collection_query",
+        "collection": "done_log",
+        "target": "done_log",
+        "order_by": "created_at",
+        "order": "asc"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_jobs": {
+        "type": "navigate",
+        "screen": "jobs",
+        "open_to": "everyone"
+      }
+    },
+    "triggers": [
+      {
+        "when": "$state.all_done",
+        "do": [
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🏁 Every job is ticked off – the house is done."
+          }
+        ]
+      }
+    ],
+    "initial_screen": "home",
+    "pulse": "$state.done_count of $state.job_count jobs done · $state.points_scored points",
+    "claims": {
+      "source": "jobs",
+      "item": "title",
+      "holder": "claimed_by",
+      "category": "room"
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Power Chore Day",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the day",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Jobs",
+                "icon": "check",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_jobs"
+              }
+            ]
+          },
+          {
+            "type": "NextUp",
+            "title": "The day",
+            "empty": "No day picked yet – the host sets it."
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Heading",
+                    "level": 2,
+                    "content": "$state.done_count of $state.job_count jobs done"
+                  },
+                  {
+                    "type": "Text",
+                    "tone": "muted",
+                    "content": "$state.points_scored pts scored"
+                  }
+                ]
+              },
+              {
+                "type": "ProgressBar",
+                "source": "$state.done_log",
+                "of": "$state.jobs",
+                "tone": "accent",
+                "size": "lg"
+              },
+              {
+                "type": "StatRow",
+                "items": [
+                  {
+                    "label": "Jobs left",
+                    "value": "$state.left_count",
+                    "icon": "clock"
+                  },
+                  {
+                    "label": "Ticked off",
+                    "value": "$state.done_count",
+                    "icon": "check",
+                    "tone": "success"
+                  },
+                  {
+                    "label": "Points",
+                    "value": "$state.points_scored",
+                    "icon": "star"
+                  },
+                  {
+                    "label": "Crew",
+                    "source": "$state.members",
+                    "icon": "users"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "column",
+            "gap": "snug",
+            "visible_when": "$state.jobs",
+            "children": [
+              {
+                "type": "Banner",
+                "tone": "success",
+                "icon": "trophy",
+                "title": "House done!",
+                "content": "$state.prize",
+                "visible_when": "$state.all_done"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Playing for",
+            "title": "The prize",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "EditInline",
+                    "value": "$state.prize",
+                    "bind": "$state.prize",
+                    "multiline": true,
+                    "placeholder": "What does the crew get when the bar hits 100%?"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "The host can rewrite this any time – it unlocks the moment every job is ticked off."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Scoreboard",
+            "title": "Points by person",
+            "children": [
+              {
+                "type": "Leaderboard",
+                "source": "$state.done_log",
+                "group_by": "who",
+                "sum": "points",
+                "empty": {
+                  "icon": "star",
+                  "title": "No points yet",
+                  "subtitle": "The board fills in the first time someone taps Done under Jobs."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Just done",
+            "title": "Latest wins",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.done_log",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "dl",
+                "gap": "tight",
+                "paginate": 10,
+                "empty": {
+                  "icon": "check",
+                  "title": "Nothing ticked off yet",
+                  "subtitle": "Finished jobs land here with the points they earned."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "check",
+                  "title": "$dl.title",
+                  "subtitle": "$dl.who · $dl.room",
+                  "meta": "$dl.at | relative_time",
+                  "trailing": "+$dl.points pts",
+                  "tone": "success"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The team",
+            "title": "Crew",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Everyone in on the day. Kids don't need accounts – names are enough."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.members",
+                "iterator": "mem",
+                "gap": "tight",
+                "empty": {
+                  "icon": "users",
+                  "title": "Nobody on the crew yet",
+                  "subtitle": "Add the first name in the box below."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$mem.avatar $mem.name",
+                  "subtitle": "Ready to claim jobs",
+                  "actions": [
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "action_id": "remove_member",
+                      "action_payload": "$mem.id",
+                      "visible_when": "$context.is_host",
+                      "confirm": "Take this person off the crew? Their finished jobs stay on the board."
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Card",
+                "variant": "inset",
+                "visible_when": "$context.is_host",
+                "children": [
+                  {
+                    "type": "Text",
+                    "weight": "bold",
+                    "content": "Add someone to the crew"
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "align": "center",
+                    "children": [
+                      {
+                        "type": "TextInput",
+                        "bind": "$local.new_member",
+                        "placeholder": "Name…"
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Add",
+                        "icon": "plus",
+                        "variant": "secondary",
+                        "action_id": "add_member",
+                        "requires": [
+                          "$local.new_member"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "role": "people"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Editable in owner mode",
+            "title": "Ground rules",
+            "children": [
+              {
+                "type": "ChipGroup",
+                "items": "$state.house_rules",
+                "placeholder": "Add a ground rule…",
+                "tone": "accent"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the day",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The house, done",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Who actually did the work.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Leaderboard",
+                "source": "$state.done_log",
+                "group_by": "who",
+                "sort": "value_desc",
+                "labels": {
+                  "value": "Jobs"
+                },
+                "empty": {
+                  "icon": "check_circle",
+                  "title": "Nothing done yet",
+                  "subtitle": "The board fills as jobs get ticked."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "Before and after, which is the only proof anybody wants.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "The list",
+            "title": "Jobs",
+            "subtitle": "$state.left_count still to go – claim one, then tick it the moment it's done.",
+            "actions": [
+              {
+                "label": "Add job",
+                "icon": "plus",
+                "action_id": "go_add_job",
+                "variant": "primary"
+              }
+            ]
+          },
+          {
+            "type": "Card",
+            "variant": "inset",
+            "children": [
+              {
+                "type": "Text",
+                "weight": "bold",
+                "content": "Who's working?"
+              },
+              {
+                "type": "Select",
+                "bind": "$local.who",
+                "placeholder": "Pick your name",
+                "options_source": "$state.members",
+                "option_value": "name",
+                "option_label": "name"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Points from every job you tick off go to this name."
+              },
+              {
+                "type": "Callout",
+                "icon": "users",
+                "content": "No names to pick yet – add the crew further down the page and they'll show up here.",
+                "hidden_when": "$state.members"
+              }
+            ]
+          },
+          {
+            "type": "List",
+            "data_source": "$state.jobs_view",
+            "filter": {
+              "key": "room"
+            },
+            "iterator": "j",
+            "gap": "snug",
+            "empty": {
+              "icon": "check",
+              "title": "No jobs on the list yet",
+              "subtitle": "Tap Add job above to post the first one."
+            },
+            "template": {
+              "type": "Match",
+              "value": "$j.done",
+              "cases": {
+                "true": {
+                  "type": "ListRow",
+                  "icon": "check_circle",
+                  "title": "$j.title",
+                  "subtitle": "$j.room · done by $j.done_by",
+                  "trailing": "+$j.points pts",
+                  "tone": "success",
+                  "actions": [
+                    {
+                      "label": "Undo",
+                      "icon": "refresh",
+                      "action_id": "reopen_job",
+                      "action_payload": "$j.id"
+                    },
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "action_id": "remove_job",
+                      "action_payload": "$j.id",
+                      "visible_when": "$context.is_host",
+                      "confirm": "Take this job off the list? Points already scored stay on the board."
+                    }
+                  ]
+                }
+              },
+              "default": {
+                "type": "Card",
+                "variant": "surface",
+                "padding": "snug",
+                "children": [
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "justify": "between",
+                    "align": "center",
+                    "gap": "snug",
+                    "stack_mobile": true,
+                    "children": [
+                      {
+                        "type": "Flex",
+                        "direction": "column",
+                        "gap": "xtight",
+                        "children": [
+                          {
+                            "type": "Text",
+                            "weight": "bold",
+                            "content": "$j.title"
+                          },
+                          {
+                            "type": "Text",
+                            "size": "sm",
+                            "tone": "muted",
+                            "content": "$j.room · worth $j.points pts"
+                          },
+                          {
+                            "type": "Text",
+                            "size": "sm",
+                            "tone": "accent",
+                            "content": "Claimed by $j.claimed_by",
+                            "visible_when": "$j.claimed_by"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "Flex",
+                        "direction": "row",
+                        "gap": "tight",
+                        "align": "center",
+                        "wrap": true,
+                        "children": [
+                          {
+                            "type": "Button",
+                            "label": "Claim",
+                            "icon": "user",
+                            "variant": "ghost",
+                            "size": "sm",
+                            "action_id": "claim_job",
+                            "action_payload": "$j.id",
+                            "requires": [
+                              "$local.who"
+                            ]
+                          },
+                          {
+                            "type": "Button",
+                            "label": "Done",
+                            "icon": "check",
+                            "variant": "primary",
+                            "size": "sm",
+                            "action_id": "complete_job",
+                            "action_payload": {
+                              "id": "$j.id",
+                              "title": "$j.title",
+                              "room": "$j.room",
+                              "points": "$j.points"
+                            },
+                            "requires": [
+                              "$local.who"
+                            ]
+                          },
+                          {
+                            "type": "Button",
+                            "label": "Remove",
+                            "icon": "trash",
+                            "variant": "ghost",
+                            "size": "sm",
+                            "tone": "danger",
+                            "visible_when": "$context.is_host",
+                            "action_id": "remove_job",
+                            "action_payload": "$j.id",
+                            "confirm": "Take this job off the list?"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "add_job": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "New job",
+            "title": "Add a job",
+            "subtitle": "Say which room it's in and what it's worth.",
+            "back": true
+          },
+          {
+            "type": "FormCard",
+            "submit": "create_job",
+            "submit_label": "Post it to the list",
+            "fields": [
+              {
+                "bind": "$local.draft_title",
+                "key": "title",
+                "label": "Job",
+                "placeholder": "e.g. Scrub the shower",
+                "required": true
+              },
+              {
+                "bind": "$local.draft_room",
+                "key": "room",
+                "label": "Room",
+                "type": "select",
+                "options_source": "$state.rooms"
+              },
+              {
+                "bind": "$local.draft_points",
+                "key": "points",
+                "label": "Points",
+                "type": "number",
+                "min": 1,
+                "max": 50
+              }
+            ]
+          },
+          {
+            "type": "Callout",
+            "icon": "info",
+            "content": "Big, grim jobs deserve big numbers – that's what makes the scoreboard worth racing for."
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "done_log": {
+        "fields": {
+          "job_id": "text",
+          "who": "text",
+          "title": "text",
+          "room": "text",
+          "points": "number",
+          "at": "datetime"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_done_log",
+      "load_memories"
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "chore-chart",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M22 34 l7 7 l13 -15\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M82 94 l7 7 l13 -15\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M84 28 h18\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 88 h18\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.2\" fill=\"none\" stroke-linecap=\"round\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"3.5\" y=\"62\" width=\"13\" height=\"24\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"23.5\" y=\"46\" width=\"13\" height=\"40\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"43.5\" y=\"30\" width=\"13\" height=\"56\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"63.5\" y=\"12\" width=\"13\" height=\"74\" rx=\"4.55\" fill=\"accent\" fill-opacity=\"0.75\"/><rect x=\"83.5\" y=\"40\" width=\"13\" height=\"46\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><path d=\"M0 86 h100\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"103.5\" y=\"62\" width=\"13\" height=\"24\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"123.5\" y=\"46\" width=\"13\" height=\"40\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"143.5\" y=\"30\" width=\"13\" height=\"56\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"163.5\" y=\"12\" width=\"13\" height=\"74\" rx=\"4.55\" fill=\"accent\" fill-opacity=\"0.75\"/><rect x=\"183.5\" y=\"40\" width=\"13\" height=\"46\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><path d=\"M0 86 h300\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "event_playlist",
+      "spin_wheel",
+      "celebrate"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.commitments": "Your jobs for the big clean – {commitments}.",
+    "arc.d0": "🎉 Sleeves up, everyone – {title} is {how_soon}",
+    "arc.d1": "⏰ Old clothes out – {title} is {how_soon}",
+    "arc.d7": "📅 Rubber gloves at the ready – {title} is {how_soon}.",
+    "arc.wrap": "The house thanks you, and so do we. Thanks for mucking in on {title}",
+    "ask.early": "Can you help out at {title}? Tap Going, Maybe or Can't so we can split the jobs fairly.",
+    "ask.halfway": "Every pair of hands makes it quicker – can you join {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you in for the big clean?",
+    "ask.vote.early": "We're picking a day for the big clean – tap the ones that work for {title}.",
+    "ask.vote.halfway": "Still settling the cleaning day for {title} – add yours so we can lock it in.",
+    "ask.vote.last": "Last call to pick the cleaning day for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us hand out the jobs.",
+    "guests.ask": "Who's helping out with you at {title}? Add their names on the event so they get a job.",
+    "invite.email.intro": "{host} is rallying the crew for {title} – {date_and_time} {place}. No account needed – tap below to say if you can help.",
+    "maybes.ask": "{title} is nearly here – will you be mucking in? It helps us split the jobs.",
+    "nudge.reminder": "Thanks for taking jobs – {commitments}. {when} {details}",
+    "roundup.plan": "Here's the plan: {when} {details} {schedule} {still_to_sort} {rides} Wear something you don't mind ruining."
+  }
+}

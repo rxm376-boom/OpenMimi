@@ -1,0 +1,1373 @@
+{
+  "slug": "oops-exchange",
+  "subject_model": "own_devices",
+  "title": "The Penalty Jar",
+  "icon": "🫙",
+  "category": "series",
+  "description": "A season of the jar, hosted on one link: everybody's slip-ups drop money in, and when it hits the goal you all go and spend it. Tap one of the house fines – or confess in your own words – and the amount lands on the jar's progress bar in front of everyone, with reactions on every confession and one vote each for Fine of the Season. Buy-outs let you pay your way out of the dishes and fatten the jar at the same time. When the bar fills, the host cashes out, the payout goes in the record, and Start next round empties the jar for the next one.",
+  "tags": [
+    "penalty jar",
+    "fine jar",
+    "swear jar",
+    "cash out",
+    "payout",
+    "goal",
+    "kitty",
+    "house rules",
+    "fines",
+    "forfeits",
+    "confession",
+    "confessions",
+    "feed",
+    "reactions",
+    "vote",
+    "hall of fame",
+    "buy-outs",
+    "rewards",
+    "couple",
+    "roommates",
+    "crew",
+    "friends",
+    "family",
+    "game",
+    "playful"
+  ],
+  "ast": {
+    "vibe": "varsity-crest",
+    "theme": {"heading_font": "Luckiest Guy", "body_font": "Nunito"},
+    "state": {
+      "goal_label": "Dinner at the good Thai place",
+      "goal_amount": 100,
+      "house_note": "House rules, honour system. Log your own slip-ups, drop the cash in the jar on the counter, and we all eat when the bar fills.",
+      "fine_catalog": [
+        {
+          "id": "o1",
+          "label": "Forgot to text back",
+          "amount": 1
+        },
+        {
+          "id": "o2",
+          "label": "Cancelled plans last minute",
+          "amount": 3
+        },
+        {
+          "id": "o3",
+          "label": "Left dishes in the sink",
+          "amount": 1
+        },
+        {
+          "id": "o4",
+          "label": "On the phone at dinner",
+          "amount": 2
+        },
+        {
+          "id": "o5",
+          "label": "Forgot an important date",
+          "amount": 5
+        },
+        {
+          "id": "o6",
+          "label": "Started the series without them",
+          "amount": 3
+        },
+        {
+          "id": "o7",
+          "label": "Snored all night",
+          "amount": 1
+        }
+      ],
+      "perk_catalog": [
+        {
+          "id": "r1",
+          "label": "Ten minutes of silence, no questions",
+          "cost": 1
+        },
+        {
+          "id": "r2",
+          "label": "They pick the restaurant",
+          "cost": 2
+        },
+        {
+          "id": "r3",
+          "label": "Skip your turn on the dishes",
+          "cost": 3
+        },
+        {
+          "id": "r4",
+          "label": "Control the remote all night",
+          "cost": 3
+        },
+        {
+          "id": "r5",
+          "label": "Sleep in – someone else does the morning",
+          "cost": 5
+        },
+        {
+          "id": "r6",
+          "label": "Skip the group chore this week",
+          "cost": 5
+        },
+        {
+          "id": "r7",
+          "label": "Pick where the payout gets spent",
+          "cost": 8
+        }
+      ],
+      "fines": [],
+      "buyouts": [],
+      "reactions": [],
+      "votes": [],
+      "hall_of_fame": [],
+      "payouts": [],
+      "memories": []
+    },
+    "local": {
+      "new_fine": "",
+      "new_fine_amount": 1,
+      "new_perk": "",
+      "new_perk_cost": 2,
+      "confession_text": "",
+      "confession_amount": 2,
+      "goal_draft": ""
+    },
+    "derived_keys": {
+      "jar_fines": {
+        "from": "array_sum",
+        "source": "fines",
+        "field": "amount"
+      },
+      "jar_buyouts": {
+        "from": "array_sum",
+        "source": "buyouts",
+        "field": "cost"
+      },
+      "jar_total": {
+        "from": "compute",
+        "expression": "$state.jar_fines + $state.jar_buyouts"
+      },
+      "goal_reached": {
+        "from": "compute",
+        "expression": "$state.jar_total >= $state.goal_amount"
+      },
+      "you_fined": {
+        "from": "array_sum",
+        "source": "fines",
+        "field": "amount",
+        "where": [
+          {
+            "field": "logged_by",
+            "op": "eq",
+            "value": "$context.caller_id"
+          }
+        ]
+      },
+      "you_bought": {
+        "from": "array_sum",
+        "source": "buyouts",
+        "field": "cost",
+        "where": [
+          {
+            "field": "spender",
+            "op": "eq",
+            "value": "$context.caller_id"
+          }
+        ]
+      },
+      "you_owe": {
+        "from": "compute",
+        "expression": "$state.you_fined + $state.you_bought"
+      },
+      "my_fines": {
+        "from": "mine",
+        "source": "fines",
+        "field": "logged_by"
+      },
+      "my_last_fine": {
+        "from": "array_last",
+        "source": "my_fines"
+      },
+      "clean_days": {
+        "from": "date_diff",
+        "from_date": "$state.my_last_fine.at",
+        "unit": "days"
+      },
+      "vote_counts": {
+        "from": "array_group_count",
+        "source": "votes",
+        "key": "post_id"
+      },
+      "ballot": {
+        "from": "array_lookup_field",
+        "source": "fines",
+        "lookup_source": "vote_counts",
+        "source_key": "id",
+        "lookup_key": "label",
+        "bring": "value",
+        "as": "vote_count",
+        "default": 0
+      },
+      "my_vote_count": {
+        "from": "array_count_where",
+        "source": "votes",
+        "match_key": "voter_id",
+        "match_value": "$context.caller_id"
+      }
+    },
+    "schemas": {
+      "reactions": {
+        "fields": {
+          "post_id": "text",
+          "emoji": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_reactions": {
+        "type": "collection_query",
+        "collection": "reactions",
+        "target": "reactions"
+      },
+      "log_fine": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_add",
+            "target": "fines",
+            "attribute": true,
+            "value_source": {
+              "logged_by": "$context.caller_id",
+              "logged_by_name": "$context.caller_name",
+              "label": "$action_payload.label",
+              "note": "",
+              "amount": "$action_payload.amount",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "Owned it – that goes in the jar.",
+            "tone": "success"
+          }
+        ]
+      },
+      "confess_custom": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_add",
+            "target": "fines",
+            "attribute": true,
+            "clear_binds": [
+              "$local.confession_text"
+            ],
+            "value_source": {
+              "logged_by": "$context.caller_id",
+              "logged_by_name": "$context.caller_name",
+              "label": "$local.confession_text",
+              "note": "",
+              "amount": "$local.confession_amount",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "Posted under your name – the jar just got heavier.",
+            "tone": "success"
+          }
+        ]
+      },
+      "delete_my_fine": {
+        "type": "array_remove",
+        "target": "fines",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true
+      },
+      "react_to_fine": {
+        "type": "react",
+        "collection": "reactions",
+        "post_id": "$action_payload.post_id",
+        "emoji": "$action_payload.emoji"
+      },
+      "vote_best": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_upsert",
+            "target": "votes",
+            "match_key": "voter_id",
+            "match_value": "$context.caller_id",
+            "value_source": {
+              "id": "$generate_id",
+              "voter_id": "$context.caller_id",
+              "voter_name": "$context.caller_name",
+              "post_id": "$action_payload",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Vote counted – one each, tap another to change it.",
+            "tone": "success"
+          }
+        ]
+      },
+      "crown_best": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "hall_of_fame",
+            "value_source": {
+              "id": "$generate_id",
+              "label": "$action_payload.label",
+              "name": "$action_payload.logged_by_name",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "Crowned – that one lives in the Hall of Fame forever.",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "buy_perk": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "buyouts",
+            "value_source": {
+              "id": "$generate_id",
+              "spender": "$context.caller_id",
+              "spender_name": "$context.caller_name",
+              "label": "$action_payload.label",
+              "cost": "$action_payload.cost",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "Bought – drop the cash in the jar and enjoy it.",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_fine_type": {
+        "type": "array_push",
+        "target": "fine_catalog",
+        "clear_bind": "$local.new_fine",
+        "value_source": {
+          "id": "$generate_id",
+          "label": "$local.new_fine",
+          "amount": "$local.new_fine_amount"
+        }
+      },
+      "remove_fine_type": {
+        "type": "array_remove",
+        "target": "fine_catalog",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "add_perk": {
+        "type": "array_push",
+        "target": "perk_catalog",
+        "clear_bind": "$local.new_perk",
+        "value_source": {
+          "id": "$generate_id",
+          "label": "$local.new_perk",
+          "cost": "$local.new_perk_cost"
+        }
+      },
+      "remove_perk": {
+        "type": "array_remove",
+        "target": "perk_catalog",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "set_goal": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "goal_amount",
+            "value_source": "$local.goal_draft"
+          },
+          {
+            "type": "clear_state",
+            "target": "$local.goal_draft"
+          },
+          {
+            "type": "show_toast",
+            "message": "New target set – the bar just moved.",
+            "tone": "success"
+          }
+        ]
+      },
+      "cash_out": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "payouts",
+            "value_source": {
+              "id": "$generate_id",
+              "label": "$state.goal_label",
+              "amount": "$state.jar_total",
+              "by": "$context.caller_name",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "Cashed out. Name the next goal, then tap Start next round to empty the jar.",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_feed": {
+        "type": "navigate",
+        "screen": "feed",
+        "open_to": "everyone"
+      },
+      "nav_to_perks": {
+        "type": "navigate",
+        "screen": "perks",
+        "open_to": "everyone"
+      },
+      "nav_to_history": {
+        "type": "navigate",
+        "screen": "history",
+        "open_to": "everyone"
+      }
+    },
+    "triggers": [
+      {
+        "when": "$state.goal_reached",
+        "do": [
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "The jar is full – time to cash it out and book it."
+          }
+        ]
+      }
+    ],
+    "on_mount": [
+      "load_reactions",
+      "load_memories"
+    ],
+    "initial_screen": "jar",
+    "epochs": {
+      "state": [
+        "fines",
+        "buyouts",
+        "votes"
+      ],
+      "collections": [
+        "reactions"
+      ]
+    },
+    "pulse": "$state.jar_total of $state.goal_amount in the jar",
+    "screens": {
+      "jar": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "The Penalty Jar",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.goal_label",
+                    "bind": "$state.goal_label",
+                    "variant": "display",
+                    "placeholder": "What is the jar buying?",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.house_note",
+                    "bind": "$state.house_note",
+                    "multiline": true,
+                    "placeholder": "House rules, in a sentence or two…",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Feed",
+                "icon": "chat",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_feed"
+              },
+              {
+                "type": "Button",
+                "label": "Buy-outs",
+                "icon": "gift",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_perks"
+              },
+              {
+                "type": "Button",
+                "label": "Record",
+                "icon": "history",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_history"
+              }
+            ]
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Heading",
+                    "level": 2,
+                    "content": "$state.jar_total | currency"
+                  },
+                  {
+                    "type": "Text",
+                    "tone": "muted",
+                    "content": "of $state.goal_amount | currency"
+                  }
+                ]
+              },
+              {
+                "type": "ProgressBar",
+                "value": "$state.jar_total",
+                "max": "$state.goal_amount",
+                "tone": "accent",
+                "size": "lg"
+              },
+              {
+                "type": "StatRow",
+                "items": [
+                  {
+                    "label": "Slip-ups",
+                    "icon": "alert",
+                    "source": "$state.fines"
+                  },
+                  {
+                    "label": "Buy-outs",
+                    "icon": "gift",
+                    "source": "$state.buyouts"
+                  },
+                  {
+                    "label": "Your tab",
+                    "icon": "user",
+                    "value": "$state.you_owe | currency"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Banner",
+            "tone": "success",
+            "icon": "trophy",
+            "title": "The jar is full",
+            "content": "Goal reached. Cash it out below, then start the next round.",
+            "visible_when": "$state.goal_reached"
+          },
+          {
+            "type": "Callout",
+            "icon": "🧼",
+            "title": "Clean streak",
+            "content": "$state.clean_days days since you last owed the jar. Keep it going.",
+            "visible_when": "$state.my_last_fine.at"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Did a thing?",
+            "title": "Own it",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Tap what you did – the amount goes straight on the bar with your name on it."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.fine_catalog",
+                "iterator": "o",
+                "gap": "snug",
+                "empty": {
+                  "icon": "😇",
+                  "title": "No house rules yet",
+                  "subtitle": "Open Add a house rule below and price your crew's greatest hits."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "🚨",
+                  "title": "$o.label",
+                  "trailing": "$o.amount | currency",
+                  "actions": [
+                    {
+                      "label": "That was me",
+                      "action_id": "log_fine",
+                      "action_payload": {
+                        "label": "$o.label",
+                        "amount": "$o.amount"
+                      }
+                    },
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "action_id": "remove_fine_type",
+                      "action_payload": "$o.id",
+                      "visible_when": "$context.is_host",
+                      "confirm": "Take this off the house rules? Fines already logged stay in the jar."
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Text",
+                    "weight": "bold",
+                    "content": "Or confess in your own words"
+                  },
+                  {
+                    "type": "TextArea",
+                    "bind": "$local.confession_text",
+                    "placeholder": "e.g. Ate the leftovers that were clearly labelled",
+                    "rows": 2
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "justify": "between",
+                    "align": "center",
+                    "children": [
+                      {
+                        "type": "Text",
+                        "size": "sm",
+                        "content": "What's that worth, in dollars?"
+                      },
+                      {
+                        "type": "Stepper",
+                        "bind": "$local.confession_amount",
+                        "min": 1,
+                        "max": 20,
+                        "step": 1
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Pay into the jar",
+                    "icon": "check",
+                    "variant": "primary",
+                    "full_width": true,
+                    "action_id": "confess_custom",
+                    "requires": [
+                      "$local.confession_text"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Accordion",
+                "title": "➕ Add a house rule",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_fine",
+                    "label": "The slip-up",
+                    "placeholder": "e.g. Left the freezer open"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "weight": "medium",
+                    "content": "The fine, in dollars"
+                  },
+                  {
+                    "type": "Stepper",
+                    "bind": "$local.new_fine_amount",
+                    "min": 1,
+                    "max": 20,
+                    "step": 1
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add to the house rules",
+                    "icon": "plus",
+                    "variant": "secondary",
+                    "action_id": "add_fine_type",
+                    "requires": [
+                      "$local.new_fine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Host only",
+            "title": "The goal and the payout",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Set what the jar is filling toward, and cash it out when it's there."
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "align": "center",
+                    "wrap": true,
+                    "children": [
+                      {
+                        "type": "NumberInput",
+                        "bind": "$local.goal_draft",
+                        "placeholder": "New target, in dollars",
+                        "min": 1,
+                        "expanded": true
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Set target",
+                        "variant": "secondary",
+                        "action_id": "set_goal",
+                        "requires": [
+                          "$local.goal_draft"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Cash out the jar",
+                    "icon": "trophy",
+                    "variant": "primary",
+                    "full_width": true,
+                    "action_id": "cash_out",
+                    "confirm": {
+                      "title": "Cash out the jar?",
+                      "message": "The payout goes in the record with today's total. Then tap Start next round to empty the jar and play again.",
+                      "confirm_label": "Cash it out"
+                    }
+                  }
+                ]
+              }
+            ],
+            "visible_when": "$context.is_host"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.goal_label",
+                    "bind": "$state.goal_label",
+                    "variant": "display",
+                    "placeholder": "What is the jar buying?",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The evidence",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Proof of the fines, mostly.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "Nothing yet - somebody post it."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "feed": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "This round",
+            "title": "Confession feed",
+            "subtitle": "Every slip-up under its owner's name. One reaction each – pick the emoji that fits."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "One vote each",
+            "title": "Fine of the Season",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.votes | count votes in. Tap another to change yours. The host crowns the winner into the Hall of Fame before the round ends."
+              },
+              {
+                "type": "Callout",
+                "icon": "🗳️",
+                "content": "You haven't voted yet – pick the one that made you laugh hardest.",
+                "hidden_when": "$state.my_vote_count"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.ballot",
+                "sort": {
+                  "by": "vote_count",
+                  "order": "desc"
+                },
+                "iterator": "wb",
+                "gap": "tight",
+                "paginate": 10,
+                "empty": {
+                  "icon": "😇",
+                  "title": "Nothing to vote on yet",
+                  "subtitle": "A suspiciously well-behaved round. Confessions land here."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "🏅",
+                  "title": "$wb.label",
+                  "subtitle": "$wb.logged_by_name",
+                  "trailing": "$wb.vote_count | pluralize:vote:votes",
+                  "actions": [
+                    {
+                      "label": "Vote",
+                      "action_id": "vote_best",
+                      "action_payload": "$wb.id"
+                    },
+                    {
+                      "label": "Crown",
+                      "icon": "crown",
+                      "tone": "success",
+                      "action_id": "crown_best",
+                      "action_payload": "$wb",
+                      "visible_when": "$context.is_host",
+                      "confirm": "Crown this as Fine of the Season?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "All confessions",
+            "title": "The receipts roll in",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.fines",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "f",
+                "gap": "snug",
+                "paginate": 15,
+                "empty": {
+                  "icon": "😇",
+                  "title": "No confessions yet",
+                  "subtitle": "Everyone's been perfect. Own the first one from the jar."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "content": "$f.label",
+                          "weight": "semibold",
+                          "expanded": true
+                        },
+                        {
+                          "type": "Badge",
+                          "content": "$f.amount | currency",
+                          "variant": "solid"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "visible_when": "$f.note",
+                      "content": "“$f.note”"
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "content": "$f.logged_by_name · $f.at | relative_time"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "wrap": true,
+                      "children": [
+                        {
+                          "type": "ReactionBar",
+                          "set": [
+                            "😂",
+                            "💀",
+                            "❤️",
+                            "🙈"
+                          ],
+                          "data_source": "$state.reactions",
+                          "post_id": "$f.id",
+                          "action_id": "react_to_fine"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Take it back",
+                          "icon": "trash",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "own_only": true,
+                          "action_id": "delete_my_fine",
+                          "action_payload": "$f.id",
+                          "confirm": "Withdraw this confession? Its money comes back out of the jar."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "perks": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Pay your way out",
+            "title": "Buy-outs",
+            "subtitle": "Skip the chore, take the remote, pick the restaurant – the money goes in the jar either way. Your tab so far: $state.you_owe | currency."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The menu",
+            "title": "What you can buy",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.perk_catalog",
+                "iterator": "rw",
+                "gap": "snug",
+                "empty": {
+                  "icon": "gift",
+                  "title": "Nothing on the menu",
+                  "subtitle": "Open Add a buy-out below and name the first thing worth paying for."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "gift",
+                  "title": "$rw.label",
+                  "trailing": "$rw.cost | currency",
+                  "actions": [
+                    {
+                      "label": "Buy it",
+                      "action_id": "buy_perk",
+                      "action_payload": {
+                        "label": "$rw.label",
+                        "cost": "$rw.cost"
+                      },
+                      "confirm": "Buy this and put the money in the jar?"
+                    },
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "action_id": "remove_perk",
+                      "action_payload": "$rw.id",
+                      "visible_when": "$context.is_host",
+                      "confirm": "Take this buy-out off the menu for everyone?"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Accordion",
+                "title": "➕ Add a buy-out",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_perk",
+                    "label": "The buy-out",
+                    "placeholder": "e.g. Skip bin night"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "weight": "medium",
+                    "content": "Price, in dollars"
+                  },
+                  {
+                    "type": "Stepper",
+                    "bind": "$local.new_perk_cost",
+                    "min": 1,
+                    "max": 20,
+                    "step": 1
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add to the menu",
+                    "icon": "plus",
+                    "variant": "secondary",
+                    "action_id": "add_perk",
+                    "requires": [
+                      "$local.new_perk"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "This round",
+            "title": "Bought so far",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.buyouts",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "b",
+                "gap": "tight",
+                "empty": {
+                  "icon": "gift",
+                  "title": "Nobody's bought their way out yet",
+                  "subtitle": "Pick something off the menu above and be the first."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "gift",
+                  "title": "$b.label",
+                  "subtitle": "$b.spender_name · $b.at | relative_time",
+                  "trailing": "$b.cost | currency"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "history": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "The record",
+            "title": "Payouts and legends",
+            "subtitle": "$state.payouts | count cash-outs · $state.hall_of_fame | count crowned"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Cashed out",
+            "title": "What the jar has bought",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.payouts",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "p",
+                "gap": "tight",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No payouts yet",
+                  "subtitle": "Fill the bar, then the host taps Cash out the jar."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "trophy",
+                  "title": "$p.label",
+                  "subtitle": "cashed out by $p.by · $p.at | relative_time",
+                  "trailing": "$p.amount | currency",
+                  "tone": "success"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Hall of Fame",
+            "title": "Fine of the Season winners",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.hall_of_fame",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "hf",
+                "gap": "tight",
+                "empty": {
+                  "icon": "crown",
+                  "title": "No legends yet",
+                  "subtitle": "The host crowns a winner from Feed and it lives here forever."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "crown",
+                  "title": "$hf.label",
+                  "subtitle": "$hf.name · crowned $hf.at | relative_time",
+                  "tone": "warning"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "This round",
+            "title": "Who's filling the jar",
+            "children": [
+              {
+                "type": "Chart",
+                "variant": "hbar",
+                "source": "$state.fines",
+                "group_by": "logged_by_name",
+                "sum": "amount",
+                "tone": "accent",
+                "empty": {
+                  "icon": "money",
+                  "title": "Nothing in the jar yet",
+                  "subtitle": "Confess something and take the lead."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "oops-exchange",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><rect x=\"24\" y=\"20\" width=\"12\" height=\"5\" rx=\"2.5\" fill=\"accent\" fill-opacity=\"0.55\" transform=\"rotate(-24 30 22)\"/><rect x=\"80\" y=\"52\" width=\"11\" height=\"4.5\" rx=\"2\" fill=\"accent2\" fill-opacity=\"0.5\" transform=\"rotate(38 85 54)\"/><rect x=\"40\" y=\"88\" width=\"13\" height=\"5\" rx=\"2.5\" fill=\"accent\" fill-opacity=\"0.4\" transform=\"rotate(14 46 90)\"/><circle cx=\"94\" cy=\"20\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"18\" cy=\"62\" r=\"2\" fill=\"accent\" fill-opacity=\"0.4\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"25\" y=\"18\" width=\"50\" height=\"66\" rx=\"4\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M32 33.84 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M32 44.4 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M32 54.96 h20\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M32 65.52 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><rect x=\"-17\" y=\"30\" width=\"35\" height=\"52.8\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.4\" transform=\"rotate(-8 0.5 56.4)\"/><rect x=\"81\" y=\"32\" width=\"35\" height=\"51.48\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.3\" transform=\"rotate(7 98.5 57.74)\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"125\" y=\"18\" width=\"50\" height=\"66\" rx=\"4\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M132 33.84 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M132 44.4 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M132 54.96 h20\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M132 65.52 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><rect x=\"83\" y=\"30\" width=\"35\" height=\"52.8\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.4\" transform=\"rotate(-8 100.5 56.4)\"/><rect x=\"181\" y=\"32\" width=\"35\" height=\"51.48\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.3\" transform=\"rotate(7 198.5 57.74)\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "poll",
+      "celebrate"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.round_wrap": "The jar's a little heavier. That's this {round_label} of {title} done",
+    "arc.series_wrap.last": "That's the end of {title} – thank you for every fine, confession and buy-out.",
+    "arc.series_wrap.rounds": "{title} is closed – {rounds} {rounds_label} of fines, and that's the lot. Thanks for owning up.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? No fine for answering.",
+    "invite.email.intro": "{host} is passing round {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "met.amount": "The jar's full – {title} is at {total}. Thank you to everyone whose slip-ups got us here.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} keep an eye on {event}."
+  }
+}

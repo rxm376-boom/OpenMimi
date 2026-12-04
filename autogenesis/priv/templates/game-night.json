@@ -1,0 +1,1166 @@
+{
+  "slug": "game-night",
+  "subject_model": "shared_device",
+  "title": "Game Night",
+  "icon": "🎮",
+  "category": "gathering",
+  "description": "The night everyone comes over and one phone gets passed around the table. Eight built-in games are ready to play – slide-and-merge, word guess, memory match, tic-tac-toe, connect four, minesweeper, a sliding puzzle and dice – and every finished round logs itself against whoever's turn it is. Add the players, spin the wheel when nobody can decide, and settle the loser's fate with the dare deck.",
+  "tags": [
+    "game night",
+    "games",
+    "party",
+    "night in",
+    "2048",
+    "word",
+    "wordle",
+    "guess",
+    "memory",
+    "match",
+    "dice",
+    "dare",
+    "dares",
+    "cards",
+    "arcade",
+    "family",
+    "friends",
+    "leaderboard",
+    "tictactoe",
+    "connect four",
+    "minesweeper",
+    "puzzle",
+    "pass and play",
+    "board game"
+  ],
+  "ast": {
+    "vibe": "neon-arcade",
+    "theme": {
+      "heading_font": "Press Start 2P",
+      "body_font": "Nunito Sans"
+    },
+    "state": {
+      "event_name": "Game Night",
+      "players": [],
+      "results": [],
+      "daily_word": "PIANO",
+      "dares": [
+        {
+          "id": "d1",
+          "label": "Speak in an accent until your next turn",
+          "emoji": "🎭"
+        },
+        {
+          "id": "d2",
+          "label": "Do 10 jumping jacks right now",
+          "emoji": "🏃"
+        },
+        {
+          "id": "d3",
+          "label": "Let the table pick your ringtone for a week",
+          "emoji": "🔔"
+        },
+        {
+          "id": "d4",
+          "label": "Show the last photo on your camera roll",
+          "emoji": "📸"
+        },
+        {
+          "id": "d5",
+          "label": "Sing the chorus of the last song you played",
+          "emoji": "🎤"
+        },
+        {
+          "id": "d6",
+          "label": "Swap seats with the person on your left",
+          "emoji": "🔄"
+        },
+        {
+          "id": "d7",
+          "label": "Compliment everyone at the table",
+          "emoji": "💬"
+        },
+        {
+          "id": "d8",
+          "label": "Balance a spoon on your nose for 10 seconds",
+          "emoji": "🥄"
+        }
+      ],
+      "memory_pairs": [
+        {
+          "id": "m1",
+          "emoji": "🚀"
+        },
+        {
+          "id": "m2",
+          "emoji": "🌵"
+        },
+        {
+          "id": "m3",
+          "emoji": "🍕"
+        },
+        {
+          "id": "m4",
+          "emoji": "🎧"
+        },
+        {
+          "id": "m5",
+          "emoji": "🦊"
+        },
+        {
+          "id": "m6",
+          "emoji": "🌈"
+        },
+        {
+          "id": "m7",
+          "emoji": "⚡"
+        },
+        {
+          "id": "m8",
+          "emoji": "🍩"
+        }
+      ],
+      "picks": [
+        {
+          "id": "pk_werewolf",
+          "label": "Werewolf"
+        },
+        {
+          "id": "pk_codenames",
+          "label": "Codenames"
+        },
+        {
+          "id": "pk_dice",
+          "label": "Dice game"
+        }
+      ],
+      "pick_votes": [],
+      "memories": [],
+      "word_deck": [
+        "ACORN",
+        "AMBER",
+        "APPLE",
+        "ARENA",
+        "ARROW",
+        "ATLAS",
+        "BADGE",
+        "BEACH",
+        "BEANS",
+        "BERRY",
+        "BLEND",
+        "BLOOM",
+        "BRAVE",
+        "BRICK",
+        "BRISK",
+        "CABLE",
+        "CEDAR",
+        "CHALK",
+        "CHARM",
+        "CHESS",
+        "CHIME",
+        "CLOUD",
+        "CORAL",
+        "CRANE",
+        "CRISP",
+        "DANCE",
+        "DELTA",
+        "DODGE",
+        "DREAM",
+        "DRIFT",
+        "DRUMS",
+        "EARTH",
+        "EMBER",
+        "FERRY",
+        "FLAIR",
+        "FLAME",
+        "FLUTE",
+        "FOCUS",
+        "FORGE",
+        "FRAME",
+        "FROST",
+        "FRUIT",
+        "GIANT",
+        "GLASS",
+        "GLAZE",
+        "GLIDE",
+        "GLOBE",
+        "GRACE",
+        "GRAIN",
+        "GRAPE",
+        "GRASS",
+        "GROVE",
+        "GUIDE",
+        "HAVEN",
+        "HEART",
+        "HERON",
+        "HONEY",
+        "IVORY",
+        "JELLY",
+        "JUICE",
+        "KAYAK",
+        "KITES",
+        "KNACK",
+        "LATCH",
+        "LEMON",
+        "LIGHT",
+        "LILAC",
+        "LLAMA",
+        "LODGE",
+        "LUNAR",
+        "MAPLE",
+        "MARCH",
+        "MARSH",
+        "MELON",
+        "MERIT",
+        "METAL",
+        "MIGHT",
+        "MINTY",
+        "MOOSE",
+        "MURAL",
+        "MUSIC",
+        "OASIS",
+        "OCEAN",
+        "OLIVE",
+        "OPERA",
+        "ORBIT",
+        "OTTER",
+        "PAINT",
+        "PALMS",
+        "PANDA",
+        "PAPER",
+        "PEACH",
+        "PEARL",
+        "PERCH",
+        "PETAL"
+      ]
+    },
+    "local": {
+      "active_player_id": "",
+      "new_player": "",
+      "last_roll": 0
+    },
+    "derived_keys": {
+      "active_player": {
+        "from": "array_find",
+        "source": "players",
+        "match_key": "id",
+        "match_value": "$local.active_player_id"
+      },
+      "vote_count": {
+        "from": "array_count",
+        "source": "pick_votes"
+      },
+      "pick_tally": {
+        "from": "array_group_count",
+        "source": "pick_votes",
+        "key": "pick_id",
+        "labels": [
+          "pk_werewolf",
+          "pk_codenames",
+          "pk_dice"
+        ]
+      },
+      "picks_tallied": {
+        "from": "array_lookup_field",
+        "source": "picks",
+        "source_key": "id",
+        "lookup_source": "pick_tally",
+        "lookup_key": "label",
+        "bring": "value",
+        "as": "votes",
+        "default": 0
+      }
+    },
+    "epochs": {
+      "state": [
+        "results"
+      ],
+      "label": "night"
+    },
+    "actions": {
+      "add_player": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "players",
+            "value_source": {
+              "id": "$generate_id",
+              "name": "$local.new_player"
+            },
+            "clear_bind": "$local.new_player"
+          },
+          {
+            "type": "show_toast",
+            "message": "In the game 🎮",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_player": {
+        "type": "array_remove",
+        "target": "players",
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "log_2048": {
+        "type": "array_push",
+        "target": "results",
+        "value_source": {
+          "id": "$generate_id",
+          "game": "2048",
+          "player": "$state.active_player.name",
+          "value": "$action_payload.score",
+          "unit": "pts",
+          "at": "$now"
+        },
+        "toast": "Run logged."
+      },
+      "log_word": {
+        "type": "array_push",
+        "target": "results",
+        "value_source": {
+          "id": "$generate_id",
+          "game": "Word Guess",
+          "player": "$state.active_player.name",
+          "value": "$action_payload.guesses_used",
+          "unit": "guesses",
+          "at": "$now"
+        },
+        "toast": "Round logged."
+      },
+      "log_memory": {
+        "type": "array_push",
+        "target": "results",
+        "value_source": {
+          "id": "$generate_id",
+          "game": "Memory Match",
+          "player": "$state.active_player.name",
+          "value": "$action_payload.moves",
+          "unit": "moves",
+          "at": "$now"
+        },
+        "toast": "Board cleared – logged."
+      },
+      "log_ttt": {
+        "type": "array_push",
+        "target": "results",
+        "value_source": {
+          "id": "$generate_id",
+          "game": "Tic-tac-toe",
+          "player": "Head to head",
+          "value": "$action_payload.winner",
+          "unit": "takes it",
+          "at": "$now"
+        },
+        "toast": "Game logged."
+      },
+      "log_c4": {
+        "type": "array_push",
+        "target": "results",
+        "value_source": {
+          "id": "$generate_id",
+          "game": "Connect Four",
+          "player": "Head to head",
+          "value": "$action_payload.winner",
+          "unit": "takes it",
+          "at": "$now"
+        },
+        "toast": "Game logged."
+      },
+      "log_mines": {
+        "type": "array_push",
+        "target": "results",
+        "value_source": {
+          "id": "$generate_id",
+          "game": "Minesweeper",
+          "player": "$state.active_player.name",
+          "value": "$action_payload.seconds",
+          "unit": "sec",
+          "at": "$now"
+        },
+        "toast": "Board logged."
+      },
+      "log_puzzle": {
+        "type": "array_push",
+        "target": "results",
+        "value_source": {
+          "id": "$generate_id",
+          "game": "Sliding Puzzle",
+          "player": "$state.active_player.name",
+          "value": "$action_payload.moves",
+          "unit": "moves",
+          "at": "$now"
+        },
+        "toast": "Solved – logged."
+      },
+      "new_word": {
+        "type": "llm_prompt",
+        "target": "daily_word",
+        "prompt_template": "Pick one common 5-letter English word suitable for a family word-guessing game. Reply with ONLY the word in UPPERCASE – no punctuation, no explanation."
+      },
+      "spin_to_game": {
+        "type": "dispatch",
+        "on": "$action_payload",
+        "cases": {
+          "2048": "go_slide",
+          "Word Guess": "go_word",
+          "Memory Match": "go_classics",
+          "Dice & Dares": "go_table"
+        }
+      },
+      "go_slide": {
+        "type": "navigate",
+        "screen": "slide"
+      },
+      "go_word": {
+        "type": "navigate",
+        "screen": "word"
+      },
+      "go_classics": {
+        "type": "navigate",
+        "screen": "classics"
+      },
+      "go_table": {
+        "type": "navigate",
+        "screen": "table"
+      },
+      "vote_pick": {
+        "type": "vote",
+        "target": "pick_votes",
+        "choice_field": "pick_id",
+        "choice": "$action_payload.id",
+        "open_to": "everyone"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_slide": {
+        "type": "navigate",
+        "screen": "slide",
+        "open_to": "everyone"
+      },
+      "nav_to_word": {
+        "type": "navigate",
+        "screen": "word",
+        "open_to": "everyone"
+      },
+      "nav_to_classics": {
+        "type": "navigate",
+        "screen": "classics",
+        "open_to": "everyone"
+      },
+      "nav_to_table": {
+        "type": "navigate",
+        "screen": "table",
+        "open_to": "everyone"
+      },
+      "word_from_deck": {
+        "type": "random_pick",
+        "source": "word_deck",
+        "target": "daily_word"
+      }
+    },
+    "initial_screen": "lobby",
+    "pulse": "$state.results rounds played tonight",
+    "screens": {
+      "lobby": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Pass the phone",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name tonight",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "align": "center",
+                    "content": "Eight games, one table, every round on the record."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "2048",
+                "icon": "grid",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_slide"
+              },
+              {
+                "type": "Button",
+                "label": "Word",
+                "icon": "note",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_word"
+              },
+              {
+                "type": "Button",
+                "label": "Classics",
+                "icon": "board",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_classics"
+              },
+              {
+                "type": "Button",
+                "label": "Table",
+                "icon": "play",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_table"
+              }
+            ]
+          },
+          {
+            "type": "NextUp",
+            "title": "Next game night",
+            "show_countdown": true,
+            "empty": "Nothing on the calendar yet – the host sets the next one."
+          },
+          {
+            "type": "StatRow",
+            "items": [
+              {
+                "icon": "users",
+                "label": "At the table",
+                "source": "$state.players"
+              },
+              {
+                "icon": "play",
+                "label": "Rounds tonight",
+                "source": "$state.results"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Whose turn",
+            "title": "Who's up next",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Solo rounds are logged against whoever is picked here – hand the phone over and change it."
+                  },
+                  {
+                    "type": "SegmentedControl",
+                    "bind": "$local.active_player_id",
+                    "options_source": "$state.players",
+                    "option_value": "id",
+                    "option_label": "name"
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "align": "center",
+                    "children": [
+                      {
+                        "type": "TextInput",
+                        "bind": "$local.new_player",
+                        "placeholder": "Add a player…",
+                        "expanded": true
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Add",
+                        "icon": "plus",
+                        "variant": "secondary",
+                        "action_id": "add_player",
+                        "requires": [
+                          "$local.new_player"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.players",
+                "iterator": "pl",
+                "gap": "tight",
+                "empty": {
+                  "icon": "users",
+                  "title": "Nobody's playing yet",
+                  "subtitle": "Type the first name in the box above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "user",
+                  "title": "$pl.name",
+                  "actions": [
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "action_id": "remove_player",
+                      "action_payload": "$pl.id",
+                      "confirm": "Take this player out of tonight's game?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Can't decide",
+            "title": "Spin for the next game",
+            "children": [
+              {
+                "type": "SpinWheel",
+                "options": [
+                  "2048",
+                  "Word Guess",
+                  "Memory Match",
+                  "Dice & Dares"
+                ],
+                "action_id": "spin_to_game",
+                "button_label": "Spin"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "High scores",
+            "title": "2048 leaderboard",
+            "children": [
+              {
+                "type": "Leaderboard",
+                "source": "$state.results",
+                "where": [
+                  {
+                    "field": "game",
+                    "op": "eq",
+                    "value": "2048"
+                  }
+                ],
+                "group_by": "player",
+                "max": "value",
+                "limit": 5,
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No scores yet",
+                  "subtitle": "Play a round of 2048 on its tab to claim the crown."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The record",
+            "title": "Tonight's rounds",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.results",
+                "iterator": "r",
+                "gap": "tight",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "paginate": 12,
+                "empty": {
+                  "icon": "history",
+                  "title": "No rounds played yet",
+                  "subtitle": "Pick a game from the tabs – every finished round lands here by itself."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "game",
+                  "title": "$r.game",
+                  "subtitle": "$r.player",
+                  "trailing": "$r.value $r.unit",
+                  "meta": "$r.at | relative_time"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "What are we opening first?",
+            "role": "updates",
+            "children": [
+              {
+                "type": "Text",
+                "content": "One vote each. Change it whenever – the loudest table wins anyway.",
+                "tone": "muted"
+              },
+              {
+                "type": "Poll",
+                "data_source": "$state.picks_tallied",
+                "action_id": "vote_pick"
+              },
+              {
+                "type": "Text",
+                "content": "$state.vote_count voted so far",
+                "tone": "muted",
+                "size": "sm"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name tonight",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The night",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The table, the argument, whoever was winning.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "slide": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Slide & merge",
+            "title": "2048",
+            "subtitle": "Swipe the board together, chase the big tile."
+          },
+          {
+            "type": "Card",
+            "variant": "surface",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Logging this run for $state.active_player.name"
+              },
+              {
+                "type": "SegmentedControl",
+                "bind": "$local.active_player_id",
+                "options_source": "$state.players",
+                "option_value": "id",
+                "option_label": "name"
+              }
+            ]
+          },
+          {
+            "type": "SlideMergeGrid",
+            "size": 4,
+            "win_value": 2048,
+            "action_id": "log_2048"
+          }
+        ]
+      },
+      "word": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Five letters",
+            "title": "Word Guess",
+            "subtitle": "Green is right, yellow is close, six tries."
+          },
+          {
+            "type": "Card",
+            "variant": "surface",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Guessing for $state.active_player.name"
+              },
+              {
+                "type": "SegmentedControl",
+                "bind": "$local.active_player_id",
+                "options_source": "$state.players",
+                "option_value": "id",
+                "option_label": "name"
+              },
+              {
+                "type": "Button",
+                "label": "New word",
+                "icon": "refresh",
+                "variant": "secondary",
+                "action_id": "new_word"
+              },
+              {
+                "type": "Button",
+                "label": "Pick from the word deck",
+                "icon": "refresh",
+                "variant": "secondary",
+                "action_id": "word_from_deck"
+              }
+            ]
+          },
+          {
+            "type": "Alert",
+            "tone": "danger",
+            "variant": "soft",
+            "content": "$state.daily_word_error",
+            "visible_when": "$state.daily_word_error"
+          },
+          {
+            "type": "WordGuess",
+            "word": "$state.daily_word",
+            "max_guesses": 6,
+            "keyboard": true,
+            "action_id": "log_word"
+          }
+        ]
+      },
+      "classics": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Old school",
+            "title": "Classics",
+            "subtitle": "Five games, no setup, no missing pieces."
+          },
+          {
+            "type": "Card",
+            "variant": "surface",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Solo boards log for $state.active_player.name"
+              },
+              {
+                "type": "SegmentedControl",
+                "bind": "$local.active_player_id",
+                "options_source": "$state.players",
+                "option_value": "id",
+                "option_label": "name"
+              }
+            ]
+          },
+          {
+            "type": "TabView",
+            "tabs": [
+              {
+                "label": "Memory",
+                "children": [
+                  {
+                    "type": "MemoryGrid",
+                    "data_source": "$state.memory_pairs",
+                    "columns": 4,
+                    "action_id": "log_memory"
+                  }
+                ]
+              },
+              {
+                "label": "Tic-tac-toe",
+                "children": [
+                  {
+                    "type": "TicTacToe",
+                    "action_id": "log_ttt"
+                  }
+                ]
+              },
+              {
+                "label": "Connect four",
+                "children": [
+                  {
+                    "type": "ConnectFour",
+                    "action_id": "log_c4"
+                  }
+                ]
+              },
+              {
+                "label": "Minesweeper",
+                "children": [
+                  {
+                    "type": "Minesweeper",
+                    "rows": 9,
+                    "cols": 9,
+                    "mines": 10,
+                    "action_id": "log_mines"
+                  }
+                ]
+              },
+              {
+                "label": "Sliding puzzle",
+                "children": [
+                  {
+                    "type": "SlidingPuzzle",
+                    "size": 4,
+                    "action_id": "log_puzzle"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "table": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Tabletop",
+            "title": "Dice & Dares",
+            "subtitle": "Roll for turn order. Draw when you lose."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Roll",
+            "title": "Two dice",
+            "children": [
+              {
+                "type": "DiceRoller",
+                "dice": 2,
+                "sides": 6,
+                "allow_hold": true,
+                "label": "Roll",
+                "bind": "$local.last_roll"
+              },
+              {
+                "type": "Text",
+                "content": "Last roll: $local.last_roll",
+                "tone": "muted",
+                "align": "center",
+                "visible_when": "$local.last_roll"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Forfeit",
+            "title": "Dare deck",
+            "children": [
+              {
+                "type": "CardDeck",
+                "data_source": "$state.dares",
+                "count": 1,
+                "reshuffle": true,
+                "title": "Lost a round? Draw a dare."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "poll": [
+      {
+        "source": "picks",
+        "votes": "pick_votes",
+        "vote_key": "pick_id",
+        "label": "label"
+      }
+    ],
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_memories"
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "game-night",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><circle cx=\"30\" cy=\"30\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.6\"/><circle cx=\"90\" cy=\"90\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.6\"/><circle cx=\"90\" cy=\"30\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"30\" cy=\"90\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"60\" cy=\"60\" r=\"1.2\" fill=\"ink\" fill-opacity=\"0.25\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><defs><radialGradient id=\"sun\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"accent\" stop-opacity=\"0.9\"/><stop offset=\"0.6\" stop-color=\"accent\" stop-opacity=\"0.4\"/><stop offset=\"1\" stop-color=\"accent\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"50\" cy=\"44\" r=\"34\" fill=\"url(#sun)\"/><path d=\"M20.76 36 h58.48 M16 46 h68 M26.2 56 h47.6\" stroke=\"ink\" stroke-width=\"2.6\" stroke-opacity=\"0.42\" fill=\"none\"/><path d=\"M0 68 h100\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.8\" fill=\"none\"/><path d=\"M50 68 L-5 100 M50 68 L22.5 100 M50 68 L40 100 M50 68 L60 100 M50 68 L77.5 100 M50 68 L105 100\" stroke=\"accent2\" stroke-width=\"1\" stroke-opacity=\"0.38\" fill=\"none\"/><path d=\"M0 78 h100 M0 90 h100\" stroke=\"accent2\" stroke-width=\"0.9\" stroke-opacity=\"0.24\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><defs><radialGradient id=\"sun\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"accent\" stop-opacity=\"0.9\"/><stop offset=\"0.6\" stop-color=\"accent\" stop-opacity=\"0.4\"/><stop offset=\"1\" stop-color=\"accent\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"150\" cy=\"44\" r=\"34\" fill=\"url(#sun)\"/><path d=\"M120.76 36 h58.48 M116 46 h68 M126.2 56 h47.6\" stroke=\"ink\" stroke-width=\"2.6\" stroke-opacity=\"0.42\" fill=\"none\"/><path d=\"M0 68 h300\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.8\" fill=\"none\"/><path d=\"M150 68 L-15 100 M150 68 L67.5 100 M150 68 L120 100 M150 68 L180 100 M150 68 L232.5 100 M150 68 L315 100\" stroke=\"accent2\" stroke-width=\"1\" stroke-opacity=\"0.38\" fill=\"none\"/><path d=\"M0 78 h300 M0 90 h300\" stroke=\"accent2\" stroke-width=\"0.9\" stroke-opacity=\"0.24\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "rsvp_plus_ones",
+      "bring_list",
+      "quiz",
+      "event_playlist"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.commitments": "For game night – {commitments}.",
+    "arc.d0": "🎉 Game on – {title} is {how_soon}",
+    "arc.d1": "⏰ Warm up your thumbs – {title} is {how_soon}",
+    "arc.d7": "📅 Start the trash talk – {title} is {how_soon}.",
+    "arc.wrap": "Somebody won, somebody's still arguing. Thank you for coming to {title}",
+    "ask.early": "Joining the table for {title}? Tap Going, Maybe or Can't so we know how many players to expect.",
+    "ask.halfway": "Still room at the table – will you play at {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you in for a game?",
+    "ask.place.early": "Whose place for {title}? Put one up or vote for one.",
+    "ask.place.halfway": "Still choosing where we play {title} – add your vote so we can settle it.",
+    "ask.place.last": "Last call to vote on where we play {title} – {closes}.",
+    "ask.vote.early": "We're picking a night for {title} – tap the ones that could work for you.",
+    "ask.vote.halfway": "Still choosing the night for {title} – add yours so we can deal you in.",
+    "ask.vote.last": "Last roll of the dice: pick a night for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us set up the games.",
+    "guests.ask": "Who's playing with you at {title}? Add their names on the event so they're on the list.",
+    "invite.email.intro": "{host} is setting up the games for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is close – can you let us know if you're playing? It helps us plan the table.",
+    "roundup.plan": "Game night plan: {when} {details} {schedule} {still_to_sort} {rides} May the best player win."
+  }
+}

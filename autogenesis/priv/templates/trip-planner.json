@@ -1,0 +1,1575 @@
+{
+  "slug": "trip-planner",
+  "subject_model": "own_devices",
+  "title": "Trip Planner",
+  "icon": "🧭",
+  "category": "trip",
+  "description": "The trip everyone can see: a countdown to wheels-up, every stop pinned on a live map with a day-by-day itinerary, a packing list people claim so nothing gets brought twice, a shared budget with a target and a where-it-went chart, and an ideas board the crew votes on one thumbs-up each. Search a place by name and it lands on the map with its own coordinates. Built for the group trip, the bachelor weekend, the family road trip, the reunion nobody can keep straight in a group chat.",
+  "tags": [
+    "trip",
+    "travel",
+    "itinerary",
+    "vacation",
+    "holiday",
+    "map",
+    "stops",
+    "planner",
+    "journey",
+    "road trip",
+    "packing",
+    "packing list",
+    "checklist",
+    "budget",
+    "countdown",
+    "ideas",
+    "voting",
+    "group trip",
+    "wanderlog",
+    "tripit",
+    "weekend away",
+    "weekend getaway",
+    "getaway",
+    "friends trip",
+    "college friends",
+    "cabin weekend",
+    "girls trip",
+    "guys trip"
+  ],
+  "ast": {
+    "vibe": "coastal-air",
+    "theme": {"heading_font": "Josefin Sans", "body_font": "Source Sans 3"},
+    "state": {
+      "event_name": "Lisbon Getaway",
+      "trip_note": "Five days, one apartment, and a plan everyone can actually see.",
+      "budget_target": 1200,
+      "expense_categories": [
+        "Travel",
+        "Stay",
+        "Food",
+        "Fun",
+        "Other"
+      ],
+      "weather": {},
+      "stops": [],
+      "packing": [],
+      "expenses": [],
+      "settlements": [],
+      "ideas": [],
+      "votes": [],
+      "memories": []
+    },
+    "local": {
+      "new_place": null,
+      "new_date": "",
+      "new_category": "Food",
+      "new_notes": "",
+      "sel_stop": {},
+      "pack_item": "",
+      "spend_desc": "",
+      "spend_amount": "",
+      "spend_category": "Food",
+      "idea_title": "",
+      "idea_note": ""
+    },
+    "derived_keys": {
+      "packing_flagged": {
+        "from": "row_compute",
+        "source": "packing",
+        "fields": {
+          "is_my_claim": "$item.claimed_by == $context.caller_id"
+        }
+      },
+      "claimed_count": {
+        "from": "array_count_where",
+        "source": "packing",
+        "match_key": "claimed",
+        "match_value": true
+      },
+      "pack_total": {
+        "from": "array_count",
+        "source": "packing"
+      },
+      "budget_spent": {
+        "from": "array_sum",
+        "source": "expenses",
+        "field": "amount"
+      },
+      "budget_left": {
+        "from": "compute",
+        "expression": "$state.budget_target - $state.budget_spent"
+      },
+      "vote_counts": {
+        "from": "array_group_count",
+        "source": "votes",
+        "key": "post_id"
+      },
+      "ideas_with_votes": {
+        "from": "array_lookup_field",
+        "source": "ideas",
+        "lookup_source": "vote_counts",
+        "source_key": "id",
+        "lookup_key": "label",
+        "bring": "value",
+        "as": "vote_count",
+        "default": 0
+      },
+      "ideas_ranked": {
+        "from": "array_sort",
+        "source": "ideas_with_votes",
+        "sort_by": "vote_count",
+        "order": "desc"
+      },
+      "top_idea": {
+        "from": "array_first",
+        "source": "ideas_ranked"
+      }
+    },
+    "schemas": {
+      "stops": {
+        "fields": {
+          "name": "text",
+          "address": "text",
+          "date": "datetime",
+          "category": "text",
+          "notes": "text",
+          "url": "text",
+          "lat": "number",
+          "lng": "number"
+        }
+      },
+      "packing": {
+        "fields": {
+          "item": "text",
+          "claimed": "boolean",
+          "claimed_by": "text",
+          "claimed_by_name": "text"
+        }
+      },
+      "settlements": {
+        "fields": {
+          "from": "text",
+          "to": "text",
+          "from_name": "text",
+          "to_name": "text",
+          "amount": "number",
+          "recorded_by": "text",
+          "at": "datetime"
+        }
+      },
+      "expenses": {
+        "fields": {
+          "description": "text",
+          "amount": "number",
+          "category": "text",
+          "paid_by": "text",
+          "paid_by_name": "text",
+          "at": "datetime"
+        }
+      },
+      "ideas": {
+        "fields": {
+          "title": "text",
+          "note": "text",
+          "name": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+    "record_settlement": {
+      "type": "sequence",
+      "steps": [
+        {
+          "type": "collection_insert",
+          "collection": "settlements",
+          "value_source": {
+            "id": "$generate_id",
+            "from": "$action_payload.from",
+            "to": "$action_payload.to",
+            "from_name": "$action_payload.from_name",
+            "to_name": "$action_payload.to_name",
+            "amount": "$action_payload.amount",
+            "recorded_by": "$context.caller_name",
+            "at": "$now"
+          }
+        },
+        {
+          "type": "show_toast",
+          "message": "Squared up – balances updated.",
+          "tone": "success"
+        }
+      ]
+    },
+    "load_settlements": {
+      "type": "collection_query",
+      "collection": "settlements",
+      "target": "settlements",
+      "order_by": "created_at",
+      "order": "asc",
+      "open_to": "everyone"
+    },
+      "load_stops": {
+        "type": "collection_query",
+        "collection": "stops",
+        "target": "stops",
+        "order_by": "date",
+        "order": "asc"
+      },
+      "load_packing": {
+        "type": "collection_query",
+        "collection": "packing",
+        "target": "packing"
+      },
+      "load_expenses": {
+        "type": "collection_query",
+        "collection": "expenses",
+        "target": "expenses",
+        "order_by": "at",
+        "order": "desc"
+      },
+      "load_ideas": {
+        "type": "collection_query",
+        "collection": "ideas",
+        "target": "ideas"
+      },
+      "load_votes": {
+        "type": "collection_query",
+        "collection": "votes",
+        "target": "votes"
+      },
+      "load_weather": {
+        "type": "fetch_data",
+        "topic": "weather",
+        "target": "weather",
+        "params": {
+          "lat": "$context.event.lat",
+          "lon": "$context.event.lon",
+          "name": "$context.event.venue"
+        }
+      },
+      "add_stop": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "stops",
+            "value_source": {
+              "name": "$local.new_place.name",
+              "address": "$local.new_place.formatted",
+              "date": "$local.new_date",
+              "category": "$local.new_category",
+              "notes": "$local.new_notes",
+              "url": "",
+              "lat": "$local.new_place.lat",
+              "lng": "$local.new_place.lon"
+            }
+          },
+          {
+            "type": "set_local_fields",
+            "fields": {
+              "new_place": null,
+              "new_date": "",
+              "new_notes": ""
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Stop added to the itinerary 📍",
+            "tone": "success"
+          }
+        ]
+      },
+      "open_stop": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "$local.sel_stop",
+            "value_source": "$action_payload"
+          },
+          {
+            "type": "navigate",
+            "screen": "stop"
+          }
+        ]
+      },
+      "open_site": {
+        "type": "open_url",
+        "url": "$local.sel_stop.url"
+      },
+      "remove_stop": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "own_only": true,
+            "collection": "stops",
+            "match_key": "id",
+            "match_value": "$local.sel_stop.id"
+          },
+          {
+            "type": "navigate",
+            "screen": "trip"
+          },
+          {
+            "type": "show_toast",
+            "message": "Stop removed from the itinerary.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_pack_item": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "packing",
+            "value_source": {
+              "item": "$local.pack_item",
+              "claimed": false,
+              "claimed_by": "",
+              "claimed_by_name": ""
+            },
+            "clear_bind": "$local.pack_item"
+          },
+          {
+            "type": "show_toast",
+            "message": "On the list 🧳",
+            "tone": "success"
+          }
+        ]
+      },
+      "claim_item": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_update",
+            "collection": "packing",
+            "update_payload": {
+              "claimed": true,
+              "claimed_by": "$context.caller_id",
+              "claimed_by_name": "$context.caller_name"
+            },
+            "match": {
+              "id": "$action_payload",
+              "claimed_by_name": ""
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "It's in your bag – thanks! 🙌",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_item": {
+        "type": "collection_update",
+        "collection": "packing",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "update_payload": {
+          "claimed": false,
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        "own_only": true,
+        "own_field": "claimed_by"
+      },
+      "remove_pack_item": {
+        "type": "collection_delete",
+        "collection": "packing",
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "add_spend": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "expenses",
+            "value_source": {
+              "description": "$local.spend_desc",
+              "amount": "$local.spend_amount",
+              "category": "$local.spend_category",
+              "paid_by": "$context.caller_id",
+              "paid_by_name": "$context.caller_name",
+              "at": "$now"
+            },
+            "clear_bind": [
+              "$local.spend_desc",
+              "$local.spend_amount"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Cost logged 💶",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_spend": {
+        "type": "collection_delete",
+        "collection": "expenses",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true
+      },
+      "set_budget": {
+        "type": "update_state",
+        "target": "budget_target",
+        "value_source": "$action_payload.value",
+        "owner_only": true,
+        "plan": true
+      },
+      "add_idea": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "ideas",
+            "value_source": {
+              "title": "$local.idea_title",
+              "note": "$local.idea_note",
+              "name": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.idea_title",
+              "$local.idea_note"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Pitched – now let the crew vote 💡",
+            "tone": "success"
+          }
+        ]
+      },
+      "vote_idea": {
+        "type": "react",
+        "collection": "votes",
+        "post_id": "$action_payload.post_id",
+        "emoji": "$action_payload.emoji"
+      },
+      "remove_idea": {
+        "type": "collection_delete",
+        "collection": "ideas",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_packing": {
+        "type": "navigate",
+        "screen": "packing",
+        "open_to": "everyone"
+      },
+      "nav_to_budget": {
+        "type": "navigate",
+        "screen": "budget",
+        "open_to": "everyone"
+      },
+      "nav_to_ideas": {
+        "type": "navigate",
+        "screen": "ideas",
+        "open_to": "everyone"
+      }
+    },
+    "on_mount": [
+      "load_stops",
+      "load_packing",
+      "load_expenses",
+      "load_settlements",
+      "load_ideas",
+      "load_votes",
+      "load_weather",
+      "load_memories"
+    ],
+    "initial_screen": "trip",
+    "pulse": "$state.claimed_count of $state.pack_total packed · $state.budget_spent spent",
+    "agenda": {
+      "source": "stops",
+      "at": "date",
+      "title": "name",
+      "detail": "address"
+    },
+    "screens": {
+      "trip": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "The trip",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the trip",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.trip_note",
+                    "bind": "$state.trip_note",
+                    "multiline": true,
+                    "placeholder": "A line about the trip…",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until you leave",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Packing",
+                "icon": "travel",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_packing"
+              },
+              {
+                "type": "Button",
+                "label": "Budget",
+                "icon": "dollar",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_budget"
+              },
+              {
+                "type": "Button",
+                "label": "Ideas",
+                "icon": "bulb",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_ideas"
+              }
+            ]
+          },
+          {
+            "type": "Text",
+            "size": "sm",
+            "tone": "muted",
+            "content": "$context.event.when",
+            "visible_when": "$context.event.date"
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "Stops",
+                "source": "$state.stops",
+                "caption": "on the itinerary",
+                "icon": "pin"
+              },
+              {
+                "label": "Packed",
+                "value": "$state.claimed_count",
+                "caption": "of $state.pack_total claimed",
+                "icon": "travel"
+              },
+              {
+                "label": "Spent",
+                "value": "$state.budget_spent | currency",
+                "caption": "of $state.budget_target | currency",
+                "icon": "money"
+              },
+              {
+                "label": "Ideas",
+                "source": "$state.ideas",
+                "caption": "waiting on votes",
+                "icon": "bulb"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "On the ground",
+            "title": "Map & itinerary",
+            "children": [
+              {
+                "type": "NextUp",
+                "title": "Where we're headed",
+                "show_countdown": false
+              },
+              {
+                "type": "WeatherCard",
+                "data_source": "$state.weather",
+                "visible_when": "$context.event.venue"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "TabView",
+                "tabs": [
+                  {
+                    "label": "Itinerary",
+                    "children": [
+                      {
+                        "type": "Agenda",
+                        "data_source": "$state.stops",
+                        "sort": {
+                          "by": "date",
+                          "order": "asc"
+                        },
+                        "date_field": "date",
+                        "time_field": "date",
+                        "title": "name",
+                        "subtitle": "address",
+                        "tone": "category",
+                        "tone_map": {
+                          "Food": "warning",
+                          "Sights": "info",
+                          "Stay": "success",
+                          "_default": "neutral"
+                        },
+                        "action_id": "open_stop",
+                        "empty": {
+                          "icon": "map",
+                          "title": "No stops yet",
+                          "subtitle": "Add the first one below and it lands here, day by day."
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Map",
+                    "children": [
+                      {
+                        "type": "Map",
+                        "markers": "$state.stops",
+                        "action_id": "open_stop",
+                        "height": 340
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Band",
+            "background": "alt",
+            "pad_y": "section",
+            "children": [
+              {
+                "type": "Accordion",
+                "title": "➕ Add a stop",
+                "children": [
+                  {
+                    "type": "PlaceInput",
+                    "bind": "$local.new_place",
+                    "placeholder": "Search a place – café, museum, hotel…"
+                  },
+                  {
+                    "type": "DatePicker",
+                    "bind": "$local.new_date",
+                    "mode": "datetime",
+                    "placeholder": "When?"
+                  },
+                  {
+                    "type": "SegmentedControl",
+                    "bind": "$local.new_category",
+                    "options": [
+                      {
+                        "value": "Food",
+                        "label": "Food"
+                      },
+                      {
+                        "value": "Sights",
+                        "label": "Sights"
+                      },
+                      {
+                        "value": "Stay",
+                        "label": "Stay"
+                      },
+                      {
+                        "value": "Other",
+                        "label": "Other"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_notes",
+                    "placeholder": "Anything the crew should know?"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add stop",
+                    "icon": "plus",
+                    "variant": "primary",
+                    "action_id": "add_stop",
+                    "requires": [
+                      "$local.new_place"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the trip",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The trip",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Where everyone actually ended up, in order.",
+                "size": "sm",
+                "tone": "muted",
+                "visible_when": "$state.stops"
+              },
+              {
+                "type": "Timeline",
+                "data_source": "$state.stops",
+                "title": "name",
+                "subtitle": "address",
+                "time_field": "date",
+                "visible_when": "$state.stops"
+              },
+              {
+                "type": "Divider",
+                "visible_when": "$state.stops"
+              },
+              {
+                "type": "Text",
+                "content": "Everything anybody caught along the way.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Squaring up",
+            "title": "Who owes who",
+            "role": "money",
+            "visible_when": "$state.expenses",
+            "children": [
+              {
+                "type": "Settlement",
+                "expenses_source": "$state.expenses",
+                "members_source": "$rsvp.going",
+                "member_name_field": "name",
+                "member_id_field": "key",
+                "amount_field": "amount",
+                "payer_field": "paid_by",
+                "settlements_source": "$state.settlements",
+                "settle_action": "record_settlement",
+                "empty": {
+                  "icon": "scale",
+                  "title": "Nothing to settle yet",
+                  "subtitle": "Log what you paid above and everyone's balance – plus the fewest payments to clear it – shows up here."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "stop": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "$local.sel_stop.category",
+            "title": "$local.sel_stop.name",
+            "subtitle": "$local.sel_stop.date | date:long"
+          },
+          {
+            "type": "KeyValue",
+            "items": [
+              {
+                "label": "Where",
+                "value": "$local.sel_stop.address"
+              },
+              {
+                "label": "When",
+                "value": "$local.sel_stop.date | date:long"
+              },
+              {
+                "label": "Notes",
+                "value": "$local.sel_stop.notes"
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "gap": "snug",
+            "wrap": true,
+            "children": [
+              {
+                "type": "Button",
+                "label": "Open the website",
+                "icon": "link",
+                "variant": "primary",
+                "action_id": "open_site",
+                "show": "$local.sel_stop.url"
+              },
+              {
+                "type": "Button",
+                "label": "Remove from trip",
+                "icon": "trash",
+                "variant": "ghost",
+                "tone": "danger",
+                "action_id": "remove_stop",
+                "confirm": "Remove this stop from the itinerary?"
+              }
+            ]
+          }
+        ]
+      },
+      "packing": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Don't forget it",
+            "title": "Packing list",
+            "subtitle": "Add what the group needs, then claim what you'll carry so nothing arrives twice."
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Text",
+                    "weight": "bold",
+                    "size": "sm",
+                    "content": "Claimed"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "$state.claimed_count of $state.pack_total"
+                  }
+                ]
+              },
+              {
+                "type": "ProgressBar",
+                "value": "$state.claimed_count",
+                "max": "$state.pack_total",
+                "tone": "success"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The list",
+            "title": "What we're bringing",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.pack_item",
+                    "placeholder": "e.g. EU power adapter",
+                    "expanded": true
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "icon": "plus",
+                    "variant": "secondary",
+                    "action_id": "add_pack_item",
+                    "requires": [
+                      "$local.pack_item"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.packing_flagged",
+                "iterator": "p",
+                "gap": "tight",
+                "searchable": true,
+                "empty": {
+                  "icon": "travel",
+                  "title": "Nothing on the list yet",
+                  "subtitle": "Add the first thing in the box above – passports usually win."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "padding": "snug",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "wrap": true,
+                      "children": [
+                        {
+                          "type": "Flex",
+                          "direction": "column",
+                          "gap": "xtight",
+                          "expanded": true,
+                          "children": [
+                            {
+                              "type": "Text",
+                              "weight": "semibold",
+                              "content": "$p.item"
+                            },
+                            {
+                              "type": "Text",
+                              "size": "sm",
+                              "tone": "muted",
+                              "content": "✅ $p.claimed_by_name has it",
+                              "show": "$p.claimed"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Button",
+                          "label": "I'll bring it",
+                          "variant": "secondary",
+                          "size": "sm",
+                          "action_id": "claim_item",
+                          "action_payload": "$p.id",
+                          "hidden_when": "$p.claimed"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Unclaim",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "action_id": "unclaim_item",
+                          "action_payload": "$p.id",
+                          "show": "$p.is_my_claim",
+                          "own_only": true,
+                          "own_field": "claimed_by"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Remove",
+                          "icon": "trash",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "action_id": "remove_pack_item",
+                          "action_payload": "$p.id",
+                          "confirm": "Take this off the packing list?"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Load check",
+            "title": "Who's carrying what",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Chart",
+                    "variant": "hbar",
+                    "source": "$state.packing",
+                    "where": [
+                      {
+                        "field": "claimed",
+                        "op": "eq",
+                        "value": true
+                      }
+                    ],
+                    "group_by": "claimed_by_name",
+                    "tone": "accent",
+                    "empty": {
+                      "icon": "travel",
+                      "title": "Nothing claimed yet",
+                      "subtitle": "Claim an item above and the split shows up here."
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "budget": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Money",
+            "title": "Trip budget",
+            "subtitle": "Log costs as they land so the crew always knows where the money went."
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "Target",
+                "value": "$state.budget_target | currency",
+                "caption": "what we planned to spend",
+                "icon": "target"
+              },
+              {
+                "label": "Spent",
+                "value": "$state.budget_spent | currency",
+                "caption": "logged so far",
+                "icon": "money"
+              },
+              {
+                "label": "Left",
+                "value": "$state.budget_left | currency",
+                "caption": "before you're over",
+                "icon": "wallet"
+              }
+            ]
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "children": [
+              {
+                "type": "ProgressBar",
+                "value": "$state.budget_spent",
+                "max": "$state.budget_target",
+                "tone": "accent"
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "The crew's target"
+                  },
+                  {
+                    "type": "Stepper",
+                    "bind": "$state.budget_target",
+                    "write_action": "set_budget",
+                    "min": 0,
+                    "max": 100000,
+                    "step": 50,
+                    "tone": "accent"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Banner",
+            "tone": "warning",
+            "icon": "warning",
+            "title": "Over the target",
+            "content": "Spending has passed the budget – raise the target or ease off the pastéis de nata.",
+            "visible_when": "$state.budget_spent > $state.budget_target"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Log it",
+            "title": "Add a cost",
+            "children": [
+              {
+                "type": "Card",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.spend_desc",
+                    "placeholder": "What was it? (e.g. Train tickets)"
+                  },
+                  {
+                    "type": "NumberInput",
+                    "bind": "$local.spend_amount",
+                    "placeholder": "Amount",
+                    "min": 0
+                  },
+                  {
+                    "type": "Select",
+                    "bind": "$local.spend_category",
+                    "options_source": "$state.expense_categories"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Log cost",
+                    "icon": "plus",
+                    "variant": "primary",
+                    "action_id": "add_spend",
+                    "requires": [
+                      "$local.spend_desc",
+                      "$local.spend_amount"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where it went",
+            "title": "By category",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Chart",
+                    "variant": "donut",
+                    "source": "$state.expenses",
+                    "group_by": "category",
+                    "sum": "amount",
+                    "height": 220,
+                    "empty": {
+                      "icon": "chart",
+                      "title": "Nothing spent yet",
+                      "subtitle": "The category mix builds as you log costs above."
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "History",
+            "title": "Every cost so far",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.expenses",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "b",
+                "gap": "snug",
+                "paginate": 8,
+                "empty": {
+                  "icon": "receipt",
+                  "title": "Nothing logged yet",
+                  "subtitle": "Costs land here the moment someone logs one above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "receipt",
+                  "title": "$b.description",
+                  "subtitle": "$b.paid_by_name paid · $b.at | relative_time",
+                  "trailing": "$b.amount | currency",
+                  "trailing_badge": "$b.category",
+                  "actions": [
+                    {
+                      "label": "Remove",
+                      "icon": "trash",
+                      "tone": "danger",
+                      "action_id": "remove_spend",
+                      "action_payload": "$b.id",
+                      "own_only": true,
+                      "confirm": "Remove this cost?"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Squaring up",
+            "title": "Who owes who",
+            "role": "money",
+            "children": [
+              {
+                "type": "Settlement",
+                "expenses_source": "$state.expenses",
+                "members_source": "$rsvp.going",
+                "member_name_field": "name",
+                "member_id_field": "key",
+                "amount_field": "amount",
+                "payer_field": "paid_by",
+                "settlements_source": "$state.settlements",
+                "settle_action": "record_settlement",
+                "empty": {
+                  "icon": "scale",
+                  "title": "Nothing to settle yet",
+                  "subtitle": "Log what you paid above and everyone's balance – plus the fewest payments to clear it – shows up here."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Everyone going is in the split. Mark a payment done and it drops off the list for everyone."
+              }
+            ]
+          }
+        ]
+      },
+      "ideas": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Maybe list",
+            "title": "Ideas & votes",
+            "subtitle": "Pitch what to do – one thumbs-up each, and the best float to the top."
+          },
+          {
+            "type": "HeroCard",
+            "eyebrow": "Crowd favorite",
+            "title": "$state.top_idea.title",
+            "subtitle": "$state.top_idea.vote_count | pluralize:vote:votes · pitched by $state.top_idea.name",
+            "tone": "accent",
+            "show": "$state.top_idea.id"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Pitch one",
+            "title": "Add an idea",
+            "children": [
+              {
+                "type": "Card",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.idea_title",
+                    "placeholder": "e.g. Day trip to Sintra"
+                  },
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.idea_note",
+                    "placeholder": "Why it's worth a day (optional)"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add idea",
+                    "icon": "plus",
+                    "variant": "primary",
+                    "action_id": "add_idea",
+                    "requires": [
+                      "$local.idea_title"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The board",
+            "title": "Vote it up",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.ideas_ranked",
+                "iterator": "i",
+                "gap": "snug",
+                "empty": {
+                  "icon": "bulb",
+                  "title": "No ideas yet",
+                  "subtitle": "Pitch the first one above – day trips, restaurants, anything."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "outlined",
+                  "padding": "snug",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "wrap": true,
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "content": "$i.title"
+                        },
+                        {
+                          "type": "Badge",
+                          "content": "$i.vote_count | pluralize:vote:votes",
+                          "tone": "accent"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "content": "$i.note · pitched by $i.name"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "wrap": true,
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "ReactionBar",
+                          "set": [
+                            "👍"
+                          ],
+                          "data_source": "$state.votes",
+                          "post_id": "$i.id",
+                          "action_id": "vote_idea"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Remove",
+                          "icon": "trash",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "action_id": "remove_idea",
+                          "action_payload": "$i.id",
+                          "own_only": true,
+                          "visible_when": "$i.created_by == $context.caller_id || $context.is_host",
+                          "confirm": "Remove this idea?"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "claims": {
+      "source": "packing",
+      "item": "item",
+      "holder": "claimed_by_name",
+      "holder_key": "claimed_by"
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "trip-planner",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M-14.48 86 L26 42 L66.48 86 Z\" fill=\"accent2\" fill-opacity=\"0.42\"/><path d=\"M43.04 86 L78 48 L112.96 86 Z\" fill=\"accent2\" fill-opacity=\"0.34\"/><path d=\"M-7.04 86 L50 24 L107.04 86 Z\" fill=\"accent\" fill-opacity=\"0.6\"/><path d=\"M34 46 L50 24 L66 46 Z\" fill=\"ink\" fill-opacity=\"0.18\"/><path d=\"M0 86 h100\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\" fill=\"none\"/><circle cx=\"136\" cy=\"24\" r=\"10\" fill=\"accent\" fill-opacity=\"0.35\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M85.52 86 L126 42 L166.48 86 Z\" fill=\"accent2\" fill-opacity=\"0.42\"/><path d=\"M143.04 86 L178 48 L212.96 86 Z\" fill=\"accent2\" fill-opacity=\"0.34\"/><path d=\"M92.96 86 L150 24 L207.04 86 Z\" fill=\"accent\" fill-opacity=\"0.6\"/><path d=\"M134 46 L150 24 L166 46 Z\" fill=\"ink\" fill-opacity=\"0.18\"/><path d=\"M0 86 h300\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\" fill=\"none\"/><circle cx=\"236\" cy=\"24\" r=\"10\" fill=\"accent\" fill-opacity=\"0.35\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "settle_up",
+      "receipt_scan",
+      "event_playlist"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d7": "Start your packing list"
+  },
+  "mimi_voice": {
+    "arc.commitments": "For the trip – {commitments}.",
+    "arc.d0": "🎉 Adventure time – {title} is {how_soon}",
+    "arc.d1": "⏰ Bags zipped? {title} is {how_soon}",
+    "arc.d7": "📅 Start the packing list – {title} is {how_soon}.",
+    "arc.daily": "Good morning, travellers – it's day {day_number} of {title}, starting with {first_up}",
+    "arc.wrap": "What a trip. Thank you for coming along on {title}",
+    "ask.early": "Are you coming on {title}? Tap Going, Maybe or Can't so we can plan beds and budgets.",
+    "ask.halfway": "We'd love you on the trip – are you coming on {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you coming along?",
+    "ask.place.early": "Where to? We're choosing the destination for {title} – put one up or vote.",
+    "ask.place.halfway": "Still deciding where {title} takes us – add your vote so we can settle it.",
+    "ask.place.last": "Last call to vote on where {title} goes – {closes}.",
+    "ask.vote.early": "We're picking dates for {title} – tap every day you're free.",
+    "ask.vote.halfway": "Still settling dates for {title} – add yours so we can start booking.",
+    "ask.vote.last": "Last call on dates for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the trip.",
+    "guests.ask": "Who's travelling with you on {title}? Add their names on the event so we plan for them.",
+    "invite.email.intro": "{host} is planning {title} and wants you along – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you let us know if you're coming on {title}? It helps us book the right number of beds.",
+    "nudge.reminder": "Packing reminder – {commitments}. {when} {details}",
+    "roundup.plan": "Trip plan: {when} {details} {schedule} {still_to_sort} {rides} Safe travels.",
+    "transport.ask": "Room in your car for {title}? {short} still need a lift – say so on the event if you're driving."
+  }
+}

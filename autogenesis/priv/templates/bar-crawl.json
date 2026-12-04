@@ -1,0 +1,634 @@
+{
+  "slug": "bar-crawl",
+  "title": "Bar Crawl",
+  "icon": "🍻",
+  "category": "gathering",
+  "description": "One night, several bars, and people joining and dropping off along the way. Shows where the group is right now, what is next, and who is in for each stop.",
+  "tags": [
+    "bar crawl",
+    "pub crawl",
+    "night out",
+    "leaving do",
+    "last night in town",
+    "stops",
+    "route",
+    "birthday drinks",
+    "who is coming"
+  ],
+  "subject_model": "open_guests",
+  "ast": {
+    "vibe": "neon-arcade",
+    "theme": {"heading_font": "Monoton", "body_font": "Outfit"},
+    "state": {
+      "plan_headline": "Six bars, then home",
+      "plan_note": "Nobody has to do all six. Jump in where you can, drop off when you need to – just say which stops you're in for.",
+      "headcount": 0,
+      "current_stop_id": "",
+      "guestbook": [],
+      "stops": [
+        {
+          "id": "s1",
+          "name": "Meeting point",
+          "address": "",
+          "at": "$event_date@19:30"
+        },
+        {
+          "id": "s2",
+          "name": "Second stop",
+          "address": "",
+          "at": "$event_date@20:30"
+        },
+        {
+          "id": "s3",
+          "name": "Halfway",
+          "address": "",
+          "at": "$event_date@21:30"
+        },
+        {
+          "id": "s4",
+          "name": "Late one",
+          "address": "",
+          "at": "$event_date@22:30"
+        },
+        {
+          "id": "s5",
+          "name": "Last orders",
+          "address": "",
+          "at": "$event_date@23:30"
+        },
+        {
+          "id": "s6",
+          "name": "Nightcap",
+          "address": "",
+          "at": "$event_date+1d@00:45"
+        }
+      ],
+      "jobs": [
+        {
+          "id": "jb_table",
+          "title": "Book the table at stop three",
+          "detail": "The Anchor gets busy after nine – ring ahead.",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        {
+          "id": "jb_badges",
+          "title": "Bring the badges",
+          "detail": "Something daft for him to wear all night.",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        {
+          "id": "jb_taxi",
+          "title": "Sort the taxi home",
+          "detail": "Someone still sober enough at midnight with an app open.",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        {
+          "id": "jb_tab",
+          "title": "Mind the tab card",
+          "detail": "One card behind the bar for the first two stops.",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        }
+      ],
+      "session_counts": [],
+      "memories": []
+    },
+    "derived_keys": {
+      "stops_marked": {
+        "from": "row_compute",
+        "source": "stops",
+        "fields": {
+          "is_now": "$item.id == $state.current_stop_id"
+        }
+      },
+      "current_stop_name": {
+        "from": "array_find",
+        "source": "stops",
+        "match_key": "id",
+        "match_value": "$state.current_stop_id",
+        "field": "name",
+        "default": "Not started yet"
+      },
+      "stops_counted": {
+        "from": "array_lookup_field",
+        "source": "stops",
+        "lookup_source": "session_counts",
+        "source_key": "id",
+        "lookup_key": "key",
+        "bring": "going",
+        "as": "going",
+        "default": 0
+      },
+      "crawl_headcount": {
+        "from": "array_sum",
+        "source": "session_counts",
+        "field": "going"
+      }
+    },
+    "actions": {
+      "load_notes": {
+        "type": "collection_query",
+        "collection": "guestbook",
+        "target": "guestbook",
+        "order_by": "created_at",
+        "order": "desc",
+        "limit": 50
+      },
+      "set_current_stop": {
+        "type": "update_state",
+        "target": "current_stop_id",
+        "value_source": "$action_payload.value",
+        "host_only": true
+      },
+      "claim_job": {
+        "type": "array_update",
+        "target": "jobs",
+        "match": {
+          "id": "$action_payload",
+          "claimed_by_name": ""
+        },
+        "update_payload": {
+          "claimed_by": "$context.caller_id",
+          "claimed_by_name": "$context.caller_name"
+        },
+        "open_to": "everyone"
+      },
+      "unclaim_job": {
+        "type": "array_update",
+        "target": "jobs",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "update_payload": {
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        "open_to": "everyone",
+        "own_only": true,
+        "own_field": "claimed_by"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "on_mount": [
+      "load_notes",
+      "load_memories"
+    ],
+    "agenda": {
+      "source": "stops",
+      "at": "at",
+      "title": "name",
+      "detail": "address",
+      "day_starts_at": 4
+    },
+    "pulse": "$state.headcount coming · $state.stops bars",
+    "initial_screen": "main",
+    "screens": {
+      "main": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "tight",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "The plan"
+              },
+              {
+                "type": "Heading",
+                "level": 2,
+                "content": "$state.plan_headline"
+              },
+              {
+                "type": "Text",
+                "content": "$state.plan_note",
+                "tone": "muted",
+                "size": "sm"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "people",
+            "title": "Who's out",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Coming on the 14th?",
+                "headcount_target": "headcount",
+                "plus_ones": true,
+                "needs": "access",
+                "note_label": "Anything we should know?"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "location",
+            "title": "Right now",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "accent",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "The group is at"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 2,
+                    "content": "$state.current_stop_name"
+                  }
+                ]
+              },
+              {
+                "type": "Card",
+                "variant": "outlined",
+                "visible_when": "$context.is_host",
+                "children": [
+                  {
+                    "type": "Text",
+                    "content": "Move everyone on as the night goes – this is what someone turning up late reads.",
+                    "size": "sm",
+                    "tone": "muted"
+                  },
+                  {
+                    "type": "Select",
+                    "bind": "$state.current_stop_id",
+                    "write_action": "set_current_stop",
+                    "options_source": "$state.stops",
+                    "option_value": "id",
+                    "option_label": "name",
+                    "placeholder": "Where are we?"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "schedule",
+            "title": "The route",
+            "children": [
+              {
+                "type": "Agenda",
+                "data_source": "$state.stops_marked",
+                "date_field": "at",
+                "time_field": "at",
+                "title": "name",
+                "subtitle": "address",
+                "tone": "is_now",
+                "tone_map": {
+                  "true": "accent",
+                  "false": "neutral"
+                },
+                "empty": {
+                  "icon": "calendar",
+                  "title": "No stops yet",
+                  "subtitle": "Add the bars and the times you're aiming for."
+                },
+                "day_starts_at": 4
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "people",
+            "title": "In for which ones",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Say yes to the stops you'll actually make – you can change it on the night.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Text",
+                "content": "$state.crawl_headcount | pluralize:yes:yeses across the route so far.",
+                "size": "sm",
+                "tone": "muted",
+                "visible_when": "$state.crawl_headcount"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.stops_counted",
+                "iterator": "stop",
+                "sort": {
+                  "by": "at"
+                },
+                "gap": "snug",
+                "empty": {
+                  "icon": "list",
+                  "title": "No stops to sign up for yet",
+                  "subtitle": "The route goes here."
+                },
+                "template": {
+                  "type": "Card",
+                  "children": [
+                    {
+                      "type": "Text",
+                      "content": "$stop.name",
+                      "weight": "bold"
+                    },
+                    {
+                      "type": "Text",
+                      "content": "$stop.at | date:time",
+                      "tone": "muted",
+                      "size": "sm"
+                    },
+                    {
+                      "type": "Text",
+                      "content": "$stop.going | pluralize:person:people in so far",
+                      "tone": "muted",
+                      "size": "sm"
+                    },
+                    {
+                      "type": "Rsvp",
+                      "for": "$stop.id",
+                      "title": "In for this one?",
+                      "options": [
+                        "going",
+                        "no"
+                      ],
+                      "plus_ones": false,
+                      "needs": false,
+                      "sessions_target": "session_counts"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "memories",
+            "title": "Send-off notes",
+            "children": [
+              {
+                "type": "Guestbook",
+                "collection": "guestbook",
+                "placeholder": "Say something before they go…",
+                "empty": {
+                  "icon": "note",
+                  "title": "No notes yet",
+                  "subtitle": "Leave one for the road."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Jobs for the night",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "Text",
+                "content": "A crawl runs on four small favours. Put your name on one.",
+                "tone": "muted"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.jobs",
+                "iterator": "jb",
+                "empty": {
+                  "icon": "inbox",
+                  "title": "Nothing claimed yet",
+                  "subtitle": "Put your name on one."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$jb.title",
+                  "subtitle": "$jb.detail",
+                  "meta": "$jb.claimed_by_name",
+                  "actions": [
+                    {
+                      "icon": "check",
+                      "label": "I'll do it",
+                      "action_id": "claim_job",
+                      "action_payload": "$jb.id",
+                      "visible_when": "!$jb.claimed_by"
+                    },
+                    {
+                      "icon": "close",
+                      "label": "Never mind",
+                      "action_id": "unclaim_job",
+                      "action_payload": "$jb.id",
+                      "own_only": true,
+                      "visible_when": "$jb.claimed_by",
+                      "own_field": "claimed_by"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Where we ended up",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The route, in the order it happened.",
+                "tone": "muted"
+              },
+              {
+                "type": "Timeline",
+                "data_source": "$state.stops",
+                "title": "name",
+                "subtitle": "address",
+                "time_field": "at"
+              },
+              {
+                "type": "Text",
+                "content": "And what it looked like.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "claims": {
+      "source": "jobs",
+      "item": "title",
+      "holder": "claimed_by_name",
+      "holder_key": "claimed_by"
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "bar-crawl",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M-10 30 l140 -20 M-10 90 l140 -20\" stroke=\"accent\" stroke-width=\"0.7\" stroke-opacity=\"0.16\" fill=\"none\"/><circle cx=\"24\" cy=\"26\" r=\"2.5\" fill=\"accent2\" fill-opacity=\"0.28\"/><circle cx=\"84\" cy=\"74\" r=\"2.5\" fill=\"accent\" fill-opacity=\"0.24\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M6 74 q18 -26 34 -10 q16 16 32 -12 q16 -28 32 -8\" stroke=\"accent\" stroke-width=\"2.2\" stroke-opacity=\"0.4\" fill=\"none\"/><circle cx=\"6\" cy=\"74\" r=\"5\" fill=\"accent2\" fill-opacity=\"0.55\"/><circle cx=\"40\" cy=\"64\" r=\"5\" fill=\"accent2\" fill-opacity=\"0.55\"/><circle cx=\"72\" cy=\"62\" r=\"5\" fill=\"accent2\" fill-opacity=\"0.55\"/><circle cx=\"104\" cy=\"56\" r=\"5\" fill=\"accent2\" fill-opacity=\"0.55\"/><path d=\"M94 40 l10 -16 l10 16 z\" fill=\"accent\" fill-opacity=\"0.35\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.35\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M106 74 q18 -26 34 -10 q16 16 32 -12 q16 -28 32 -8\" stroke=\"accent\" stroke-width=\"2.2\" stroke-opacity=\"0.4\" fill=\"none\"/><circle cx=\"106\" cy=\"74\" r=\"5\" fill=\"accent2\" fill-opacity=\"0.55\"/><circle cx=\"140\" cy=\"64\" r=\"5\" fill=\"accent2\" fill-opacity=\"0.55\"/><circle cx=\"172\" cy=\"62\" r=\"5\" fill=\"accent2\" fill-opacity=\"0.55\"/><circle cx=\"204\" cy=\"56\" r=\"5\" fill=\"accent2\" fill-opacity=\"0.55\"/><path d=\"M194 40 l10 -16 l10 16 z\" fill=\"accent\" fill-opacity=\"0.35\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.35\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "map_pick",
+      "notify_someone",
+      "settle_up",
+      "spin_wheel"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 First round's calling – {title} is {how_soon}",
+    "arc.d1": "⏰ Comfy shoes on standby – {title} is {how_soon}",
+    "arc.d7": "📅 Pace yourselves – {title} is {how_soon}.",
+    "arc.wrap": "What a route. Thank you for coming out on {title}",
+    "ask.early": "Are you out with us for {title}? Tap Going, Maybe or Can't so we know how many to squeeze in at each stop.",
+    "ask.halfway": "Room for one more on {title} – are you coming out?",
+    "ask.last": "Last call for {title} – {closes}. Are you coming out with us?",
+    "ask.place.early": "We're mapping the route for {title} – put a bar up or vote for one.",
+    "ask.place.halfway": "The route for {title} isn't set yet – add your vote so we can settle the stops.",
+    "ask.place.last": "Last call on the stops for {title} – {closes}.",
+    "ask.vote.early": "We're picking the night for {title} – tap the ones that work for you.",
+    "ask.vote.halfway": "Still choosing a night for {title} – add yours so we can lock it in.",
+    "ask.vote.last": "Last orders on the night for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the night.",
+    "guests.ask": "For {title}: who's tagging along with you? Add their names on the event so they're on the list.",
+    "invite.email.intro": "{host} is rounding up a crew for {title} – {date_and_time} {place}. No account needed – tap below to say if you're in.",
+    "maybes.ask": "{title} is nearly here – can you tell us if you're in? It helps us plan the stops.",
+    "roundup.plan": "The plan for the crawl: {when} {details} {schedule} {still_to_sort} {rides} See you at the first stop."
+  }
+}

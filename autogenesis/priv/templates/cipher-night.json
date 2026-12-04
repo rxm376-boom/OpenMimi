@@ -1,0 +1,1069 @@
+{
+  "slug": "cipher-night",
+  "title": "Cipher Night",
+  "icon": "🔑",
+  "category": "gathering",
+  "channel_flexible": true,
+  "subject_model": "open_guests",
+  "description": "A chain of doors for one night – a puzzle hunt, an escape-room evening, a quiz whose last round opens the back room. Four clues in order; say the phrase and the next one appears, and the last one opens the plan for after. The address is never behind a door: that gate belongs to the RSVP, and this page says so out loud.",
+  "tags": [
+    "puzzle hunt",
+    "escape room",
+    "riddle",
+    "cipher",
+    "clue",
+    "quiz night",
+    "code",
+    "password",
+    "treasure hunt",
+    "mystery",
+    "team building",
+    "after party",
+    "bar night",
+    "detective"
+  ],
+  "motif_variant": "subject",
+  "ast": {
+    "vibe": "midnight-terminal",
+    "theme": {"heading_font": "Share Tech Mono", "body_font": "IBM Plex Sans"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "Cipher Night",
+      "pitch": "Four doors, one night, one word each. Hints are free and always were.",
+      "place_line": "The back room, through the door marked STAFF",
+      "rules_note": "Doors open in order – there is no way to jump ahead and no prize for trying. Every phrase is one word, lower case, spelled the way this page spells it. Take the hint the moment you want it; nobody has ever been impressed by a hint someone refused.",
+      "afterparty_plan": "The back room is ours until one. The tab covers a round for everyone who got through door four, the record player is Priya's and she is not taking requests until midnight. Whoever finished first picks the first song.",
+      "bonus_word": "cipher",
+      "headcount": 0,
+      "stages": [
+        {
+          "id": "d1",
+          "step": 1,
+          "title": "The warm-up",
+          "clue": "I have keys but open nothing, space but no room, and you can enter but never go in. Name me.",
+          "hint": "Your thumbs are probably resting on one.",
+          "answer": "keyboard"
+        },
+        {
+          "id": "d2",
+          "step": 2,
+          "title": "The corner table",
+          "clue": "There is a card taped to the underside of the corner table. It names a colour. Type the colour.",
+          "hint": "The far corner, by the radiator. You will have to crouch.",
+          "answer": "amber"
+        },
+        {
+          "id": "d3",
+          "step": 3,
+          "title": "The coasters",
+          "clue": "Three coasters in the stack behind the bar are face down and numbered. Add those three numbers and write the total as a word.",
+          "hint": "Ask for the stack – they will hand it over. The three are not next to each other.",
+          "answer": "nineteen"
+        },
+        {
+          "id": "d4",
+          "step": 4,
+          "title": "The last word",
+          "clue": "Doors one to three gave you a thing, a colour and a number. Say all three to whoever is behind the bar, in that order, and they will give you one word back.",
+          "hint": "They will not give it to you out of order, and they have been told to enjoy that.",
+          "answer": "starling"
+        }
+      ],
+      "run_blocks": [
+        {
+          "id": "b1",
+          "at": "$event_date@19:30",
+          "title": "Doors, drinks, find each other",
+          "place": "Front bar"
+        },
+        {
+          "id": "b2",
+          "at": "$event_date@20:00",
+          "title": "Door one goes live on this page",
+          "place": "Wherever you're standing"
+        },
+        {
+          "id": "b3",
+          "at": "$event_date@21:15",
+          "title": "Hint amnesty – say so and we'll just tell you",
+          "place": "Front bar"
+        },
+        {
+          "id": "b4",
+          "at": "$event_date@22:30",
+          "title": "Last phrase accepted",
+          "place": "Front bar"
+        }
+      ],
+      "solves": [],
+      "questions": [],
+      "spread": [
+        {
+          "id": "sp_snacks",
+          "title": "Something to pick at",
+          "detail": "Crisps, olives, anything that survives a table covered in paper.",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        {
+          "id": "sp_records",
+          "title": "Three records",
+          "detail": "For after the last door opens. No long sides.",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        {
+          "id": "sp_pens",
+          "title": "Pens and scrap paper",
+          "detail": "More than you think. Ciphers eat paper.",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        }
+      ],
+      "memories": []
+    },
+    "local": {
+      "stage_id": "",
+      "answer_draft": ""
+    },
+    "schemas": {
+      "solves": {
+        "fields": {
+          "stage_id": "text",
+          "step": "number",
+          "solver_id": "text",
+          "solver_name": "text",
+          "at": "datetime"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {
+      "my_solve_count": {
+        "from": "array_count_where",
+        "source": "solves",
+        "match_key": "solver_id",
+        "match_value": "$context.caller_id"
+      },
+      "stage_count": {
+        "from": "array_count",
+        "source": "stages"
+      },
+      "all_solved": {
+        "from": "compute",
+        "expression": "$state.my_solve_count >= $state.stage_count"
+      },
+      "stages_ranked": {
+        "from": "row_compute",
+        "source": "stages",
+        "fields": {
+          "rank": "$item.step - $state.my_solve_count",
+          "is_current": "$item.step - 1 == $state.my_solve_count"
+        }
+      },
+      "stages_board": {
+        "from": "array_map_field",
+        "source": "stages_ranked",
+        "field": "rank",
+        "thresholds": [
+          {
+            "gte": 2,
+            "value": "shut"
+          },
+          {
+            "gte": 1,
+            "value": "open"
+          }
+        ],
+        "default": "cracked",
+        "as": "door_state"
+      },
+      "attempt_stage": {
+        "from": "array_find",
+        "source": "stages",
+        "match_key": "id",
+        "match_value": "$local.stage_id"
+      }
+    },
+    "pulse": "$state.headcount in · $state.solves phrases cracked",
+    "agenda": {
+      "source": "run_blocks",
+      "at": "at",
+      "title": "title",
+      "detail": "place"
+    },
+    "on_mount": [
+      "load_solves",
+      "load_questions",
+      "load_memories"
+    ],
+    "actions": {
+      "load_solves": {
+        "type": "collection_query",
+        "collection": "solves",
+        "target": "solves",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "open_stage": {
+        "type": "set_local_fields",
+        "fields": {
+          "stage_id": "$action_payload.id",
+          "answer_draft": ""
+        },
+        "then_navigate": "solve"
+      },
+      "check_answer": {
+        "type": "conditional",
+        "open_to": "everyone",
+        "condition": "$local.answer_draft == $state.attempt_stage.answer",
+        "on_true": [
+          {
+            "type": "collection_upsert",
+            "collection": "solves",
+            "match": {
+              "stage_id": "$local.stage_id",
+              "solver_id": "$context.caller_id"
+            },
+            "value_source": {
+              "stage_id": "$local.stage_id",
+              "step": "$state.attempt_stage.step",
+              "solver_id": "$context.caller_id",
+              "solver_name": "$context.caller_name",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "That's the phrase. The next door is yours.",
+            "tone": "success"
+          },
+          {
+            "type": "update_state",
+            "target": "$local.answer_draft",
+            "value_source": ""
+          },
+          {
+            "type": "navigate",
+            "screen": "home"
+          }
+        ],
+        "on_false": [
+          {
+            "type": "show_toast",
+            "message": "Not it. Read the clue again – or take the hint, it costs nothing.",
+            "tone": "warning"
+          }
+        ]
+      },
+      "log_bonus": {
+        "type": "conditional",
+        "open_to": "everyone",
+        "condition": "$action_payload.won",
+        "on_true": [
+          {
+            "type": "collection_upsert",
+            "collection": "solves",
+            "match": {
+              "stage_id": "bonus",
+              "solver_id": "$context.caller_id"
+            },
+            "value_source": {
+              "stage_id": "bonus",
+              "step": 99,
+              "solver_id": "$context.caller_id",
+              "solver_name": "$context.caller_name",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "The bonus word too. That's the lot.",
+            "tone": "success"
+          }
+        ],
+        "on_false": [
+          {
+            "type": "show_toast",
+            "message": "It beat you. It has beaten most people.",
+            "tone": "info"
+          }
+        ]
+      },
+      "claim_spread": {
+        "type": "array_update",
+        "target": "spread",
+        "match": {
+          "id": "$action_payload",
+          "claimed_by_name": ""
+        },
+        "update_payload": {
+          "claimed_by": "$context.caller_id",
+          "claimed_by_name": "$context.caller_name"
+        },
+        "open_to": "everyone"
+      },
+      "unclaim_spread": {
+        "type": "array_update",
+        "target": "spread",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "update_payload": {
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        "open_to": "everyone",
+        "own_only": true,
+        "own_field": "claimed_by"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Four doors, one night",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the night",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the night…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until door one",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where",
+            "title": "Where it starts",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Meet",
+                    "value": "$state.place_line",
+                    "visible_when": "!$context.is_owner"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "Text",
+                "content": "$context.event.address",
+                "tone": "muted",
+                "size": "sm",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "content": "The street lands here once the hosts have let you in – that gate is the RSVP's, not the puzzle's, and no phrase moves it.",
+                "tone": "muted",
+                "size": "sm",
+                "visible_when": "$context.event.locked"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.place_line",
+                "value": "$state.place_line",
+                "placeholder": "Where everyone gathers…",
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "In for the night?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "In?",
+                "headcount_target": "headcount",
+                "needs": "access",
+                "note_label": "Anything we should know? (only the hosts see it)",
+                "asks": [
+                  {
+                    "key": "first_hunt",
+                    "label": "First one of these?",
+                    "kind": "yes_no"
+                  }
+                ],
+                "empty": "Nobody's answered yet – be the first."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The chain",
+            "title": "The doors",
+            "children": [
+              {
+                "type": "Callout",
+                "icon": "🔓",
+                "title": "What a door actually opens",
+                "content": "A phrase opens the next clue, and the fourth opens the plan for after. That is the whole list. It does not open the address – that one is held by the RSVP, server-side, and it has never heard of the puzzle."
+              },
+              {
+                "type": "StatCluster",
+                "title": "Your night",
+                "stats": [
+                  {
+                    "icon": "key",
+                    "label": "Phrases you've cracked",
+                    "value": "$state.my_solve_count",
+                    "tone": "accent"
+                  },
+                  {
+                    "icon": "lock",
+                    "label": "Doors in the chain",
+                    "value": "$state.stage_count",
+                    "tone": "muted"
+                  },
+                  {
+                    "icon": "users",
+                    "label": "Solvers expected",
+                    "value": "$state.headcount",
+                    "caption": "said they're in",
+                    "tone": "info"
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.stages_board",
+                "iterator": "s",
+                "gap": "snug",
+                "template": {
+                  "type": "Card",
+                  "variant": "outlined",
+                  "children": [
+                    {
+                      "type": "Overline",
+                      "content": "Door $s.step"
+                    },
+                    {
+                      "type": "Heading",
+                      "level": 3,
+                      "content": "$s.title"
+                    },
+                    {
+                      "type": "Match",
+                      "value": "$s.door_state",
+                      "cases": {
+                        "cracked": {
+                          "type": "Badge",
+                          "content": "Opened",
+                          "variant": "solid"
+                        },
+                        "open": {
+                          "type": "Badge",
+                          "content": "Yours to open",
+                          "variant": "soft"
+                        }
+                      },
+                      "default": {
+                        "type": "Badge",
+                        "content": "Still shut",
+                        "variant": "outlined"
+                      }
+                    },
+                    {
+                      "type": "Match",
+                      "value": "$s.door_state",
+                      "cases": {
+                        "shut": {
+                          "type": "Text",
+                          "content": "This one opens when the door before it does.",
+                          "tone": "muted",
+                          "size": "sm"
+                        }
+                      },
+                      "default": {
+                        "type": "Text",
+                        "content": "$s.clue"
+                      }
+                    },
+                    {
+                      "type": "Button",
+                      "label": "Say the phrase",
+                      "action_id": "open_stage",
+                      "action_payload": {
+                        "id": "$s.id"
+                      },
+                      "variant": "primary",
+                      "visible_when": "$s.is_current"
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "key",
+                  "title": "No doors written yet",
+                  "subtitle": "The host writes the chain below and door one appears here."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The last door",
+            "title": "What's behind it",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Behind door four is the plan for after and one more word to guess. It is not the address – if the hosts have let you in, that has been yours since you said yes.",
+                "tone": "muted",
+                "hidden_when": "$state.all_solved"
+              },
+              {
+                "type": "Callout",
+                "icon": "🥂",
+                "title": "You're through",
+                "content": "$state.afterparty_plan",
+                "visible_when": "$state.all_solved"
+              },
+              {
+                "type": "Text",
+                "content": "One more, for the sport of it. Six guesses.",
+                "tone": "muted",
+                "size": "sm",
+                "visible_when": "$state.all_solved"
+              },
+              {
+                "type": "WordGuess",
+                "word": "$state.bonus_word",
+                "max_guesses": 6,
+                "action_id": "log_bonus",
+                "visible_when": "$state.all_solved"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The board",
+            "title": "How far everyone's got",
+            "children": [
+              {
+                "type": "Leaderboard",
+                "source": "$state.solves",
+                "group_by": "solver_name",
+                "sort": "value_desc",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "Nobody through door one yet",
+                  "subtitle": "First phrase in puts a name up here."
+                }
+              },
+              {
+                "type": "Text",
+                "content": "Counts every phrase said, the bonus word included.",
+                "tone": "muted",
+                "size": "sm"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Run of show",
+            "title": "How the night goes",
+            "role": "schedule",
+            "children": [
+              {
+                "type": "Agenda",
+                "data_source": "$state.run_blocks",
+                "date_field": "at",
+                "time_field": "at",
+                "title": "title",
+                "subtitle": "place",
+                "empty": {
+                  "icon": "clock",
+                  "title": "No running order yet",
+                  "subtitle": "Add the beats of the night and they show up here."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The rules",
+            "title": "How a door opens",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.rules_note",
+                "tone": "muted",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.rules_note",
+                "value": "$state.rules_note",
+                "placeholder": "How the doors work…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "role": "updates",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "data_source": "$state.questions",
+                "placeholder": "Ask anything – being stuck is not cheating…",
+                "empty": {
+                  "icon": "help",
+                  "title": "No questions yet",
+                  "subtitle": "Ask and the host answers here for everyone."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Yours to write",
+            "title": "The chain and its phrases",
+            "visible_when": "$context.is_owner",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Tap any cell to rewrite it, and keep the steps numbered 1, 2, 3, 4 – that order is what opens the next door.",
+                "tone": "muted",
+                "size": "sm"
+              },
+              {
+                "type": "Table",
+                "data_source": "$state.stages",
+                "variant": "striped",
+                "columns": [
+                  {
+                    "header": "Door",
+                    "key": "step",
+                    "type": "number"
+                  },
+                  {
+                    "header": "Name",
+                    "key": "title"
+                  },
+                  {
+                    "header": "Clue",
+                    "key": "clue"
+                  },
+                  {
+                    "header": "Hint",
+                    "key": "hint"
+                  },
+                  {
+                    "header": "Phrase",
+                    "key": "answer"
+                  }
+                ]
+              },
+              {
+                "type": "Callout",
+                "icon": "👀",
+                "title": "This hides the table, not the phrases",
+                "content": "The chain travels to every phone that opens this page, answers and all – hiding the table is a courtesy to you, not a lock on them. Cipher Night runs on nobody peeking, the way a quiz night does. The one thing on this page that is genuinely withheld is the address, and the platform does that on the server, for whoever the RSVP hasn't admitted yet."
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.afterparty_plan",
+                "value": "$state.afterparty_plan",
+                "placeholder": "What happens once the last door is open…",
+                "multiline": true
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.bonus_word",
+                "value": "$state.bonus_word",
+                "placeholder": "The bonus word (lower case)"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Bring for the table",
+            "role": "food",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The tab covers a round. The rest of it is us.",
+                "tone": "muted"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.spread",
+                "iterator": "sp",
+                "empty": {
+                  "icon": "inbox",
+                  "title": "Nothing claimed yet",
+                  "subtitle": "Put your name on one."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$sp.title",
+                  "subtitle": "$sp.detail",
+                  "meta": "$sp.claimed_by_name",
+                  "actions": [
+                    {
+                      "icon": "check",
+                      "label": "I'll bring it",
+                      "action_id": "claim_spread",
+                      "action_payload": "$sp.id",
+                      "visible_when": "!$sp.claimed_by"
+                    },
+                    {
+                      "icon": "close",
+                      "label": "Never mind",
+                      "action_id": "unclaim_spread",
+                      "action_payload": "$sp.id",
+                      "own_only": true,
+                      "visible_when": "$sp.claimed_by",
+                      "own_field": "claimed_by"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the night",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Who cracked it",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Every stage, and who got there.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Leaderboard",
+                "source": "$state.solves",
+                "group_by": "solver_name",
+                "sort": "value_desc",
+                "labels": {
+                  "value": "Solved"
+                },
+                "empty": {
+                  "icon": "trophy",
+                  "title": "Nobody has solved one yet",
+                  "subtitle": "The board fills as the stages fall."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The room, the whiteboard, the moment it clicked.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "solve": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Door $state.attempt_stage.step",
+            "title": "$state.attempt_stage.title",
+            "back": true
+          },
+          {
+            "type": "Text",
+            "content": "$state.attempt_stage.clue",
+            "size": "lg"
+          },
+          {
+            "type": "Accordion",
+            "title": "Stuck? Take the hint",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.attempt_stage.hint",
+                "tone": "muted"
+              }
+            ]
+          },
+          {
+            "type": "TextInput",
+            "bind": "$local.answer_draft",
+            "placeholder": "the phrase",
+            "pattern": "^[a-z0-9]+$",
+            "error_message": "One word, lower case, no spaces.",
+            "helper": "One word, lower case. Spelling counts – this is compared letter for letter."
+          },
+          {
+            "type": "Button",
+            "label": "Try it",
+            "action_id": "check_answer",
+            "variant": "primary",
+            "requires": [
+              "$local.answer_draft"
+            ]
+          },
+          {
+            "type": "Text",
+            "content": "Wrong answers cost nothing and nobody is counting them.",
+            "tone": "muted",
+            "size": "sm"
+          }
+        ]
+      }
+    },
+    "claims": {
+      "source": "spread",
+      "item": "title",
+      "holder": "claimed_by_name",
+      "holder_key": "claimed_by"
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "cipher-night",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M0 40 h120 M0 80 h120 M40 0 v120 M80 0 v120\" stroke=\"accent\" stroke-width=\"0.7\" stroke-opacity=\"0.22\" fill=\"none\"/><circle cx=\"40\" cy=\"40\" r=\"2.2\" fill=\"accent2\" fill-opacity=\"0.38\"/><circle cx=\"80\" cy=\"80\" r=\"2.2\" fill=\"accent2\" fill-opacity=\"0.26\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"24\" y=\"40\" width=\"52\" height=\"46\" rx=\"6\" fill=\"accent\" fill-opacity=\"0.28\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.42\"/><path d=\"M34 40 v-10 a16 16 0 0 1 32 0 v10\" stroke=\"ink\" stroke-width=\"3\" stroke-opacity=\"0.4\" fill=\"none\"/><circle cx=\"50\" cy=\"58\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.6\"/><path d=\"M50 62 v12\" stroke=\"accent2\" stroke-width=\"3\" stroke-opacity=\"0.6\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"124\" y=\"40\" width=\"52\" height=\"46\" rx=\"6\" fill=\"accent\" fill-opacity=\"0.28\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.42\"/><path d=\"M134 40 v-10 a16 16 0 0 1 32 0 v10\" stroke=\"ink\" stroke-width=\"3\" stroke-opacity=\"0.4\" fill=\"none\"/><circle cx=\"150\" cy=\"58\" r=\"6\" fill=\"accent2\" fill-opacity=\"0.6\"/><path d=\"M150 62 v12\" stroke=\"accent2\" stroke-width=\"3\" stroke-opacity=\"0.6\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "mimi_ideas": {
+    "cards": [
+      "celebrate",
+      "quiz"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d1": "Bring a pencil"
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 The first clue is waiting – {title} is {how_soon}",
+    "arc.d1": "⏰ Bring a pencil and a clear head – {title} is {how_soon}",
+    "arc.d7": "📅 Sharpen your wits – {title} is {how_soon}.",
+    "arc.wrap": "Clues cracked, heads scratched. Thank you for puzzling through {title} with us",
+    "ask.early": "Will you take on {title}? Tap Going, Maybe or Can't so we know how many solvers to expect.",
+    "ask.halfway": "We'd love another sharp mind – are you coming to {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you be there to crack it?",
+    "ask.vote.early": "We're picking the night for {title} – tap every one you could make.",
+    "ask.vote.halfway": "Still decoding the best night for {title} – add yours so we can settle it.",
+    "ask.vote.last": "Last call to pick the night for {title} – {closes}.",
+    "asks.ask": "A clue for us, for {title} – can you answer “{question}” on the event? It helps us plan.",
+    "guests.ask": "Who's solving with you at {title}? Add their names on the event so they're on the list.",
+    "invite.email.intro": "{host} has a puzzle for you: {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is close – can you let us know if you're solving with us? It helps us plan the night.",
+    "nudge.reminder": "Before the doors open – {commitments}. {when} {details}",
+    "roundup.plan": "The plan for the night: {when} {details} {schedule} {still_to_sort} {rides} Bring your best guesses."
+  },
+  "samples": [
+    "place_line"
+  ]
+}

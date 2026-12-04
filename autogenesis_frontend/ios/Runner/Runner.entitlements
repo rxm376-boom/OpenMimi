@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Sandbox APNs — used by Debug/Profile (development-signed) builds. -->
+	<key>aps-environment</key>
+	<string>development</string>
+	
+	<!-- Sign in with Apple. Must ALSO be enabled on the App ID in the Apple
+	     developer portal — the entitlement alone fails at runtime with
+	     "invalid client" and invalidates existing provisioning profiles, so
+	     regenerate them after enabling it there. -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+
+	<!-- Universal Links Domain Configuration -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:$(MIMI_API_DOMAIN)</string>
+		<string>applinks:$(MIMI_WEB_DOMAIN)</string>
+		<!-- Slug subdomains (<slug>.$(MIMI_WEB_DOMAIN)) — each one IS a page. -->
+		<string>applinks:*.$(MIMI_WEB_DOMAIN)</string>
+	</array>
+</dict>
+</plist>

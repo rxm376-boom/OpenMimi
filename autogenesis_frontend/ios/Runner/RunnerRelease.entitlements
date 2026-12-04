@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Production APNs — used by Release (distribution-signed) builds, i.e.
+	     TestFlight / App Store. -->
+	<key>aps-environment</key>
+	<string>production</string>
+	<!-- Sign in with Apple. MUST be kept in step with Runner.entitlements —
+	     Release builds use THIS file, so an entitlement present only in the
+	     debug one works on device and then fails in TestFlight. Also enable
+	     the capability on the App ID in the developer portal; the entitlement
+	     alone fails at runtime with "invalid client". -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:$(MIMI_API_DOMAIN)</string>
+		<string>applinks:$(MIMI_WEB_DOMAIN)</string>
+		<!-- Slug subdomains (<slug>.$(MIMI_WEB_DOMAIN)) — each one IS a page. -->
+		<string>applinks:*.$(MIMI_WEB_DOMAIN)</string>
+	</array>
+</dict>
+</plist>

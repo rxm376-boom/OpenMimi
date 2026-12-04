@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.image/
+.mimi-private/
+.wrangler-live.json
+__pycache__/
+
+.wrangler-deploy.json

@@ -1,0 +1,1123 @@
+{
+  "ast": {
+    "actions": {
+      "add_to_watchlist": {
+        "steps": [
+          {
+            "conflict_message": "That one's already on the watchlist.",
+            "target": "watchlist",
+            "type": "array_push",
+            "unique_by": "show",
+            "value_source": {
+              "added_at": "$now",
+              "added_by": "$context.caller_name",
+              "genres": "$local.sel_show.genres",
+              "id": "$generate_id",
+              "image": "$local.sel_show.image",
+              "network": "$local.sel_show.network",
+              "show": "$local.sel_show.show",
+              "status": "want",
+              "watched_at": ""
+            }
+          },
+          {
+            "pattern": "light",
+            "type": "trigger_haptic"
+          },
+          {
+            "message": "On the watchlist 📺 – flip it to Tonight to nominate it.",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "finish_pick": {
+        "steps": [
+          {
+            "match_key": "id",
+            "match_value": "$state.tonight_pick.id",
+            "target": "watchlist",
+            "type": "array_update",
+            "update_payload": {
+              "status": "watched",
+              "watched_at": "$now"
+            }
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "message": "Logged to the record. Votes and seats reset by themselves the morning after.",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "load_tv": {
+        "params": {
+          "country": "local"
+        },
+        "target": "tv_schedule",
+        "topic": "tv",
+        "type": "fetch_data"
+      },
+      "load_web": {
+        "params": {
+          "mode": "web"
+        },
+        "target": "web_schedule",
+        "topic": "tv",
+        "type": "fetch_data"
+      },
+      "lock_pick": {
+        "owner_only": true,
+        "steps": [
+          {
+            "target": "tonight_pick",
+            "type": "update_state",
+            "value_source": "$action_payload"
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "message": "Tonight's pick is locked 🍿",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "nominate_from_guide": {
+        "steps": [
+          {
+            "conflict_message": "That one's already on the board.",
+            "target": "watchlist",
+            "type": "array_push",
+            "unique_by": "show",
+            "value_source": {
+              "added_at": "$now",
+              "added_by": "$context.caller_name",
+              "genres": "$local.sel_show.genres",
+              "id": "$generate_id",
+              "image": "$local.sel_show.image",
+              "network": "$local.sel_show.network",
+              "show": "$local.sel_show.show",
+              "status": "tonight",
+              "watched_at": ""
+            }
+          },
+          {
+            "screen": "watchnight",
+            "type": "navigate"
+          },
+          {
+            "message": "Nominated for tonight 🍿",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "open_show": {
+        "steps": [
+          {
+            "target": "$local.sel_show",
+            "type": "update_state",
+            "value_source": "$action_payload"
+          },
+          {
+            "screen": "detail",
+            "type": "navigate"
+          }
+        ],
+        "type": "sequence"
+      },
+      "read_show": {
+        "type": "open_url",
+        "url": "$local.sel_show.url"
+      },
+      "remove_watch": {
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "target": "watchlist",
+        "type": "array_remove"
+      },
+      "set_watch_status": {
+        "field": "status",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "target": "watchlist",
+        "type": "array_set_field",
+        "value": "$action_payload.value"
+      },
+      "unlock_pick": {
+        "owner_only": true,
+        "steps": [
+          {
+            "target": "tonight_pick",
+            "type": "update_state",
+            "value_source": {}
+          },
+          {
+            "message": "Pick unlocked – voting is back on.",
+            "tone": "info",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "vote_tonight": {
+        "steps": [
+          {
+            "match_key": "user_id",
+            "match_value": "$context.caller_id",
+            "target": "votes",
+            "type": "array_upsert",
+            "value_source": {
+              "candidate_id": "$action_payload.id",
+              "show": "$action_payload.show",
+              "user_id": "$context.caller_id",
+              "user_name": "$context.caller_name"
+            }
+          },
+          {
+            "pattern": "light",
+            "type": "trigger_haptic"
+          },
+          {
+            "message": "Vote counted – one per person, change it anytime before the lock.",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "derived_keys": {
+      "candidate_count": {
+        "from": "array_count",
+        "source": "tonight_candidates"
+      },
+      "my_vote": {
+        "field": "user_id",
+        "from": "mine",
+        "source": "votes"
+      },
+      "tonight_candidates": {
+        "from": "array_filter",
+        "match_key": "status",
+        "match_value": "tonight",
+        "source": "watchlist"
+      },
+      "top_picks": {
+        "field": "rating_raw",
+        "from": "array_top_n",
+        "n": 8,
+        "order": "desc",
+        "source": "tv_schedule"
+      }
+    },
+    "epochs": {
+      "state": [
+        "votes",
+        "tonight_pick"
+      ],
+      "on_rollover": "finish_pick",
+      "label": "night"
+    },
+    "initial_screen": "watchnight",
+    "local": {
+      "genre": "all",
+      "sel_show": {}
+    },
+    "on_mount": [
+      "load_tv",
+      "load_web",
+      "load_memories"
+    ],
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "screens": {
+      "detail": {
+        "children": [
+          {
+            "aspect": "16:9",
+            "fit": "cover",
+            "seed": "$local.sel_show.show",
+            "src": "$local.sel_show.image",
+            "type": "Image"
+          },
+          {
+            "align": "center",
+            "children": [
+              {
+                "content": "⭐ $local.sel_show.rating",
+                "type": "Badge",
+                "variant": "solid"
+              },
+              {
+                "content": "$local.sel_show.network",
+                "type": "Badge",
+                "variant": "soft"
+              }
+            ],
+            "direction": "row",
+            "gap": "snug",
+            "type": "Flex",
+            "wrap": true
+          },
+          {
+            "content": "$local.sel_show.show",
+            "level": 1,
+            "type": "Heading"
+          },
+          {
+            "content": "$local.sel_show.code · $local.sel_show.airtime · $local.sel_show.runtime min",
+            "tone": "muted",
+            "type": "Text"
+          },
+          {
+            "content": "$local.sel_show.genres",
+            "size": "sm",
+            "tone": "accent",
+            "type": "Text",
+            "weight": "semibold"
+          },
+          {
+            "spacing": "normal",
+            "type": "Divider"
+          },
+          {
+            "content": "$local.sel_show.summary",
+            "size": "lg",
+            "type": "Text"
+          },
+          {
+            "children": [
+              {
+                "action_id": "nominate_from_guide",
+                "icon": "star",
+                "label": "Nominate for tonight",
+                "type": "Button",
+                "variant": "primary"
+              },
+              {
+                "action_id": "add_to_watchlist",
+                "icon": "plus",
+                "label": "Add to watchlist",
+                "type": "Button",
+                "variant": "secondary"
+              },
+              {
+                "action_id": "read_show",
+                "icon": "external",
+                "label": "Show page",
+                "type": "Button",
+                "variant": "ghost"
+              }
+            ],
+            "direction": "row",
+            "gap": "snug",
+            "type": "Flex",
+            "wrap": true
+          }
+        ],
+        "present": "sheet",
+        "type": "Page"
+      },
+      "watchnight": {
+        "children": [
+          {
+            "background": "accent",
+            "children": [
+              {
+                "align": "center",
+                "children": [
+                  {
+                    "align": "center",
+                    "content": "Watch party",
+                    "tone": "neutral",
+                    "type": "Overline"
+                  },
+                  {
+                    "bind": "$state.event_name",
+                    "placeholder": "Name the night",
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "bind": "$state.pitch",
+                    "multiline": true,
+                    "placeholder": "How the night works…",
+                    "type": "EditInline",
+                    "value": "$state.pitch",
+                    "align": "center"
+                  }
+                ],
+                "direction": "column",
+                "gap": "snug",
+                "type": "Flex"
+              }
+            ],
+            "pad_y": "loose",
+            "type": "Band"
+          },
+          {
+            "type": "NextUp",
+            "title": "Showtime",
+            "show_place": true,
+            "empty": "No night on the calendar yet."
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "content": "Locked in",
+                    "tone": "neutral",
+                    "type": "Overline"
+                  },
+                  {
+                    "content": "$state.tonight_pick.show",
+                    "level": 2,
+                    "type": "Heading"
+                  },
+                  {
+                    "content": "$state.tonight_pick.network · $state.tonight_pick.genres",
+                    "size": "sm",
+                    "type": "Text"
+                  },
+                  {
+                    "children": [
+                      {
+                        "action_id": "finish_pick",
+                        "confirm": "Log it to the record?",
+                        "icon": "check",
+                        "label": "We watched it",
+                        "type": "Button",
+                        "variant": "primary"
+                      },
+                      {
+                        "action_id": "unlock_pick",
+                        "icon": "refresh",
+                        "label": "Unlock",
+                        "show": "$context.is_owner",
+                        "size": "sm",
+                        "type": "Button",
+                        "variant": "ghost"
+                      }
+                    ],
+                    "direction": "row",
+                    "gap": "snug",
+                    "type": "Flex",
+                    "wrap": true
+                  }
+                ],
+                "type": "Card",
+                "variant": "gradient"
+              }
+            ],
+            "eyebrow": "Tonight's pick",
+            "show": "$state.tonight_pick.show",
+            "title": "What we're watching",
+            "type": "Section"
+          },
+          {
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Are you in?",
+                "headcount_target": "headcount",
+                "show_list": true,
+                "empty": "Nobody's saved a seat yet.",
+                "needs": "dietary",
+                "plus_ones": true
+              }
+            ],
+            "eyebrow": "Who's in",
+            "title": "Save your seat",
+            "type": "Section",
+            "role": "people"
+          },
+          {
+            "children": [
+              {
+                "content": "One vote per person – tap 👍 on your pick and change it until the host locks. Nominate from the slate, or flip a watchlist show to Tonight.",
+                "size": "sm",
+                "tone": "muted",
+                "type": "Text"
+              },
+              {
+                "content": "Your vote: $state.my_vote.0.show",
+                "show": "$state.my_vote",
+                "size": "sm",
+                "tone": "accent",
+                "type": "Text",
+                "weight": "semibold"
+              },
+              {
+                "data_source": "$state.tonight_candidates",
+                "empty": {
+                  "icon": "🗳️",
+                  "subtitle": "Nominate something from Tonight's slate, or flip a watchlist show below to Tonight.",
+                  "title": "No candidates yet"
+                },
+                "gap": "snug",
+                "iterator": "c",
+                "template": {
+                  "children": [
+                    {
+                      "align": "center",
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "content": "$c.show",
+                              "type": "Text",
+                              "weight": "bold"
+                            },
+                            {
+                              "content": "$c.network · $c.genres · nominated by $c.added_by",
+                              "size": "sm",
+                              "tone": "muted",
+                              "type": "Text"
+                            }
+                          ],
+                          "direction": "column",
+                          "expanded": true,
+                          "gap": "xtight",
+                          "type": "Flex"
+                        },
+                        {
+                          "action_id": "vote_tonight",
+                          "action_payload": "$c",
+                          "label": "👍 Vote",
+                          "size": "sm",
+                          "type": "Button",
+                          "variant": "secondary"
+                        },
+                        {
+                          "action_id": "lock_pick",
+                          "action_payload": "$c",
+                          "icon": "check",
+                          "label": "Lock it",
+                          "show": "$context.is_owner",
+                          "size": "sm",
+                          "type": "Button",
+                          "variant": "primary"
+                        }
+                      ],
+                      "direction": "row",
+                      "gap": "snug",
+                      "justify": "between",
+                      "type": "Flex",
+                      "wrap": true
+                    }
+                  ],
+                  "type": "Card"
+                },
+                "type": "List"
+              },
+              {
+                "children": [
+                  {
+                    "empty": {
+                      "icon": "🗳️",
+                      "subtitle": "The tally shows up as votes land.",
+                      "title": "No votes yet"
+                    },
+                    "group_by": "show",
+                    "height": 180,
+                    "source": "$state.votes",
+                    "tone": "accent",
+                    "type": "Chart",
+                    "variant": "hbar"
+                  }
+                ],
+                "show": "$state.votes",
+                "type": "Card",
+                "variant": "elevated"
+              }
+            ],
+            "eyebrow": "Up for vote",
+            "hidden_when": "$state.tonight_pick.show",
+            "title": "Tonight's candidates",
+            "type": "Section"
+          },
+          {
+            "children": [
+              {
+                "content": "Everything the group wants to see. Flip a show to Tonight to nominate it.",
+                "size": "sm",
+                "tone": "muted",
+                "type": "Text"
+              },
+              {
+                "data_source": "$state.watchlist",
+                "empty": {
+                  "icon": "video",
+                  "subtitle": "Open any show on Tonight's slate and tap Add to watchlist.",
+                  "title": "Watchlist is empty"
+                },
+                "gap": "snug",
+                "iterator": "w",
+                "template": {
+                  "children": [
+                    {
+                      "align": "center",
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "content": "$w.show",
+                              "type": "Text",
+                              "weight": "semibold"
+                            },
+                            {
+                              "content": "$w.network · $w.genres · added by $w.added_by $w.added_at | relative_time",
+                              "size": "sm",
+                              "tone": "muted",
+                              "type": "Text"
+                            }
+                          ],
+                          "direction": "column",
+                          "expanded": true,
+                          "gap": "xtight",
+                          "type": "Flex"
+                        },
+                        {
+                          "action_id": "set_watch_status",
+                          "action_payload": "$w.id",
+                          "options": [
+                            {
+                              "label": "Someday",
+                              "tone": "neutral",
+                              "value": "want"
+                            },
+                            {
+                              "label": "Tonight",
+                              "tone": "accent",
+                              "value": "tonight"
+                            }
+                          ],
+                          "type": "StatusToggle",
+                          "value": "$w.status"
+                        },
+                        {
+                          "action_id": "remove_watch",
+                          "action_payload": "$w.id",
+                          "confirm": "Remove this show from the watchlist?",
+                          "icon": "trash",
+                          "label": "Remove",
+                          "size": "sm",
+                          "tone": "danger",
+                          "type": "Button",
+                          "variant": "ghost"
+                        }
+                      ],
+                      "direction": "row",
+                      "gap": "snug",
+                      "justify": "between",
+                      "type": "Flex",
+                      "wrap": true
+                    }
+                  ],
+                  "padding": "snug",
+                  "type": "Card",
+                  "variant": "surface"
+                },
+                "type": "List",
+                "where": [
+                  {
+                    "field": "status",
+                    "op": "in",
+                    "value": [
+                      "want",
+                      "tonight"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "eyebrow": "Someday",
+            "title": "The watchlist",
+            "type": "Section"
+          },
+          {
+            "children": [
+              {
+                "items": [
+                  {
+                    "icon": "check",
+                    "label": "Watched",
+                    "source": "$state.watchlist",
+                    "where": {
+                      "status": "watched"
+                    }
+                  },
+                  {
+                    "icon": "list",
+                    "label": "On the list",
+                    "source": "$state.watchlist",
+                    "where": {
+                      "status": "want"
+                    }
+                  },
+                  {
+                    "icon": "🗳️",
+                    "label": "Up for vote",
+                    "value": "$state.candidate_count"
+                  }
+                ],
+                "type": "StatRow"
+              },
+              {
+                "data_source": "$state.watchlist",
+                "empty": {
+                  "icon": "film",
+                  "subtitle": "Lock a pick and tap We watched it – the record starts here.",
+                  "title": "Nothing watched yet"
+                },
+                "gap": "tight",
+                "iterator": "h",
+                "paginate": 10,
+                "sort": {
+                  "by": "watched_at",
+                  "order": "desc"
+                },
+                "template": {
+                  "actions": [
+                    {
+                      "action_id": "remove_watch",
+                      "action_payload": "$h.id",
+                      "confirm": "Remove this from the record?",
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger"
+                    }
+                  ],
+                  "icon": "check_circle",
+                  "subtitle": "$h.network · $h.genres",
+                  "title": "$h.show",
+                  "trailing": "$h.watched_at | relative_time",
+                  "type": "ListRow"
+                },
+                "type": "List",
+                "where": [
+                  {
+                    "field": "status",
+                    "op": "eq",
+                    "value": "watched"
+                  }
+                ]
+              }
+            ],
+            "eyebrow": "The record",
+            "title": "Watched together",
+            "type": "Section"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Tonight on screen",
+            "title": "Tonight's slate",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "The broadcast schedule and today's streaming premieres, live. Tap a show to read up, nominate it, or save it for someday."
+              },
+              {
+                "items": [
+                  {
+                    "icon": "📡",
+                    "label": "On TV tonight",
+                    "source": "$state.tv_schedule"
+                  },
+                  {
+                    "icon": "film",
+                    "label": "Streaming today",
+                    "source": "$state.web_schedule"
+                  },
+                  {
+                    "icon": "🗳️",
+                    "label": "Up for vote",
+                    "value": "$state.candidate_count"
+                  }
+                ],
+                "type": "StatRow"
+              },
+              {
+                "bind": "$local.genre",
+                "options": [
+                  {
+                    "label": "All",
+                    "value": "all"
+                  },
+                  {
+                    "label": "Drama",
+                    "value": "Drama"
+                  },
+                  {
+                    "label": "Comedy",
+                    "value": "Comedy"
+                  },
+                  {
+                    "label": "Reality",
+                    "value": "Reality"
+                  },
+                  {
+                    "label": "Sports",
+                    "value": "Sports"
+                  }
+                ],
+                "type": "SegmentedControl"
+              },
+              {
+                "tabs": [
+                  {
+                    "children": [
+                      {
+                        "data_source": "$state.tv_schedule",
+                        "empty": {
+                          "icon": "video",
+                          "subtitle": "The slate fills in as the schedule loads – try another genre or All.",
+                          "title": "Nothing on yet"
+                        },
+                        "gap": "normal",
+                        "iterator": "s",
+                        "searchable": true,
+                        "template": {
+                          "action_id": "open_show",
+                          "action_payload": "$s",
+                          "eyebrow": "$s.network · $s.airtime",
+                          "image": "$s.image",
+                          "meta": "$s.genres",
+                          "thumb_size": 88,
+                          "title": "$s.show",
+                          "type": "MediaRow"
+                        },
+                        "type": "List",
+                        "where": [
+                          {
+                            "field": "genres",
+                            "op": "contains",
+                            "value": "$local.genre"
+                          }
+                        ]
+                      }
+                    ],
+                    "label": "Tonight on TV"
+                  },
+                  {
+                    "children": [
+                      {
+                        "data_source": "$state.web_schedule",
+                        "empty": {
+                          "icon": "film",
+                          "subtitle": "Streaming drops update through the day – try All.",
+                          "title": "No premieres match"
+                        },
+                        "gap": "normal",
+                        "iterator": "s",
+                        "searchable": true,
+                        "template": {
+                          "action_id": "open_show",
+                          "action_payload": "$s",
+                          "eyebrow": "$s.network",
+                          "image": "$s.image",
+                          "meta": "$s.genres",
+                          "thumb_size": 88,
+                          "title": "$s.show",
+                          "type": "MediaRow"
+                        },
+                        "type": "List",
+                        "where": [
+                          {
+                            "field": "genres",
+                            "op": "contains",
+                            "value": "$local.genre"
+                          }
+                        ]
+                      }
+                    ],
+                    "label": "Streaming today"
+                  },
+                  {
+                    "children": [
+                      {
+                        "data_source": "$state.top_picks",
+                        "empty": {
+                          "icon": "star",
+                          "subtitle": "The night's best-reviewed shows land here.",
+                          "title": "Ratings loading…"
+                        },
+                        "gap": "normal",
+                        "iterator": "s",
+                        "template": {
+                          "action_id": "open_show",
+                          "action_payload": "$s",
+                          "eyebrow": "⭐ $s.rating · $s.network",
+                          "image": "$s.image",
+                          "meta": "$s.airtime · $s.genres",
+                          "thumb_size": 88,
+                          "title": "$s.show",
+                          "type": "MediaRow"
+                        },
+                        "type": "List"
+                      }
+                    ],
+                    "label": "Top rated"
+                  }
+                ],
+                "type": "TabView"
+              }
+            ]
+          }
+        ],
+        "type": "Page"
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "bind": "$state.event_name",
+                    "placeholder": "Name the night",
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The night",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Stat",
+                "label": "We watched",
+                "value": "$state.tonight_pick"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The room, the snacks, whoever fell asleep.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "state": {
+      "event_name": "Thursday watch night",
+      "pitch": "Nominate from tonight's slate or the watchlist, vote once, and the host locks the pick before showtime.",
+      "tonight_pick": {},
+      "tv_schedule": [],
+      "votes": [],
+      "watchlist": [],
+      "web_schedule": [],
+      "headcount": 0,
+      "memories": []
+    },
+    "vibe": "luxe-noir",
+    "theme": {"heading_font": "Playfair Display SC", "body_font": "Inter"},
+    "pulse": "$state.headcount in · $state.votes votes",
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "category": "decision",
+  "description": "The recurring watch night, decided before anyone has to argue. Tonight's broadcast slate and today's streaming premieres come in live, anyone can nominate a show, everyone gets one vote, and the host locks the pick – then it goes on the record of everything you've watched together. RSVP for the nightt, a countdown to showtime, a standing watchlist for someday, and a fresh board every time you gather: the votes, the pick and the RSVPs are declared per round, so 'Start next round' clears them and keeps the history. The next night is the platform's – a countdown, the time and place, one tap for the host to move it – and the morning after each one the pick goes on the record and the votes and seats reset by themselves.",
+  "icon": "🍿",
+  "slug": "tonight-guide",
+  "subject_model": "own_devices",
+  "tags": [
+    "watch party",
+    "movie night",
+    "tv night",
+    "tv",
+    "television",
+    "shows",
+    "streaming",
+    "tonight",
+    "what to watch",
+    "movies",
+    "film",
+    "watch",
+    "premieres",
+    "watchlist",
+    "voting",
+    "vote",
+    "pick",
+    "history",
+    "recurring",
+    "weekly",
+    "series",
+    "binge",
+    "couch"
+  ],
+  "title": "Watch Party",
+  "motif": {
+    "id": "tonight-guide",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M30 20 L33 29 L42 32 L33 35 L30 44 L27 35 L18 32 L27 29 Z\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M90 80 L92 87 L99 89 L92 91 L90 98 L88 91 L81 89 L88 87 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"92\" cy=\"28\" r=\"1.8\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"26\" cy=\"92\" r=\"1.8\" fill=\"accent2\" fill-opacity=\"0.32\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M50 8 L58.8 39.2 L90 48 L58.8 56.8 L50 88 L41.2 56.8 L10 48 L41.2 39.2 Z\" fill=\"accent\" fill-opacity=\"0.7\"/><path d=\"M-6 18 L-2.48 30.48 L10 34 L-2.48 37.52 L-6 50 L-9.52 37.52 L-22 34 L-9.52 30.48 Z\" fill=\"accent2\" fill-opacity=\"0.5\"/><path d=\"M110 42 L114.4 57.6 L130 62 L114.4 66.4 L110 82 L105.6 66.4 L90 62 L105.6 57.6 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"50\" cy=\"48\" r=\"10\" fill=\"ink\" fill-opacity=\"0.18\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M150 8 L158.8 39.2 L190 48 L158.8 56.8 L150 88 L141.2 56.8 L110 48 L141.2 39.2 Z\" fill=\"accent\" fill-opacity=\"0.7\"/><path d=\"M94 18 L97.52 30.48 L110 34 L97.52 37.52 L94 50 L90.48 37.52 L78 34 L90.48 30.48 Z\" fill=\"accent2\" fill-opacity=\"0.5\"/><path d=\"M210 42 L214.4 57.6 L230 62 L214.4 66.4 L210 82 L205.6 66.4 L190 62 L205.6 57.6 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/><circle cx=\"150\" cy=\"48\" r=\"10\" fill=\"ink\" fill-opacity=\"0.18\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "must_watch",
+      "bring_list",
+      "spin_wheel"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d7": "Make your nominations"
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Showtime soon – {title} is {how_soon}",
+    "arc.d1": "⏰ Snacks and nominations – {title} is {how_soon}",
+    "arc.d7": "📅 Start your nominations – {title} is {how_soon}.",
+    "arc.wrap": "Credits rolled, popcorn gone. Thank you for watching with us at {title}",
+    "ask.early": "Joining us on the sofa for {title}? Tap Going, Maybe or Can't so we save you a seat.",
+    "ask.halfway": "Still room on the sofa – are you watching {title} with us?",
+    "ask.last": "Last call for {title} – {closes}. Are you watching with us?",
+    "ask.vote.early": "We're picking a night for {title} – tap the ones you're free.",
+    "ask.vote.halfway": "Still settling the night for {title} – add yours so we can queue it up.",
+    "ask.vote.last": "Last call on watch night for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us pick the show.",
+    "invite.email.intro": "{host} has the remote for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you let us know if you're watching {title} with us? It helps us plan the night.",
+    "roundup.plan": "Watch plan: {when} {details} {schedule} {still_to_sort} {rides} Bring your snack of choice."
+  }
+}

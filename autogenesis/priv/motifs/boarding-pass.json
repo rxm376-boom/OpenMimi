@@ -1,0 +1,75 @@
+{
+  "id": "boarding-pass",
+  "motion": {
+    "effect": "float",
+    "seconds": 34,
+    "count": 3
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "trip",
+      "day_of"
+    ],
+    "keywords": [
+      "flight",
+      "airport",
+      "abroad",
+      "passport",
+      "departure",
+      "gate",
+      "boarding",
+      "layover"
+    ],
+    "language": "geometric"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><rect x=\"14\" y=\"20\" width=\"30\" height=\"16\" rx=\"3\" fill=\"accent\" fill-opacity=\"0.2\"/><line x1=\"34\" y1=\"20\" x2=\"34\" y2=\"36\" stroke=\"surface-alt\" stroke-width=\"1.6\" stroke-dasharray=\"3 3\"/><rect x=\"70\" y=\"58\" width=\"26\" height=\"14\" rx=\"3\" fill=\"accent2\" fill-opacity=\"0.24\"/><line x1=\"88\" y1=\"58\" x2=\"88\" y2=\"72\" stroke=\"surface-alt\" stroke-width=\"1.6\" stroke-dasharray=\"3 3\"/><rect x=\"34\" y=\"88\" width=\"28\" height=\"15\" rx=\"3\" fill=\"ink\" fill-opacity=\"0.1\"/><circle cx=\"104\" cy=\"30\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.22\"/><circle cx=\"16\" cy=\"72\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"rotate(-6 50 50)\"><rect x=\"14\" y=\"32\" width=\"72\" height=\"36\" rx=\"6\" fill=\"accent\" fill-opacity=\"0.85\"/><rect x=\"19\" y=\"37\" width=\"38\" height=\"26\" rx=\"4\" fill=\"surface\"/><line x1=\"63\" y1=\"32\" x2=\"63\" y2=\"68\" stroke=\"surface\" stroke-width=\"2.4\" stroke-dasharray=\"4 4\"/><circle cx=\"63\" cy=\"32\" r=\"3.4\" fill=\"surface\"/><circle cx=\"63\" cy=\"68\" r=\"3.4\" fill=\"surface\"/><line x1=\"25\" y1=\"45\" x2=\"45\" y2=\"45\" stroke=\"ink\" stroke-opacity=\"0.28\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"25\" y1=\"53\" x2=\"38\" y2=\"53\" stroke=\"ink\" stroke-opacity=\"0.2\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"74\" cy=\"50\" r=\"5\" fill=\"accent2\" fill-opacity=\"0.95\"/></g>",
+      "fit": {
+        "x": 11.96,
+        "y": 24.95,
+        "w": 76.08,
+        "h": 50.09
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(150,50) rotate(-6) scale(0.86)\"><rect x=\"-36\" y=\"-18\" width=\"72\" height=\"36\" rx=\"6\" fill=\"accent\" fill-opacity=\"0.85\"/><rect x=\"-31\" y=\"-13\" width=\"38\" height=\"26\" rx=\"4\" fill=\"surface\"/><line x1=\"13\" y1=\"-18\" x2=\"13\" y2=\"18\" stroke=\"surface\" stroke-width=\"2.4\" stroke-dasharray=\"4 4\"/><circle cx=\"13\" cy=\"-18\" r=\"3.4\" fill=\"surface\"/><circle cx=\"13\" cy=\"18\" r=\"3.4\" fill=\"surface\"/><line x1=\"-25\" y1=\"-5\" x2=\"-5\" y2=\"-5\" stroke=\"ink\" stroke-opacity=\"0.28\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"0\" r=\"5\" fill=\"accent2\" fill-opacity=\"0.95\"/></g><rect x=\"76\" y=\"40\" width=\"34\" height=\"20\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.35\"/><rect x=\"196\" y=\"42\" width=\"32\" height=\"19\" rx=\"4\" fill=\"accent\" fill-opacity=\"0.3\"/></g>",
+      "fit": {
+        "x": 76.0,
+        "y": 28.46,
+        "w": 152.0,
+        "h": 43.08
+      }
+    }
+  ]
+}

@@ -1,0 +1,1270 @@
+{
+  "slug": "day-of",
+  "subject_model": "open_guests",
+  "title": "Day Of",
+  "icon": "🎬",
+  "category": "day_of",
+  "description": "The running order for the day itself – a wedding morning, a tournament, a cook-off, a launch. The organizer builds a timed runsheet, the crew claims blocks (\"I've got this\"), and everyone's Day tab shows what's happening now and what's up next, with a thirty-minute heads-up straight to whoever is running it. Live updates reach the whole group in one tap, and when the last block is done the organizer flips the event into recap mode: the countdown steps aside for a shared wall of favorite moments.",
+  "tags": [
+    "day of",
+    "run sheet",
+    "runsheet",
+    "running order",
+    "itinerary",
+    "schedule",
+    "agenda",
+    "program",
+    "timeline",
+    "wedding day",
+    "tournament",
+    "cook-off",
+    "field day",
+    "launch day",
+    "game day",
+    "big day",
+    "event day",
+    "crew",
+    "assignments",
+    "who's doing what",
+    "now next",
+    "recap",
+    "highlights",
+    "wrap up",
+    "moments",
+    "volunteer",
+    "stage schedule"
+  ],
+  "ast": {
+    "vibe": "clean-slate",
+    "theme": {"heading_font": "Sora", "body_font": "Inter"},
+    "state": {
+      "event_name": "The Backyard Cook-Off",
+      "venue_name": "Nana's backyard",
+      "weather": {},
+      "hq_note": "Crew HQ is the folding table by the grill – questions land there.",
+      "day_note": "One day, one running order. Claim a job, watch the board, and when it's a wrap, drop your favorite moment below.",
+      "recap_note": "",
+      "recap_mode": false,
+      "updates": [],
+      "blocks": [],
+      "highlights": [],
+      "memories": []
+    },
+    "local": {
+      "new_time": "",
+      "new_title": "",
+      "new_detail": "",
+      "new_place": "",
+      "update_draft": "",
+      "highlight_text": "",
+      "highlight_emoji": "🔥"
+    },
+    "derived_keys": {
+      "blocks_flagged": {
+        "from": "row_compute",
+        "source": "blocks",
+        "fields": {
+          "is_mine": "$item.run_by == $context.caller_id",
+          "is_claimed": "$item.run_by != ''",
+          "is_open": "$item.run_by == ''"
+        }
+      },
+      "now_list": {
+        "from": "array_filter",
+        "source": "blocks_flagged",
+        "match_key": "status",
+        "match_value": "now"
+      },
+      "now_count": {
+        "from": "array_count",
+        "source": "now_list"
+      },
+      "upcoming_list": {
+        "from": "array_filter",
+        "source": "blocks_flagged",
+        "match_key": "status",
+        "match_value": "upcoming"
+      },
+      "upcoming_sorted": {
+        "from": "array_sort",
+        "source": "upcoming_list",
+        "key": "at",
+        "order": "asc"
+      },
+      "next_block": {
+        "from": "array_first",
+        "source": "upcoming_sorted"
+      },
+      "unclaimed_list": {
+        "from": "array_filter",
+        "source": "blocks_flagged",
+        "match_key": "is_open",
+        "match_value": true
+      },
+      "unclaimed_count": {
+        "from": "array_count",
+        "source": "unclaimed_list"
+      }
+    },
+    "schemas": {
+      "blocks": {
+        "fields": {
+          "at": "datetime",
+          "title": "text",
+          "detail": "text",
+          "place": "text",
+          "status": "text",
+          "run_by": "text",
+          "run_by_name": "text"
+        }
+      },
+      "highlights": {
+        "fields": {
+          "name": "text",
+          "text": "text",
+          "emoji": "text",
+          "at": "datetime"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "triggers": [
+      {
+        "due": {
+          "collection": "blocks",
+          "field": "at",
+          "within_minutes": 30
+        },
+        "do": [
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "⏰ Up in 30 on $state.event_name: $action_payload.title"
+          },
+          {
+            "type": "notify",
+            "to": "$action_payload.run_by",
+            "message": "🙌 You're up in 30 minutes: $action_payload.title"
+          }
+        ]
+      }
+    ],
+    "actions": {
+      "load_blocks": {
+        "type": "collection_query",
+        "collection": "blocks",
+        "target": "blocks",
+        "open_to": "everyone"
+      },
+      "load_highlights": {
+        "type": "collection_query",
+        "collection": "highlights",
+        "target": "highlights",
+        "open_to": "everyone"
+      },
+      "load_weather": {
+        "type": "fetch_data",
+        "topic": "weather",
+        "target": "weather",
+        "params": {
+          "lat": "$context.event.lat",
+          "lon": "$context.event.lon",
+          "name": "$context.event.venue"
+        },
+        "open_to": "everyone"
+      },
+      "add_block": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "blocks",
+            "value_source": {
+              "at": "$local.new_time",
+              "title": "$local.new_title",
+              "detail": "$local.new_detail",
+              "place": "$local.new_place",
+              "status": "upcoming",
+              "run_by": "",
+              "run_by_name": ""
+            },
+            "clear_bind": [
+              "$local.new_time",
+              "$local.new_title",
+              "$local.new_detail",
+              "$local.new_place"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "On the runsheet 📋",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "remove_block": {
+        "type": "collection_delete",
+        "collection": "blocks",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "advance_block": {
+        "type": "collection_update",
+        "collection": "blocks",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "update_payload": {
+          "status": "$action_payload.value"
+        },
+        "host_only": true
+      },
+      "claim_block": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_update",
+            "collection": "blocks",
+            "match": {
+              "id": "$action_payload",
+              "run_by_name": ""
+            },
+            "update_payload": {
+              "run_by": "$context.caller_id",
+              "run_by_name": "$context.caller_name"
+            }
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🙌 $context.caller_name picked up a block on $state.event_name"
+          },
+          {
+            "type": "show_toast",
+            "message": "It's yours – thanks for stepping up! 🙌",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_block": {
+        "type": "collection_update",
+        "collection": "blocks",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "update_payload": {
+          "run_by": "",
+          "run_by_name": ""
+        },
+        "open_to": "everyone",
+        "own_only": true,
+        "own_field": "run_by"
+      },
+      "post_update": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "updates",
+            "clear_bind": "$local.update_draft",
+            "max_length": 50,
+            "value_source": {
+              "id": "$generate_id",
+              "text": "$local.update_draft",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Update posted 📣",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "remove_update": {
+        "type": "array_remove",
+        "target": "updates",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "owner_only": true
+      },
+      "open_recap": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "recap_mode",
+            "value_source": true
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "That's a wrap – the recap wall is open.",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "reopen_day": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "recap_mode",
+            "value_source": false
+          },
+          {
+            "type": "show_toast",
+            "message": "Back to the live runsheet.",
+            "tone": "info"
+          }
+        ],
+        "host_only": true
+      },
+      "add_highlight": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "highlights",
+            "value_source": {
+              "name": "$context.caller_name",
+              "text": "$local.highlight_text",
+              "emoji": "$local.highlight_emoji",
+              "at": "$now"
+            },
+            "clear_bind": "$local.highlight_text"
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "Added to the recap 🎬",
+            "tone": "success"
+          }
+        ]
+      },
+      "open_crew": {
+        "type": "scroll_to",
+        "anchor": "crew"
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "initial_screen": "home",
+    "on_mount": [
+      "load_blocks",
+      "load_highlights",
+      "load_weather",
+      "load_memories"
+    ],
+    "pulse": "$state.now_count running now · $state.unclaimed_count need someone",
+    "agenda": {
+      "source": "blocks",
+      "at": "at",
+      "title": "title",
+      "detail": "place"
+    },
+    "claims": {
+      "source": "blocks",
+      "item": "title",
+      "holder": "run_by_name",
+      "holder_key": "run_by"
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "The running order",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the day",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until go time",
+                    "tone": "neutral",
+                    "hidden_when": "$state.recap_mode",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.day_note",
+                    "bind": "$state.day_note",
+                    "multiline": true,
+                    "placeholder": "A note to everyone…",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run the day",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "action_id": "open_manage",
+            "visible_when": "$context.is_host"
+          },
+          {
+            "type": "Banner",
+            "tone": "success",
+            "icon": "trophy",
+            "title": "That's a wrap",
+            "content": "The day is done – scroll down for the recap and add the moment you'll still be talking about next year.",
+            "show": "$state.recap_mode"
+          },
+          {
+            "type": "Card",
+            "variant": "accent",
+            "show": "$state.now_count",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Happening now",
+                "tone": "neutral"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.now_list",
+                "iterator": "n",
+                "gap": "tight",
+                "empty": {
+                  "icon": "clock",
+                  "title": "Nothing running",
+                  "subtitle": "The next block starts soon."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$n.title",
+                  "subtitle": "$n.place · run by $n.run_by_name",
+                  "meta": "$n.at | date:time"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Card",
+            "variant": "outlined",
+            "show": "$state.next_block",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Up next",
+                "tone": "muted"
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": "snug",
+                "children": [
+                  {
+                    "type": "Flex",
+                    "direction": "column",
+                    "gap": "xtight",
+                    "expanded": true,
+                    "children": [
+                      {
+                        "type": "Text",
+                        "weight": "bold",
+                        "content": "$state.next_block.title"
+                      },
+                      {
+                        "type": "Text",
+                        "size": "sm",
+                        "tone": "muted",
+                        "content": "$state.next_block.place"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Badge",
+                    "content": "$state.next_block.at | date:time",
+                    "variant": "soft",
+                    "tone": "accent"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Outdoors",
+            "title": "Weather at the venue",
+            "visible_when": "$context.event.setting == 'outdoor' || $context.event.setting == 'mixed'",
+            "children": [
+              {
+                "type": "WeatherCard",
+                "data_source": "$state.weather"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Conditions where you're standing right now – check it before you set anything up outside."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Runsheet",
+            "title": "The whole day",
+            "children": [
+              {
+                "type": "StatRow",
+                "items": [
+                  {
+                    "label": "Done",
+                    "source": "$state.blocks",
+                    "where": {
+                      "status": "done"
+                    },
+                    "icon": "check"
+                  },
+                  {
+                    "label": "Blocks",
+                    "source": "$state.blocks",
+                    "icon": "list"
+                  },
+                  {
+                    "label": "Need someone",
+                    "value": "$state.unclaimed_count",
+                    "icon": "users"
+                  }
+                ]
+              },
+              {
+                "type": "Agenda",
+                "data_source": "$state.blocks_flagged",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "date_field": "at",
+                "time_field": "at",
+                "title": "title",
+                "subtitle": "place",
+                "tone": "status",
+                "tone_map": {
+                  "now": "accent",
+                  "upcoming": "info",
+                  "done": "neutral"
+                },
+                "action_id": "open_crew",
+                "empty": {
+                  "icon": "list",
+                  "title": "The runsheet is empty",
+                  "subtitle": "The organizer builds the day's blocks in their host tools."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Tap a block to claim it – who's running what is just below."
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Live updates",
+            "title": "From the organizer",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.updates",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "u",
+                "gap": "snug",
+                "empty": {
+                  "icon": "bell",
+                  "title": "No updates yet",
+                  "subtitle": "Running-late notices and changes land here as the organizer posts them."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "children": [
+                    {
+                      "type": "Text",
+                      "content": "$u.text"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "size": "sm",
+                          "tone": "muted",
+                          "content": "$u.at | relative_time"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Remove",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "show": "$context.is_owner",
+                          "action_id": "remove_update",
+                          "action_payload": "$u.id",
+                          "confirm": "Remove this update?"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "updates"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The recap",
+            "title": "Best moments of the day",
+            "show": "$state.recap_mode",
+            "children": [
+              {
+                "type": "EditInline",
+                "value": "$state.recap_note",
+                "bind": "$state.recap_note",
+                "multiline": true,
+                "placeholder": "The organizer's wrap-up note…"
+              },
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Add yours",
+                    "tone": "muted"
+                  },
+                  {
+                    "type": "TextArea",
+                    "bind": "$local.highlight_text",
+                    "placeholder": "Your favorite moment…",
+                    "rows": 2
+                  },
+                  {
+                    "type": "SegmentedControl",
+                    "bind": "$local.highlight_emoji",
+                    "options": [
+                      "🔥",
+                      "😂",
+                      "🥹",
+                      "🏆",
+                      "🍔"
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add to the recap",
+                    "variant": "primary",
+                    "action_id": "add_highlight",
+                    "requires": [
+                      "$local.highlight_text"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.highlights",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "h",
+                "gap": "snug",
+                "empty": {
+                  "icon": "star",
+                  "title": "No moments yet",
+                  "subtitle": "Be first – what made the day? Add it in the box above."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "children": [
+                    {
+                      "type": "Text",
+                      "content": "$h.emoji $h.text"
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "muted",
+                      "content": "$h.name · $h.at | relative_time"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "memories"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "On the day",
+            "title": "Find the crew",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "When",
+                    "value": "$context.event.when"
+                  }
+                ]
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.venue_name",
+                "bind": "$state.venue_name",
+                "size": "md",
+                "placeholder": "Where everyone gathers…"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.hq_note",
+                "bind": "$state.hq_note",
+                "multiline": true,
+                "placeholder": "Where crew HQ is and who to find…"
+              }
+            ],
+            "role": "people"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The crew",
+            "title": "Who's running what",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "What you're running",
+                "tone": "muted"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.unclaimed_count blocks still need someone – grab one below."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.blocks_flagged",
+                "where": [
+                  {
+                    "field": "is_mine",
+                    "op": "eq",
+                    "value": true
+                  }
+                ],
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "iterator": "m",
+                "gap": "tight",
+                "empty": {
+                  "icon": "star",
+                  "title": "Nothing claimed yet",
+                  "subtitle": "Grab one from Still open below and it shows up here."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$m.at | date:time · $m.title",
+                  "subtitle": "$m.place",
+                  "tone": "accent",
+                  "actions": [
+                    {
+                      "label": "Hand it back",
+                      "action_id": "unclaim_block",
+                      "action_payload": "$m.id",
+                      "own_only": true,
+                      "own_field": "run_by"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Overline",
+                "content": "Blocks that still need someone",
+                "tone": "muted"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.unclaimed_list",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "iterator": "o",
+                "gap": "tight",
+                "empty": {
+                  "icon": "check_circle",
+                  "title": "All covered",
+                  "subtitle": "Every block has a person. Dream team."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$o.at | date:time · $o.title",
+                  "subtitle": "$o.place",
+                  "actions": [
+                    {
+                      "label": "I've got this",
+                      "icon": "check",
+                      "tone": "success",
+                      "action_id": "claim_block",
+                      "action_payload": "$o.id"
+                    }
+                  ]
+                }
+              }
+            ],
+            "anchor": "crew"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the day",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Looking back",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "What got called out on the day.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Timeline",
+                "data_source": "$state.highlights",
+                "title": "name",
+                "subtitle": "text",
+                "time_field": "at"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "And what it looked like.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Organizer tools",
+            "title": "Run the day",
+            "subtitle": "Build the runsheet, move blocks along, post updates, and flip to recap when it's done."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Add a block",
+            "title": "Build the runsheet",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "DatePicker",
+                    "bind": "$local.new_time",
+                    "mode": "datetime",
+                    "minute_interval": 15,
+                    "placeholder": "When it starts"
+                  },
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_title",
+                    "placeholder": "What happens, e.g. Judging round"
+                  },
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_detail",
+                    "placeholder": "One line of detail (optional)"
+                  },
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_place",
+                    "placeholder": "Where, e.g. by the grill (optional)"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add to runsheet",
+                    "icon": "plus",
+                    "variant": "primary",
+                    "action_id": "add_block",
+                    "requires": [
+                      "$local.new_time",
+                      "$local.new_title"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.blocks_flagged",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "iterator": "r",
+                "gap": "tight",
+                "empty": {
+                  "icon": "list",
+                  "title": "Nothing on the runsheet yet",
+                  "subtitle": "Add the first block above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$r.at | date:time · $r.title",
+                  "subtitle": "$r.place",
+                  "actions": [
+                    {
+                      "label": "Remove",
+                      "icon": "trash",
+                      "tone": "danger",
+                      "action_id": "remove_block",
+                      "action_payload": "$r.id",
+                      "confirm": "Remove this block from the runsheet?"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The board",
+            "title": "Move the day along",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Advance a block when it starts and everyone's page follows in real time. Thirty minutes out, you and whoever claimed it both get a nudge."
+              },
+              {
+                "type": "StatusFlow",
+                "data_source": "$state.blocks",
+                "status_field": "status",
+                "stages": [
+                  {
+                    "value": "upcoming",
+                    "label": "Upcoming",
+                    "tone": "info"
+                  },
+                  {
+                    "value": "now",
+                    "label": "Now",
+                    "tone": "accent"
+                  },
+                  {
+                    "value": "done",
+                    "label": "Done",
+                    "tone": "neutral"
+                  }
+                ],
+                "advance_action": "advance_block",
+                "advance_visible_to": "owner",
+                "title_field": "title",
+                "subtitle_field": "place",
+                "empty": {
+                  "icon": "list",
+                  "title": "No blocks yet",
+                  "subtitle": "Add the first block with the form above."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Update everyone",
+            "title": "Post a live update",
+            "children": [
+              {
+                "type": "TextArea",
+                "bind": "$local.update_draft",
+                "placeholder": "e.g. Running 15 late – judging moves to 3:15!",
+                "rows": 2
+              },
+              {
+                "type": "Button",
+                "label": "Post update",
+                "icon": "bell",
+                "variant": "primary",
+                "action_id": "post_update",
+                "requires": [
+                  "$local.update_draft"
+                ]
+              }
+            ],
+            "role": "updates"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Wrap it",
+            "title": "Recap mode",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "When the day's done, flip to recap: the countdown steps aside, the recap wall opens, and everyone is invited to add their favorite moment."
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "wrap": true,
+                "children": [
+                  {
+                    "type": "Button",
+                    "label": "That's a wrap",
+                    "icon": "trophy",
+                    "variant": "primary",
+                    "action_id": "open_recap",
+                    "confirm": "Open the recap wall for everyone?",
+                    "hidden_when": "$state.recap_mode"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Back to live",
+                    "variant": "secondary",
+                    "show": "$state.recap_mode",
+                    "action_id": "reopen_day"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "day-of",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M40 30 L60 30 L140 100 L-40 100 Z\" fill=\"ink\" fill-opacity=\"0.16\"/><path d=\"M50 32 L50 100\" stroke=\"accent\" stroke-width=\"3.5\" stroke-opacity=\"0.75\" stroke-dasharray=\"10 8\" fill=\"none\"/><path d=\"M40 30 L-40 100 M60 30 L140 100\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.45\" fill=\"none\"/><path d=\"M0 30 h100\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.55\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M140 30 L160 30 L240 100 L60 100 Z\" fill=\"ink\" fill-opacity=\"0.16\"/><path d=\"M150 32 L150 100\" stroke=\"accent\" stroke-width=\"3.5\" stroke-opacity=\"0.75\" stroke-dasharray=\"10 8\" fill=\"none\"/><path d=\"M140 30 L60 100 M160 30 L240 100\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.45\" fill=\"none\"/><path d=\"M0 30 h300\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.55\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "map_pick",
+      "questions_box"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d1": "Check the running order"
+  },
+  "mimi_voice": {
+    "arc.commitments": "Your part of the day – {commitments}.",
+    "arc.d0": "🎉 It's go time – {title} is {how_soon}",
+    "arc.d1": "⏰ Final checks on the running order – {title} is {how_soon}",
+    "arc.d7": "📅 Runsheet check – {title} is {how_soon}.",
+    "arc.wrap": "What a day. Thank you for everything you ran at {title}",
+    "ask.early": "Are you with us for {title}? Tap Going, Maybe or Can't so we can staff the running order.",
+    "ask.halfway": "Can you be there for {title}? We're still filling in the running order.",
+    "ask.last": "Last call for {title} – {closes}. Can we count you in?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the day.",
+    "invite.email.intro": "{host} is putting the crew together for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is close – can you let us know if you'll be there? It helps us plan who runs what.",
+    "nudge.reminder": "Thanks for taking a block – {commitments}. {when} {details}",
+    "roundup.plan": "Here's the day: {when} {details} {schedule} {still_to_sort} {rides} See you at go time.",
+    "transport.ask": "Driving on the day? {short} still need a lift to {title} – if you've room, say so on the event."
+  },
+  "samples": [
+    "venue_name"
+  ]
+}

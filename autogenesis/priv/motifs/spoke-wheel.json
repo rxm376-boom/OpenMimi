@@ -1,0 +1,75 @@
+{
+  "id": "spoke-wheel",
+  "motion": {
+    "effect": "float",
+    "seconds": 42,
+    "count": 2
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "series",
+      "day_of",
+      "trip"
+    ],
+    "keywords": [
+      "bike",
+      "bikes",
+      "cycling",
+      "cyclist",
+      "peloton",
+      "bikepacking",
+      "velodrome"
+    ],
+    "language": "geometric"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(26,28)\"><circle cx=\"0\" cy=\"0\" r=\"10\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.28\" stroke-width=\"2\"/><circle cx=\"0\" cy=\"0\" r=\"2.4\" fill=\"accent\" fill-opacity=\"0.3\"/></g><g transform=\"translate(84,64)\"><circle cx=\"0\" cy=\"0\" r=\"8.6\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.28\" stroke-width=\"2\"/><circle cx=\"0\" cy=\"0\" r=\"2.2\" fill=\"accent2\" fill-opacity=\"0.3\"/></g><g transform=\"translate(48,96)\"><circle cx=\"0\" cy=\"0\" r=\"7.4\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.16\" stroke-width=\"1.8\"/></g><line x1=\"0\" y1=\"52\" x2=\"120\" y2=\"48\" stroke=\"ink\" stroke-opacity=\"0.09\" stroke-width=\"1.4\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"translate(50,50)\"><circle cx=\"0\" cy=\"0\" r=\"24\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.9\" stroke-width=\"4.6\"/><g stroke=\"accent\" stroke-opacity=\"0.62\" stroke-width=\"1.5\" stroke-linecap=\"round\"><line x1=\"4.20\" y1=\"0.00\" x2=\"19.66\" y2=\"7.94\"/><line x1=\"3.64\" y1=\"2.10\" x2=\"13.05\" y2=\"16.71\"/><line x1=\"2.10\" y1=\"3.64\" x2=\"2.95\" y2=\"20.99\"/><line x1=\"0.00\" y1=\"4.20\" x2=\"-7.94\" y2=\"19.66\"/><line x1=\"-2.10\" y1=\"3.64\" x2=\"-16.71\" y2=\"13.05\"/><line x1=\"-3.64\" y1=\"2.10\" x2=\"-20.99\" y2=\"2.95\"/><line x1=\"-4.20\" y1=\"0.00\" x2=\"-19.66\" y2=\"-7.94\"/><line x1=\"-3.64\" y1=\"-2.10\" x2=\"-13.05\" y2=\"-16.71\"/><line x1=\"-2.10\" y1=\"-3.64\" x2=\"-2.95\" y2=\"-20.99\"/><line x1=\"-0.00\" y1=\"-4.20\" x2=\"7.94\" y2=\"-19.66\"/><line x1=\"2.10\" y1=\"-3.64\" x2=\"16.71\" y2=\"-13.05\"/><line x1=\"3.64\" y1=\"-2.10\" x2=\"20.99\" y2=\"-2.95\"/></g><circle cx=\"0\" cy=\"0\" r=\"4.6\" fill=\"accent2\" fill-opacity=\"0.95\"/><rect x=\"-1.6\" y=\"-30\" width=\"3.2\" height=\"8\" rx=\"1.4\" fill=\"accent2\" fill-opacity=\"0.95\"/></g>",
+      "fit": {
+        "x": 26.0,
+        "y": 20.0,
+        "w": 48.0,
+        "h": 54.0
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(150,50) scale(0.92)\"><circle cx=\"0\" cy=\"0\" r=\"24\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.9\" stroke-width=\"4.6\"/><g stroke=\"accent\" stroke-opacity=\"0.62\" stroke-width=\"1.5\" stroke-linecap=\"round\"><line x1=\"4.20\" y1=\"0.00\" x2=\"19.66\" y2=\"7.94\"/><line x1=\"3.64\" y1=\"2.10\" x2=\"13.05\" y2=\"16.71\"/><line x1=\"2.10\" y1=\"3.64\" x2=\"2.95\" y2=\"20.99\"/><line x1=\"0.00\" y1=\"4.20\" x2=\"-7.94\" y2=\"19.66\"/><line x1=\"-2.10\" y1=\"3.64\" x2=\"-16.71\" y2=\"13.05\"/><line x1=\"-3.64\" y1=\"2.10\" x2=\"-20.99\" y2=\"2.95\"/><line x1=\"-4.20\" y1=\"0.00\" x2=\"-19.66\" y2=\"-7.94\"/><line x1=\"-3.64\" y1=\"-2.10\" x2=\"-13.05\" y2=\"-16.71\"/><line x1=\"-2.10\" y1=\"-3.64\" x2=\"-2.95\" y2=\"-20.99\"/><line x1=\"-0.00\" y1=\"-4.20\" x2=\"7.94\" y2=\"-19.66\"/><line x1=\"2.10\" y1=\"-3.64\" x2=\"16.71\" y2=\"-13.05\"/><line x1=\"3.64\" y1=\"-2.10\" x2=\"20.99\" y2=\"-2.95\"/></g><circle cx=\"0\" cy=\"0\" r=\"4.6\" fill=\"accent2\" fill-opacity=\"0.95\"/><rect x=\"-1.6\" y=\"-30\" width=\"3.2\" height=\"8\" rx=\"1.4\" fill=\"accent2\" fill-opacity=\"0.95\"/></g><g transform=\"translate(92,54) scale(0.56)\"><circle cx=\"0\" cy=\"0\" r=\"24\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.5\" stroke-width=\"4.6\"/><g stroke=\"accent\" stroke-opacity=\"0.5\" stroke-width=\"1.5\" stroke-linecap=\"round\"><line x1=\"4.20\" y1=\"0.00\" x2=\"19.66\" y2=\"7.94\"/><line x1=\"3.64\" y1=\"2.10\" x2=\"13.05\" y2=\"16.71\"/><line x1=\"2.10\" y1=\"3.64\" x2=\"2.95\" y2=\"20.99\"/><line x1=\"0.00\" y1=\"4.20\" x2=\"-7.94\" y2=\"19.66\"/><line x1=\"-2.10\" y1=\"3.64\" x2=\"-16.71\" y2=\"13.05\"/><line x1=\"-3.64\" y1=\"2.10\" x2=\"-20.99\" y2=\"2.95\"/><line x1=\"-4.20\" y1=\"0.00\" x2=\"-19.66\" y2=\"-7.94\"/><line x1=\"-3.64\" y1=\"-2.10\" x2=\"-13.05\" y2=\"-16.71\"/><line x1=\"-2.10\" y1=\"-3.64\" x2=\"-2.95\" y2=\"-20.99\"/><line x1=\"-0.00\" y1=\"-4.20\" x2=\"7.94\" y2=\"-19.66\"/><line x1=\"2.10\" y1=\"-3.64\" x2=\"16.71\" y2=\"-13.05\"/><line x1=\"3.64\" y1=\"-2.10\" x2=\"20.99\" y2=\"-2.95\"/></g><circle cx=\"0\" cy=\"0\" r=\"4.6\" fill=\"accent\" fill-opacity=\"0.5\"/><rect x=\"-1.6\" y=\"-30\" width=\"3.2\" height=\"8\" rx=\"1.4\" fill=\"accent\" fill-opacity=\"0.5\"/></g><g transform=\"translate(212,54) scale(0.48)\"><circle cx=\"0\" cy=\"0\" r=\"24\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.44\" stroke-width=\"4.6\"/><g stroke=\"accent\" stroke-opacity=\"0.44\" stroke-width=\"1.5\" stroke-linecap=\"round\"><line x1=\"4.20\" y1=\"0.00\" x2=\"19.66\" y2=\"7.94\"/><line x1=\"3.64\" y1=\"2.10\" x2=\"13.05\" y2=\"16.71\"/><line x1=\"2.10\" y1=\"3.64\" x2=\"2.95\" y2=\"20.99\"/><line x1=\"0.00\" y1=\"4.20\" x2=\"-7.94\" y2=\"19.66\"/><line x1=\"-2.10\" y1=\"3.64\" x2=\"-16.71\" y2=\"13.05\"/><line x1=\"-3.64\" y1=\"2.10\" x2=\"-20.99\" y2=\"2.95\"/><line x1=\"-4.20\" y1=\"0.00\" x2=\"-19.66\" y2=\"-7.94\"/><line x1=\"-3.64\" y1=\"-2.10\" x2=\"-13.05\" y2=\"-16.71\"/><line x1=\"-2.10\" y1=\"-3.64\" x2=\"-2.95\" y2=\"-20.99\"/><line x1=\"-0.00\" y1=\"-4.20\" x2=\"7.94\" y2=\"-19.66\"/><line x1=\"2.10\" y1=\"-3.64\" x2=\"16.71\" y2=\"-13.05\"/><line x1=\"3.64\" y1=\"-2.10\" x2=\"20.99\" y2=\"-2.95\"/></g><circle cx=\"0\" cy=\"0\" r=\"4.6\" fill=\"accent2\" fill-opacity=\"0.44\"/><rect x=\"-1.6\" y=\"-30\" width=\"3.2\" height=\"8\" rx=\"1.4\" fill=\"accent2\" fill-opacity=\"0.44\"/></g></g>",
+      "fit": {
+        "x": 78.56,
+        "y": 22.4,
+        "w": 144.96,
+        "h": 49.68
+      }
+    }
+  ]
+}

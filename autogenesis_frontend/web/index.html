@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- EVENT-PAGE-PLAN §1 – THE EVENT'S HEAD. On an event address the edge
+       (nginx SSI, see nginx.conf) stitches in the API's head for that event:
+       the link-preview tags, `window.__mimiEvent` (the address already
+       resolved, and the loading screen's title, day and colours) and the
+       search rule. Everywhere else, and whenever the API is slow, the plain
+       head. Without SSI (flutter run) these are inert comments and the plain
+       lines below simply show. -->
+  <!--# block name="event_head_fallback" --><title>Mimi</title>
+  <meta name="robots" content="noindex"><!--# endblock -->
+  <!--# if expr="$mimi_event" -->
+  <!--# include virtual="/__event_head" stub="event_head_fallback" -->
+  <!--# else -->
+  <title>Mimi</title>
+  <meta name="description" content="Create a custom event page for anything you're planning – and run it together, live.">
+  <!--# endif -->
+
+  <!-- Open the connections the app needs before it asks for them: the API
+       (the event itself), Google's static host (the drawing engine), and
+       Google Fonts (the event's own typefaces). Each saves a DNS lookup and a
+       TLS handshake on a slow network. -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Sign in with Google (web): the google_sign_in_web plugin loads Google's
+       Identity Services SDK itself when it starts (loadWebSdk), so it is NOT
+       also loaded here – a second copy used to download on every event open,
+       competing with the app for the first seconds on a slow network. -->
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Mimi">
+  <!-- ?v=2 cache-busts the old default favicon some browsers aggressively cache,
+       forcing them to re-fetch the Mimi-branded icons. -->
+  <link rel="apple-touch-icon" href="icons/Icon-192.png?v=2">
+
+  <link rel="icon" type="image/png" href="favicon.png?v=2"/>
+  <link rel="shortcut icon" type="image/png" href="favicon.png?v=2"/>
+
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    @font-face {
+      font-family: 'MimiBrand';
+      src: url(data:font/ttf;base64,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) format('truetype');
+      font-weight: 900;
+      font-style: italic;
+      font-display: block;
+    }
+
+    /* Setting the body background prevents a white flash if the app loads slowly */
+    body {
+      background-color: #87CEEB; 
+      margin: 0;
+      overflow: hidden;
+    }
+
+    #splash {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #87CEEB;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease-out; /* Smooth fade-out duration */
+    }
+
+    /* Applied when the app has drawn its first real screen */
+    #splash.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* EVENT-PAGE-PLAN §1 – THE EVENT'S LOADING SCREEN. On an event address
+       the splash wears the event: its accent, its name and its day, under
+       the host's photo when the top of the page is their picture and the
+       event's own drawing otherwise (Sep 25 2026), so a guest
+       arriving from a group chat sees what they were invited to while the
+       app arrives. Filled from window.__mimiEvent.splash below.
+
+       THE BACKDROP (owner, Sep 28 2026), as the app's opening screen draws
+       it (lib/widgets/event_opening.dart): the picture whole at its own
+       shape, the same picture blurred across the screen behind it, and the
+       name, day and place beside it (wide) or under it (a device). A dark
+       picture is dimmed under white words, a light one washed pale under
+       dark words. Nothing moves, and the blur is the picture already
+       downloaded, drawn small on a canvas – no second fetch. */
+    #splash.event {
+      justify-content: center;
+      overflow-y: auto;
+    }
+    #splash .event-bg,
+    #splash .event-wash,
+    #splash .event-body,
+    #splash .event-card { display: none; }
+    #splash.event.pic .event-bg {
+      display: block;
+      position: absolute;
+      top: -60px;
+      left: -60px;
+      width: calc(100% + 120px);
+      height: calc(100% + 120px);
+      filter: blur(40px);
+    }
+    #splash.event.pic .event-wash {
+      display: block;
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+    }
+    #splash.event.pic.light .event-wash { background: rgba(255, 255, 255, 0.5); }
+    #splash.event .event-body {
+      display: flex;
+      position: relative;
+      box-sizing: border-box;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0 40px;
+      margin: auto 0;
+    }
+    #splash.event.pic .event-card {
+      display: block;
+      position: relative;
+      flex: none;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+    #splash .event-pic {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    /* GIPHY's mark is a condition of their free tier wherever their picture
+       shows (Cover.attribution/1), and this screen shows the event's. */
+    #splash .event-giphy {
+      display: none;
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.42);
+      color: #fff;
+      font: 800 9px/1.2 system-ui, sans-serif;
+      letter-spacing: 0.07em;
+    }
+    #splash.event.pic.giphy .event-giphy { display: block; }
+    #splash .event-copy {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 560px;
+      padding: 0 24px;
+      text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    #splash.event.pic .event-copy {
+      text-align: left;
+      padding-top: 28px;
+    }
+    #splash .event-title {
+      font-size: 26px;
+      line-height: 1.12;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+      margin: 0 0 18px;
+    }
+    #splash .event-line {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      line-height: 1.35;
+      font-weight: 500;
+      margin: 0 0 10px;
+    }
+    #splash .event-line.on { display: flex; }
+    #splash.event:not(.pic) .event-line { justify-content: center; }
+    #splash .event-line svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #splash.event .mimi-logo { display: none; }
+    #splash.event .spinner {
+      margin: 28px 0 0;
+      width: 22px;
+      height: 22px;
+      border-width: 2.5px;
+    }
+    #splash.event:not(.pic) .spinner { margin: 28px auto 0; }
+    @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+      #splash.event.pic .event-body {
+        flex-direction: row;
+        justify-content: center;
+        gap: 64px;
+        padding: 48px;
+      }
+      #splash.event.pic .event-card { border-radius: 20px; }
+      #splash.event.pic .event-copy {
+        flex: 0 1 420px;
+        padding: 0;
+      }
+      #splash .event-title { font-size: 32px; }
+      #splash .event-line { font-size: 17px; }
+    }
+
+    .mimi-logo {
+      color: #FFFFFF;
+      font-family: 'MimiBrand', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 80px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0;
+      text-shadow: 0px 4px 16px rgba(0, 0, 0, 0.1); /* Subtle depth behind the text */
+      margin-bottom: 32px;
+    }
+
+    /* Minimalist white loading spinner */
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-top: 4px solid #FFFFFF;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  
+  <div id="splash">
+    <canvas class="event-bg" width="48" height="48"></canvas>
+    <div class="event-wash"></div>
+    <div class="event-body">
+      <div class="event-card">
+        <img class="event-pic" alt="">
+        <span class="event-giphy">POWERED BY GIPHY</span>
+      </div>
+      <div class="event-copy">
+        <h1 class="event-title"></h1>
+        <div class="event-line event-when"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span></span></div>
+        <div class="event-line event-where"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span></span></div>
+      </div>
+    </div>
+    <div class="mimi-logo">Mimi</div>
+    <div class="spinner"></div>
+  </div>
+
+  <script>
+    (function () {
+      var splash = document.getElementById('splash');
+
+      // The event's own loading screen, when the edge sent its facts. Text
+      // goes in as TEXT (never markup), and colours only as colours.
+      var ev = window.__mimiEvent && window.__mimiEvent.splash;
+      if (splash && ev && ev.title) {
+        var hex = /^#[0-9a-fA-F]{3,8}$/;
+        var spin = splash.querySelector('.spinner');
+        splash.classList.add('event');
+        splash.querySelector('.event-copy').appendChild(spin);
+        var setInk = function (c) {
+          splash.style.color = c;
+          spin.style.borderColor = 'rgba(127,127,127,0.35)';
+          spin.style.borderTopColor = c;
+        };
+        if (hex.test(ev.bg || '')) {
+          splash.style.backgroundColor = ev.bg;
+          document.body.style.backgroundColor = ev.bg;
+        }
+        if (hex.test(ev.ink || '')) setInk(ev.ink);
+        splash.querySelector('.event-title').textContent = ev.title;
+        var line = function (sel, text) {
+          if (typeof text !== 'string' || !text) return;
+          var el = splash.querySelector(sel);
+          el.querySelector('span').textContent = text;
+          el.classList.add('on');
+        };
+        line('.event-when', ev.when);
+        line('.event-where', ev.where);
+
+        var card = splash.querySelector('.event-card');
+        var pic = splash.querySelector('.event-pic');
+        var bg = splash.querySelector('.event-bg');
+        var wideQuery = window.matchMedia('(min-width: 760px) and (min-aspect-ratio: 1/1)');
+        var aspect = 2;
+
+        // The picture at its own shape: on a wide window at most seven
+        // tenths of the height (600 at the most) and half the width; on a
+        // device the width less its margins, a little under half the height.
+        // And behind it the same picture again, covering the screen, drawn
+        // on a canvas the size of a thumbnail that the blur spreads out.
+        var size = function () {
+          var W = splash.clientWidth, H = splash.clientHeight, w, h;
+          if (wideQuery.matches) {
+            h = Math.min(H * 0.72, 600); w = h * aspect;
+            if (w > W * 0.52) { w = W * 0.52; h = w / aspect; }
+          } else {
+            w = Math.max(W - 32, 0); h = w / aspect;
+            if (h > H * 0.46) { h = H * 0.46; w = h * aspect; }
+          }
+          card.style.width = Math.floor(w) + 'px';
+          card.style.height = Math.floor(h) + 'px';
+          var iw = pic.naturalWidth, ih = pic.naturalHeight;
+          if (!iw || !ih) return;
+          bg.width = 48;
+          bg.height = Math.max(1, Math.round(48 * (H + 120) / (W + 120)));
+          var s = Math.max(bg.width / iw, bg.height / ih);
+          bg.getContext('2d').drawImage(pic, (bg.width - iw * s) / 2, (bg.height - ih * s) / 2, iw * s, ih * s);
+        };
+
+        // LIGHT OR DARK, by the picture: the mean of an 8x8 shrink of it, as
+        // the app reads it. A picture the page may not read draws dark.
+        var lightness = function () {
+          try {
+            var m = document.createElement('canvas');
+            m.width = 8; m.height = 8;
+            var g = m.getContext('2d');
+            g.imageSmoothingQuality = 'high';
+            g.drawImage(pic, 0, 0, 8, 8);
+            var d = g.getImageData(0, 0, 8, 8).data, sum = 0;
+            for (var i = 0; i < d.length; i += 4) sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+            return sum / 64;
+          } catch (e) {
+            return 0;
+          }
+        };
+        // A drawing's call is its ground's (the server resolved it).
+        var groundLight = function (c) {
+          if (!hex.test(c || '')) return false;
+          var h = c.slice(1);
+          if (h.length < 6) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+          var lin = [0, 2, 4].map(function (k) {
+            var v = parseInt(h.substr(k, 2), 16) / 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+          });
+          return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] >= 0.4;
+        };
+        var show = function (light) {
+          size();
+          if (light) {
+            splash.classList.add('light');
+            setInk('#0B1220');
+          } else {
+            setInk('#FFFFFF');
+          }
+          splash.classList.add('pic');
+          window.addEventListener('resize', size);
+        };
+
+        // THE PHOTO AS THE PAGE DRAWS IT (COVER-PLAN §5): at its point, zoomed
+        // in about it, and tinted in the event's colours – the same matrix the
+        // app and the share card use (the server's cover tint).
+        var dress = function () {
+          var f = ev.focus;
+          if (f && typeof f.x === 'number' && typeof f.y === 'number') {
+            var at = (f.x * 100) + '% ' + (f.y * 100) + '%';
+            pic.style.objectPosition = at;
+            if (typeof f.zoom === 'number' && f.zoom > 1) {
+              pic.style.transformOrigin = at;
+              pic.style.transform = 'scale(' + Math.min(f.zoom, 3) + ')';
+            }
+          }
+          var t = ev.tint;
+          if (!t || typeof t.strength !== 'number' || !hex.test(t.shadow || '') || !hex.test(t.highlight || '')) return;
+          var unit = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); };
+          var sh = unit(t.shadow), hi = unit(t.highlight), k = Math.max(0, Math.min(1, t.strength));
+          var l = [0.2126, 0.7152, 0.0722], m = [];
+          for (var c = 0; c < 3; c++) {
+            for (var i = 0; i < 3; i++) m.push((i === c ? 1 - k : 0) + k * (hi[c] - sh[c]) * l[i]);
+            m.push(0, k * sh[c]);
+          }
+          m.push(0, 0, 0, 1, 0);
+          var ns = 'http://www.w3.org/2000/svg';
+          var svg = document.createElementNS(ns, 'svg');
+          svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+          svg.style.position = 'absolute';
+          var filter = document.createElementNS(ns, 'filter');
+          filter.setAttribute('id', 'mimi-cover-tint');
+          filter.setAttribute('color-interpolation-filters', 'sRGB');
+          var cm = document.createElementNS(ns, 'feColorMatrix');
+          cm.setAttribute('type', 'matrix');
+          cm.setAttribute('values', m.map(function (v) { return v.toFixed(4); }).join(' '));
+          filter.appendChild(cm); svg.appendChild(filter); splash.appendChild(svg);
+          pic.style.filter = 'url(#mimi-cover-tint)';
+          bg.style.filter = 'url(#mimi-cover-tint) blur(40px)';
+        };
+
+        if (typeof ev.image === 'string' && ev.image.indexOf('https://') === 0) {
+          if (typeof ev.aspect === 'number' && ev.aspect > 0) aspect = ev.aspect;
+          dress();
+          var host = ev.image.split('/')[2].toLowerCase();
+          var giphy = host === 'giphy.com' || /\.giphy\.com$/.test(host);
+          if (giphy) splash.classList.add('giphy');
+          // The tone a host's app already read and stored (COVER-PLAN §3)
+          // wins; without one, our own uploads (the API's /files, which
+          // answers this page's origin) and GIPHY let the page read the
+          // pixels, and anything else is shown as it was and drawn dark,
+          // rather than fetched twice.
+          var known = ev.tone === 'light' || ev.tone === 'dark';
+          var readable = !known && (giphy || ev.image.indexOf('/files/') > 0);
+          if (readable) pic.crossOrigin = 'anonymous';
+          pic.onload = function () { show(known ? ev.tone === 'light' : readable && lightness() >= 0.6); };
+          pic.onerror = function () {
+            if (!readable) return;
+            readable = false;
+            pic.removeAttribute('crossorigin');
+            pic.src = ev.image;
+          };
+          pic.src = ev.image;
+        } else if (typeof ev.art === 'string' && ev.art.indexOf('<svg') === 0) {
+          // THE EVENT'S OWN DRAWING (owner, Sep 25 2026) when the top of the
+          // page is not a photo – the same card the home draws. Shown as an
+          // IMAGE from a data address, never as markup, so it can run nothing.
+          aspect = 4 / 3;
+          // On the ground the home card gives it, so the two match.
+          if (hex.test(ev.surface || '')) pic.style.backgroundColor = ev.surface;
+          pic.onload = function () { show(groundLight(ev.surface)); };
+          pic.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ev.art);
+        }
+      }
+
+      // HAND OVER WHEN THE APP HAS SOMETHING TO SHOW, not at its first
+      // frame: that frame is the app's own loading screen (signing in,
+      // finding the event, joining it), and fading to it swapped the event's
+      // name for a spinner. The app says `mimi-page-ready` the first time it
+      // draws a screen that is not a loading screen (page_ready_web.dart).
+      // Should that never come, the splash still goes – it must never stand
+      // between a person and a screen the app is already showing.
+      var gone = false;
+      function hide() {
+        if (gone || !splash) return;
+        gone = true;
+        splash.classList.add('hidden');
+        setTimeout(function () { splash.remove(); }, 600);
+      }
+      window.addEventListener('mimi-page-ready', hide);
+      window.addEventListener('flutter-first-frame', function () {
+        setTimeout(hide, 15000);
+      });
+    })();
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

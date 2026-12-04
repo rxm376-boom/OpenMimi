@@ -1,0 +1,860 @@
+{
+  "slug": "personal-blog",
+  "subject_model": "open_guests",
+  "title": "Trip Journal",
+  "icon": "🧭",
+  "category": "series",
+  "description": "The trip everyone at home gets to follow: a countdown to wheels-up, then a post a day as it happens. Each entry carries a photo, a day label, a place picked from a real map search, and every place you've been lands as a pin on one shared map. Friends and family read along on the link – an emoji reaction, a threaded comment, a note in the guestbook – and the searchable archive keeps the whole run long after you're home.",
+  "tags": [
+    "trip journal",
+    "travel diary",
+    "road trip",
+    "honeymoon",
+    "vacation",
+    "holiday",
+    "gap year",
+    "backpacking",
+    "study abroad",
+    "adventure",
+    "travelogue",
+    "postcards",
+    "photo journal",
+    "daily entries",
+    "map",
+    "pins",
+    "places",
+    "comments",
+    "reactions",
+    "guestbook",
+    "follow along",
+    "family updates",
+    "blog",
+    "posts",
+    "archive"
+  ],
+  "ast": {
+    "vibe": "coastal-air",
+    "theme": {"heading_font": "Caveat Brush", "body_font": "Lora"},
+    "state": {
+      "event_name": "Two Weeks in Portugal",
+      "trip_start": "$today+10d",
+      "trip_blurb": "Lisbon first, then south along the coast until the road runs out. A new entry most days – leave a note in the guestbook so we know you're reading.",
+      "posts": [],
+      "comments": [],
+      "reactions": [],
+      "guestbook": [],
+      "memories": []
+    },
+    "local": {
+      "draft_id": "",
+      "draft_title": "",
+      "draft_day": "",
+      "draft_body": "",
+      "draft_image": "",
+      "draft_place": ""
+    },
+    "schemas": {
+      "posts": {
+        "fields": {
+          "title": "text",
+          "body": "text",
+          "day_label": "text",
+          "image": "image",
+          "place": "text",
+          "label": "text",
+          "lat": "number",
+          "lon": "number",
+          "place_obj": "map",
+          "reactions_enabled": "boolean"
+        }
+      },
+      "comments": {
+        "fields": {
+          "post_id": "text",
+          "parent_id": "text",
+          "name": "text",
+          "body": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_posts": {
+        "type": "collection_query",
+        "collection": "posts",
+        "target": "posts",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "load_comments": {
+        "type": "collection_query",
+        "collection": "comments",
+        "target": "comments",
+        "open_to": "everyone"
+      },
+      "load_reactions": {
+        "type": "collection_query",
+        "collection": "reactions",
+        "target": "reactions",
+        "open_to": "everyone"
+      },
+      "load_guestbook": {
+        "type": "collection_query",
+        "collection": "guestbook",
+        "target": "guestbook",
+        "open_to": "everyone"
+      },
+      "open_entry": {
+        "type": "navigate",
+        "screen": "entry",
+        "params": {
+          "id": "$action_payload"
+        },
+        "open_to": "everyone"
+      },
+      "open_pin": {
+        "type": "navigate",
+        "screen": "entry",
+        "params": {
+          "id": "$action_payload.id"
+        },
+        "open_to": "everyone"
+      },
+      "react_to_post": {
+        "type": "react",
+        "collection": "reactions",
+        "post_id": "$action_payload.post_id",
+        "emoji": "$action_payload.emoji",
+        "open_to": "everyone"
+      },
+      "toggle_reactions": {
+        "type": "collection_toggle_field",
+        "collection": "posts",
+        "match_value": "$action_payload.post_id",
+        "field": "reactions_enabled",
+        "owner_only": true
+      },
+      "add_comment": {
+        "type": "collection_insert",
+        "collection": "comments",
+        "value_source": {
+          "post_id": "$action_payload.post_id",
+          "parent_id": "$action_payload.parent_id",
+          "name": "$context.caller_name",
+          "body": "$action_payload.body"
+        },
+        "open_to": "everyone"
+      },
+      "delete_comment": {
+        "type": "collection_delete",
+        "collection": "comments",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true,
+        "open_to": "everyone"
+      },
+      "new_entry": {
+        "type": "set_local_fields",
+        "then_navigate": "compose",
+        "fields": {
+          "draft_id": "",
+          "draft_title": "",
+          "draft_day": "",
+          "draft_body": "",
+          "draft_image": "",
+          "draft_place": ""
+        }
+      },
+      "edit_entry": {
+        "type": "set_local_fields",
+        "then_navigate": "compose",
+        "fields": {
+          "draft_id": "$action_payload.id",
+          "draft_title": "$action_payload.title",
+          "draft_day": "$action_payload.day_label",
+          "draft_body": "$action_payload.body",
+          "draft_image": "$action_payload.image",
+          "draft_place": "$action_payload.place_obj"
+        }
+      },
+      "save_entry": {
+        "type": "sequence",
+        "owner_only": true,
+        "steps": [
+          {
+            "type": "collection_upsert",
+            "collection": "posts",
+            "match_key": "id",
+            "match_value": "$local.draft_id",
+            "value_source": {
+              "title": "$local.draft_title",
+              "day_label": "$local.draft_day",
+              "body": "$local.draft_body",
+              "image": "$local.draft_image",
+              "place": "$local.draft_place.formatted",
+              "label": "$local.draft_place.name",
+              "lat": "$local.draft_place.lat",
+              "lon": "$local.draft_place.lon",
+              "place_obj": "$local.draft_place",
+              "reactions_enabled": true
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Entry posted – everyone following can read it now.",
+            "tone": "success"
+          },
+          {
+            "type": "navigate",
+            "screen": "home"
+          }
+        ]
+      },
+      "delete_entry": {
+        "type": "sequence",
+        "owner_only": true,
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "posts",
+            "match_key": "id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "show_toast",
+            "message": "Entry removed.",
+            "tone": "info"
+          },
+          {
+            "type": "navigate",
+            "screen": "home"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "on_mount": [
+      "load_posts",
+      "load_comments",
+      "load_reactions",
+      "load_guestbook",
+      "load_memories"
+    ],
+    "initial_screen": "home",
+    "pulse": "$state.posts entries · $state.guestbook notes from home",
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Trip journal",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the trip",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$state.trip_start | date:long",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$state.trip_start",
+                    "label": "until wheels up",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.trip_blurb",
+                    "bind": "$state.trip_blurb",
+                    "multiline": true,
+                    "placeholder": "What this trip is…",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "Entries",
+                "source": "$state.posts",
+                "caption": "days written up",
+                "icon": "journal"
+              },
+              {
+                "label": "Reactions",
+                "source": "$state.reactions",
+                "caption": "from everyone reading",
+                "icon": "heart"
+              },
+              {
+                "label": "Notes",
+                "source": "$state.guestbook",
+                "caption": "in the guestbook",
+                "icon": "mail"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Everywhere we went",
+            "title": "The map so far",
+            "visible_when": "$state.posts",
+            "children": [
+              {
+                "type": "Map",
+                "markers": "$state.posts",
+                "action_id": "open_pin",
+                "height": 300
+              }
+            ],
+            "role": "location"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The journal",
+            "title": "Latest entries",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.posts",
+                "iterator": "p",
+                "gap": "normal",
+                "sort": {
+                  "by": "created_at",
+                  "order": "desc"
+                },
+                "paginate": 6,
+                "empty": {
+                  "icon": "journal",
+                  "title": "No entries yet",
+                  "subtitle": "Tap New entry, bottom right, to post the first day."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "elevated",
+                  "padding": "snug",
+                  "action_id": "open_entry",
+                  "action_payload": "$p.id",
+                  "children": [
+                    {
+                      "type": "Image",
+                      "src": "$p.image",
+                      "alt": "$p.title",
+                      "fit": "cover",
+                      "aspect": "16:9"
+                    },
+                    {
+                      "type": "Overline",
+                      "content": "$p.day_label",
+                      "tone": "accent"
+                    },
+                    {
+                      "type": "Heading",
+                      "level": 3,
+                      "content": "$p.title"
+                    },
+                    {
+                      "type": "Text",
+                      "content": "$p.place",
+                      "tone": "muted",
+                      "size": "sm"
+                    },
+                    {
+                      "type": "Text",
+                      "content": "$p.created_at | relative_time",
+                      "tone": "muted",
+                      "size": "xs"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "memories"
+          },
+          {
+            "type": "Fab",
+            "icon": "plus",
+            "label": "New entry",
+            "action_id": "new_entry",
+            "visible_when": "$context.is_owner"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Browse",
+            "title": "All entries",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Search the whole trip by place, day or a word you remember."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.posts",
+                "iterator": "p",
+                "gap": "snug",
+                "searchable": true,
+                "paginate": 10,
+                "sort": {
+                  "by": "created_at",
+                  "order": "desc"
+                },
+                "empty": {
+                  "icon": "search",
+                  "title": "Nothing to search yet",
+                  "subtitle": "Entries land here as they're posted – the owner starts one with New entry above."
+                },
+                "template": {
+                  "type": "MediaRow",
+                  "image": "$p.image",
+                  "eyebrow": "$p.day_label",
+                  "title": "$p.title",
+                  "meta": "$p.place",
+                  "action_id": "open_entry",
+                  "action_payload": "$p.id"
+                }
+              }
+            ],
+            "role": "memories"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "From home",
+            "title": "Guestbook",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Sign in from wherever you're reading – every note shows up for the whole trip."
+              },
+              {
+                "type": "Guestbook",
+                "collection": "guestbook",
+                "title": "Notes from home",
+                "placeholder": "Say hi, or tell us where to eat…",
+                "empty": {
+                  "icon": "mail",
+                  "title": "No notes yet",
+                  "subtitle": "Be the first to sign the box above."
+                }
+              },
+              {
+                "type": "Callout",
+                "tone": "accent",
+                "icon": "heart",
+                "title": "Reading along?",
+                "content": "React and comment on any entry too – the journal is open to anyone with the link."
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the trip",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Everyone else’s pictures",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Whatever the rest of you caught.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "entry": {
+        "type": "Page",
+        "present": "sheet",
+        "layout": "single",
+        "children": [
+          {
+            "type": "List",
+            "data_source": "$state.posts",
+            "iterator": "p",
+            "gap": "normal",
+            "where": [
+              {
+                "field": "id",
+                "op": "eq",
+                "value": "$local.__screen_params__.id"
+              }
+            ],
+            "empty": {
+              "icon": "journal",
+              "title": "That entry is gone",
+              "subtitle": "It may have been removed – head back to the journal for the rest."
+            },
+            "template": {
+              "type": "Flex",
+              "direction": "column",
+              "gap": "normal",
+              "children": [
+                {
+                  "type": "Overline",
+                  "content": "$p.day_label",
+                  "tone": "accent"
+                },
+                {
+                  "type": "Heading",
+                  "level": 1,
+                  "display": true,
+                  "content": "$p.title"
+                },
+                {
+                  "type": "Text",
+                  "content": "$p.place",
+                  "tone": "muted",
+                  "size": "sm"
+                },
+                {
+                  "type": "Text",
+                  "content": "$p.created_at | date:long",
+                  "tone": "muted",
+                  "size": "sm"
+                },
+                {
+                  "type": "Image",
+                  "src": "$p.image",
+                  "alt": "$p.title",
+                  "fit": "cover"
+                },
+                {
+                  "type": "Markdown",
+                  "content": "$p.body"
+                },
+                {
+                  "type": "ReactionBar",
+                  "set": [
+                    "❤️",
+                    "🔥",
+                    "😂",
+                    "😮",
+                    "👏"
+                  ],
+                  "data_source": "$state.reactions",
+                  "post_id": "$p.id",
+                  "action_id": "react_to_post",
+                  "reactions_enabled": "$p.reactions_enabled",
+                  "toggle_action": "toggle_reactions"
+                },
+                {
+                  "type": "Flex",
+                  "direction": "row",
+                  "gap": "snug",
+                  "wrap": true,
+                  "visible_when": "$context.is_owner",
+                  "children": [
+                    {
+                      "type": "Button",
+                      "label": "Edit entry",
+                      "icon": "edit",
+                      "variant": "outlined",
+                      "size": "sm",
+                      "action_id": "edit_entry",
+                      "action_payload": "$p"
+                    },
+                    {
+                      "type": "Button",
+                      "label": "Delete entry",
+                      "icon": "trash",
+                      "variant": "ghost",
+                      "tone": "danger",
+                      "size": "sm",
+                      "action_id": "delete_entry",
+                      "action_payload": "$p.id",
+                      "confirm": {
+                        "title": "Delete this entry?",
+                        "message": "It disappears for everyone reading along.",
+                        "confirm_label": "Delete"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Say something",
+            "title": "Comments",
+            "children": [
+              {
+                "type": "CommentThread",
+                "data_source": "$state.comments",
+                "post_id": "$local.__screen_params__.id",
+                "action_id": "add_comment",
+                "delete_action": "delete_comment",
+                "placeholder": "Leave a comment for the road…"
+              }
+            ],
+            "role": "updates"
+          }
+        ]
+      },
+      "compose": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "New from the road",
+            "title": "Write an entry",
+            "subtitle": "A day label, a photo, where you were, and what happened."
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "children": [
+              {
+                "type": "TextInput",
+                "bind": "$local.draft_day",
+                "placeholder": "Day label – \"Day 3 · Lisbon\"",
+                "required": true
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.draft_title",
+                "placeholder": "Title for the day",
+                "required": true
+              },
+              {
+                "type": "TextArea",
+                "bind": "$local.draft_body",
+                "rows": 8,
+                "placeholder": "How the day went… (Markdown works: **bold**, ## headings, - lists)"
+              },
+              {
+                "type": "FileInput",
+                "bind": "$local.draft_image",
+                "accept": "image",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Text",
+                "content": "Where were you?",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "PlaceInput",
+                "bind": "$local.draft_place",
+                "placeholder": "Search a town, beach or bar…"
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "wrap": true,
+                "children": [
+                  {
+                    "type": "Button",
+                    "label": "Post entry",
+                    "variant": "primary",
+                    "action_id": "save_entry",
+                    "requires": [
+                      "$local.draft_day",
+                      "$local.draft_title",
+                      "$local.draft_body"
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Cancel",
+                    "variant": "ghost",
+                    "navigate_to": "home"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "personal-blog",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M0 40 Q30 24 60 40 T120 40\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.4\"/><path d=\"M0 80 Q30 64 60 80 T120 80\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.34\"/><path d=\"M0 110 Q30 94 60 110 T120 110\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.16\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M50 30 Q20 18 -12 26 L-12 74 Q20 66 50 78 Z\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M50 30 Q80 18 112 26 L112 74 Q80 66 50 78 Z\" fill=\"accent2\" fill-opacity=\"0.42\"/><path d=\"M50 30 v48\" stroke=\"ink\" stroke-width=\"2\" stroke-opacity=\"0.3\" fill=\"none\"/><path d=\"M0 42 h34 M66 42 h34\" stroke=\"ink\" stroke-width=\"1.5\" stroke-opacity=\"0.18\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M150 30 Q120 18 88 26 L88 74 Q120 66 150 78 Z\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M150 30 Q180 18 212 26 L212 74 Q180 66 150 78 Z\" fill=\"accent2\" fill-opacity=\"0.42\"/><path d=\"M150 30 v48\" stroke=\"ink\" stroke-width=\"2\" stroke-opacity=\"0.3\" fill=\"none\"/><path d=\"M100 42 h34 M166 42 h34\" stroke=\"ink\" stroke-width=\"1.5\" stroke-opacity=\"0.18\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "notify_someone",
+      "must_watch",
+      "song_of_the_moment"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Wheels up – {title} is {how_soon}",
+    "arc.d1": "⏰ Passports out – {title} is {how_soon}",
+    "arc.d7": "📅 Bags half packed – {title} is {how_soon}.",
+    "arc.wrap": "Home again. Thank you for following {title}",
+    "asks.ask": "Quick one from the road, for {title} – can you answer “{question}” on the event?",
+    "invite.email.intro": "{host} is taking you along on {title} – {date_and_time} {place}. No account needed – tap below to follow along.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} share {event} with everyone at home."
+  }
+}

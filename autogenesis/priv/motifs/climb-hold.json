@@ -1,0 +1,76 @@
+{
+  "id": "climb-hold",
+  "motion": {
+    "effect": "float",
+    "seconds": 34,
+    "count": 3
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "series",
+      "day_of",
+      "trip"
+    ],
+    "keywords": [
+      "climbing",
+      "bouldering",
+      "belay",
+      "crag",
+      "top rope",
+      "abseil",
+      "climbing wall",
+      "harness"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(24,26)\"><rect x=\"-4\" y=\"-8\" width=\"8\" height=\"16\" rx=\"4\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.28\" stroke-width=\"2\"/></g><g transform=\"translate(84,62)\"><rect x=\"-3.6\" y=\"-7\" width=\"7.2\" height=\"14\" rx=\"3.6\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.28\" stroke-width=\"1.9\"/></g><g transform=\"translate(46,94)\"><rect x=\"-3.4\" y=\"-6\" width=\"6.8\" height=\"12\" rx=\"3.4\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.14\" stroke-width=\"1.8\"/></g><circle cx=\"104\" cy=\"22\" r=\"2.8\" fill=\"accent\" fill-opacity=\"0.22\"/><circle cx=\"12\" cy=\"68\" r=\"2.6\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"translate(50,50)\"><g transform=\"translate(11,3) rotate(16)\"><rect x=\"-10\" y=\"-19\" width=\"20\" height=\"38\" rx=\"10\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.9\" stroke-width=\"4.6\"/><rect x=\"7.4\" y=\"-9\" width=\"4.4\" height=\"19\" rx=\"2.2\" fill=\"accent2\" fill-opacity=\"0.9\"/></g><g transform=\"translate(-8,-2) rotate(-11)\"><rect x=\"-13\" y=\"-24\" width=\"26\" height=\"48\" rx=\"13\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.9\" stroke-width=\"6\"/><rect x=\"9.4\" y=\"-12\" width=\"5.6\" height=\"24\" rx=\"2.8\" fill=\"accent\" fill-opacity=\"0.9\"/><circle cx=\"0\" cy=\"-19\" r=\"3.4\" fill=\"accent2\" fill-opacity=\"0.95\"/></g></g>",
+      "fit": {
+        "x": 24.66,
+        "y": 21.58,
+        "w": 52.92,
+        "h": 52.94
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g opacity=\"0.45\"><g transform=\"translate(92,52) scale(0.56)\"><g transform=\"translate(11,3) rotate(16)\"><rect x=\"-10\" y=\"-19\" width=\"20\" height=\"38\" rx=\"10\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.9\" stroke-width=\"4.6\"/><rect x=\"7.4\" y=\"-9\" width=\"4.4\" height=\"19\" rx=\"2.2\" fill=\"accent\" fill-opacity=\"0.9\"/></g><g transform=\"translate(-8,-2) rotate(-11)\"><rect x=\"-13\" y=\"-24\" width=\"26\" height=\"48\" rx=\"13\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.9\" stroke-width=\"6\"/><rect x=\"9.4\" y=\"-12\" width=\"5.6\" height=\"24\" rx=\"2.8\" fill=\"accent2\" fill-opacity=\"0.9\"/><circle cx=\"0\" cy=\"-19\" r=\"3.4\" fill=\"accent\" fill-opacity=\"0.95\"/></g></g></g><g opacity=\"0.4\"><g transform=\"translate(212,52) scale(0.48)\"><g transform=\"translate(11,3) rotate(16)\"><rect x=\"-10\" y=\"-19\" width=\"20\" height=\"38\" rx=\"10\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.9\" stroke-width=\"4.6\"/><rect x=\"7.4\" y=\"-9\" width=\"4.4\" height=\"19\" rx=\"2.2\" fill=\"accent2\" fill-opacity=\"0.9\"/></g><g transform=\"translate(-8,-2) rotate(-11)\"><rect x=\"-13\" y=\"-24\" width=\"26\" height=\"48\" rx=\"13\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.9\" stroke-width=\"6\"/><rect x=\"9.4\" y=\"-12\" width=\"5.6\" height=\"24\" rx=\"2.8\" fill=\"accent\" fill-opacity=\"0.9\"/><circle cx=\"0\" cy=\"-19\" r=\"3.4\" fill=\"accent2\" fill-opacity=\"0.95\"/></g></g></g><g transform=\"translate(150,50) scale(1.0)\"><g transform=\"translate(11,3) rotate(16)\"><rect x=\"-10\" y=\"-19\" width=\"20\" height=\"38\" rx=\"10\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.9\" stroke-width=\"4.6\"/><rect x=\"7.4\" y=\"-9\" width=\"4.4\" height=\"19\" rx=\"2.2\" fill=\"accent2\" fill-opacity=\"0.9\"/></g><g transform=\"translate(-8,-2) rotate(-11)\"><rect x=\"-13\" y=\"-24\" width=\"26\" height=\"48\" rx=\"13\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.9\" stroke-width=\"6\"/><rect x=\"9.4\" y=\"-12\" width=\"5.6\" height=\"24\" rx=\"2.8\" fill=\"accent\" fill-opacity=\"0.9\"/><circle cx=\"0\" cy=\"-19\" r=\"3.4\" fill=\"accent2\" fill-opacity=\"0.95\"/></g></g></g>",
+      "fit": {
+        "x": 77.81,
+        "y": 21.58,
+        "w": 147.43,
+        "h": 52.94
+      }
+    }
+  ]
+}

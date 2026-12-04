@@ -1,0 +1,1051 @@
+{
+  "slug": "trail-race",
+  "title": "Trail Race",
+  "icon": "🏃",
+  "category": "day_of",
+  "subject_model": "open_guests",
+  "description": "A small race on real ground – a trail 10K, a fell run, a muddy five miler. Everyone racing signs the waiver before they start, so the document sits on the page, the signature is drawn on the phone, and the fact that someone agreed rides on their RSVP where the organiser can see who is still missing and chase them. The running order, the marshal posts, what to carry, and where the gate is.",
+  "tags": [
+    "trail race",
+    "fun run",
+    "10k",
+    "fell run",
+    "waiver",
+    "liability waiver",
+    "release form",
+    "sign a waiver",
+    "signature",
+    "race day",
+    "wave start",
+    "marshals",
+    "running",
+    "start line",
+    "registration",
+    "safety briefing",
+    "emergency contact"
+  ],
+  "motif_variant": "subject",
+  "ast": {
+    "vibe": "forest-lodge",
+    "theme": {"heading_font": "Saira Condensed", "body_font": "Roboto"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "Ridge Trail 10K",
+      "pitch": "Ten kilometres of trail, one honest climb, something hot at the finish.",
+      "start_line": "The trailhead car park – open from 07:15",
+      "kit_note": "Trail shoes, a jacket if the sky looks like it means it, and 500ml of water you carry yourself. Numbers and pins are at registration. Dogs on a short lead, please – the trail is shared.",
+      "waiver_url": "",
+      "waiver_version": "2026 season",
+      "waiver_summary": "Trail running has real risk in it – roots, rocks, weather that turns while you are out in it. The waiver says you know that, that you are fit to run the distance, and that you will do what a marshal tells you. It takes a minute to read and you only sign it once.",
+      "waves": [
+        {
+          "id": "w1",
+          "at": "$event_date@07:15",
+          "title": "Registration opens",
+          "detail": "At the start – numbers, pins, last-minute waivers"
+        },
+        {
+          "id": "w2",
+          "at": "$event_date@08:15",
+          "title": "Safety briefing",
+          "detail": "By the gate. Everyone, no exceptions."
+        },
+        {
+          "id": "w3",
+          "at": "$event_date@08:30",
+          "title": "Wave A away",
+          "detail": "Under 50 minutes"
+        },
+        {
+          "id": "w4",
+          "at": "$event_date@08:40",
+          "title": "Wave B away",
+          "detail": "50 to 70 minutes"
+        },
+        {
+          "id": "w5",
+          "at": "$event_date@08:50",
+          "title": "Wave C away",
+          "detail": "Over 70 minutes, and anyone walking it"
+        },
+        {
+          "id": "w6",
+          "at": "$event_date@10:30",
+          "title": "Food and awards",
+          "detail": "At the finish"
+        }
+      ],
+      "posts": [
+        {
+          "id": "p1",
+          "title": "Registration desk",
+          "where": "At the start, from 07:00",
+          "needed": 3
+        },
+        {
+          "id": "p2",
+          "title": "Road crossing",
+          "where": "1.5 km – hold the traffic, wave runners over",
+          "needed": 2
+        },
+        {
+          "id": "p3",
+          "title": "Top of the climb",
+          "where": "4 km – the high point, water and a cheer",
+          "needed": 2
+        },
+        {
+          "id": "p4",
+          "title": "Finish funnel",
+          "where": "At the finish line",
+          "needed": 4
+        }
+      ],
+      "signatures": [],
+      "marshals": [],
+      "headcount": 0,
+      "memories": [],
+      "finishes": []
+    },
+    "local": {
+      "waiver_file": "",
+      "signer_name": "",
+      "signature": "",
+      "agreed": false
+    },
+    "schemas": {
+      "signatures": {
+        "fields": {
+          "user_id": "text",
+          "name": "text",
+          "signature": "image",
+          "signed_at": "datetime",
+          "waiver_version": "text"
+        },
+        "names": [
+          "name",
+          "signature"
+        ]
+      },
+      "marshals": {
+        "fields": {
+          "post_id": "text",
+          "name": "text",
+          "user_id": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      },
+      "finishes": {
+        "fields": {
+          "name": "text",
+          "wave": "text",
+          "time": "text"
+        }
+      }
+    },
+    "derived_keys": {
+      "my_signed_at": {
+        "from": "array_find",
+        "source": "signatures",
+        "match_key": "user_id",
+        "match_value": "$context.caller_id",
+        "field": "signed_at",
+        "default": ""
+      }
+    },
+    "pulse": "$state.headcount running · $state.signatures signed",
+    "agenda": {
+      "source": "waves",
+      "at": "at",
+      "title": "title",
+      "detail": "detail"
+    },
+    "claims": {
+      "source": "posts",
+      "item": "title",
+      "needed": "needed",
+      "via": {
+        "source": "marshals",
+        "key": "post_id",
+        "who": "name",
+        "who_key": "user_id"
+      }
+    },
+    "on_mount": [
+      "load_signatures",
+      "load_marshals",
+      "load_memories",
+      "load_finishes"
+    ],
+    "actions": {
+      "load_signatures": {
+        "type": "collection_query",
+        "collection": "signatures",
+        "target": "signatures",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "load_marshals": {
+        "type": "collection_query",
+        "collection": "marshals",
+        "target": "marshals",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "sign_waiver": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_upsert",
+            "collection": "signatures",
+            "match_key": "user_id",
+            "match_value": "$context.caller_id",
+            "value_source": {
+              "user_id": "$context.caller_id",
+              "name": "$local.signer_name",
+              "signature": "$local.signature",
+              "waiver_version": "$state.waiver_version",
+              "signed_at": "$now"
+            }
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "✍️ $local.signer_name signed the race waiver"
+          },
+          {
+            "type": "show_toast",
+            "message": "Signed – see you on the start line.",
+            "tone": "success"
+          },
+          {
+            "type": "set_local_fields",
+            "fields": {
+              "agreed": false,
+              "signature": ""
+            }
+          },
+          {
+            "type": "navigate",
+            "screen": "home"
+          }
+        ]
+      },
+      "publish_waiver": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "waiver_url",
+            "value_source": "$local.waiver_file",
+            "host_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "The waiver is up – runners can sign it now.",
+            "tone": "success"
+          }
+        ]
+      },
+      "export_sheet": {
+        "type": "export_data",
+        "collection": "signatures",
+        "filename": "signed-waivers",
+        "columns": [
+          {
+            "key": "name",
+            "header": "Name"
+          },
+          {
+            "key": "signed_at",
+            "header": "Signed at"
+          },
+          {
+            "key": "waiver_version",
+            "header": "Waiver"
+          }
+        ]
+      },
+      "claim_post": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_upsert",
+            "collection": "marshals",
+            "match": {
+              "post_id": "$action_payload.post_id",
+              "user_id": "$context.caller_id"
+            },
+            "value_source": {
+              "post_id": "$action_payload.post_id",
+              "name": "$context.caller_name",
+              "user_id": "$context.caller_id"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "You're on it – thank you.",
+            "tone": "success"
+          }
+        ]
+      },
+      "drop_post": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "marshals",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Off the marshal list.",
+            "tone": "info"
+          }
+        ]
+      },
+      "open_sign": {
+        "type": "navigate",
+        "screen": "sign"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_finishes": {
+        "type": "collection_query",
+        "collection": "finishes",
+        "target": "finishes",
+        "open_to": "everyone"
+      },
+      "log_finish": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "finishes",
+            "value_source": {
+              "name": "$context.caller_name",
+              "time": "$local.finish_time"
+            },
+            "clear_bind": [
+              "$local.finish_time"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Logged",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Race day",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the race",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the race…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until the first wave",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The start",
+            "title": "Where it starts",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Start",
+                    "value": "$state.start_line",
+                    "visible_when": "!$context.is_owner"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "content": "The gate and the parking land here once you've said you're in.",
+                "tone": "muted",
+                "size": "sm",
+                "visible_when": "$context.event.locked"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.start_line",
+                "value": "$state.start_line",
+                "placeholder": "Where the start is…",
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Are you running?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Are you running?",
+                "headcount_target": "headcount",
+                "needs": "access",
+                "note_label": "Anything we should know? (only we see it)",
+                "asks": [
+                  {
+                    "key": "waiver_signed",
+                    "label": "Will you sign the waiver below before race day?",
+                    "kind": "yes_no",
+                    "each": true,
+                    "required": true
+                  },
+                  {
+                    "key": "emergency_contact",
+                    "label": "Emergency contact – name and number",
+                    "kind": "text",
+                    "required": true
+                  },
+                  {
+                    "key": "wave",
+                    "label": "Which wave?",
+                    "kind": "choice",
+                    "each": true,
+                    "options": [
+                      "Wave A – under 50 min",
+                      "Wave B – 50 to 70 min",
+                      "Wave C – over 70 min, or walking"
+                    ],
+                    "required": true
+                  }
+                ],
+                "empty": "Nobody's answered yet – be the first."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Before you run",
+            "title": "The waiver",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.waiver_summary",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.waiver_summary",
+                "value": "$state.waiver_summary",
+                "placeholder": "Say plainly what the waiver covers…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "StatRow",
+                "items": [
+                  {
+                    "label": "Signed",
+                    "source": "$state.signatures",
+                    "tone": "success"
+                  },
+                  {
+                    "label": "Running",
+                    "value": "$state.headcount",
+                    "tone": "accent"
+                  }
+                ]
+              },
+              {
+                "type": "Callout",
+                "icon": "📄",
+                "title": "The waiver isn't up yet",
+                "content": "The organiser uploads the PDF below. You can RSVP in the meantime and sign once it lands.",
+                "hidden_when": "$state.waiver_url"
+              },
+              {
+                "type": "Button",
+                "label": "Read it and sign",
+                "variant": "primary",
+                "visible_when": "$state.waiver_url && !$state.my_signed_at",
+                "action_id": "open_sign"
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "wrap": true,
+                "visible_when": "$state.my_signed_at",
+                "children": [
+                  {
+                    "type": "Badge",
+                    "content": "Signed ✓",
+                    "variant": "soft"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$state.my_signed_at | date:medium",
+                    "tone": "muted",
+                    "size": "sm"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Sign it again",
+                    "variant": "ghost",
+                    "size": "sm",
+                    "action_id": "open_sign"
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.signatures",
+                "iterator": "s",
+                "gap": "tight",
+                "sort": {
+                  "by": "signed_at",
+                  "order": "desc"
+                },
+                "searchable": true,
+                "template": {
+                  "type": "Card",
+                  "variant": "outlined",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "content": "$s.name",
+                          "weight": "bold"
+                        },
+                        {
+                          "type": "Text",
+                          "content": "$s.signed_at | date:medium",
+                          "tone": "muted",
+                          "size": "sm"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Image",
+                      "src": "$s.signature",
+                      "alt": "Signature",
+                      "fit": "contain",
+                      "visible_when": "$context.is_owner"
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "✍️",
+                  "title": "Nobody's signed yet",
+                  "subtitle": "Signing takes a minute and you only do it once."
+                }
+              },
+              {
+                "type": "Card",
+                "variant": "inset",
+                "visible_when": "$context.is_host",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Organiser",
+                    "tone": "muted"
+                  },
+                  {
+                    "type": "FileInput",
+                    "bind": "$local.waiver_file",
+                    "accept": "pdf",
+                    "label": "Upload the waiver PDF"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Publish it",
+                    "action_id": "publish_waiver",
+                    "variant": "primary",
+                    "requires": [
+                      "$local.waiver_file"
+                    ]
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.waiver_version",
+                    "value": "$state.waiver_version",
+                    "placeholder": "Which version is this?",
+                    "size": "sm"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Export the signed sheet",
+                    "action_id": "export_sheet",
+                    "variant": "ghost",
+                    "icon": "download"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "The sheet exports names, times and which version they signed – the drawn signatures stay on the records here.",
+                    "tone": "muted",
+                    "size": "sm"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The morning",
+            "title": "Running order",
+            "role": "schedule",
+            "children": [
+              {
+                "type": "Agenda",
+                "data_source": "$state.waves",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "date_field": "at",
+                "time_field": "at",
+                "title": "title",
+                "subtitle": "detail",
+                "empty": {
+                  "icon": "clock",
+                  "title": "Nothing on the running order yet",
+                  "subtitle": "The organiser sets the waves here."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Not racing?",
+            "title": "Marshal posts",
+            "role": "people",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.posts",
+                "iterator": "p",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "🦺",
+                  "title": "$p.title",
+                  "subtitle": "$p.where · $p._have of $p.needed",
+                  "trailing_badge": "Covered",
+                  "badge_when": "$p._full",
+                  "action_id": "claim_post",
+                  "action_payload": {
+                    "post_id": "$p.id"
+                  }
+                },
+                "empty": {
+                  "icon": "users",
+                  "title": "No posts yet",
+                  "subtitle": "The organiser lists the posts that need covering."
+                }
+              },
+              {
+                "type": "List",
+                "data_source": "$state.marshals",
+                "iterator": "m",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "🤝",
+                  "title": "$m.name",
+                  "subtitle": "$m._item",
+                  "actions": [
+                    {
+                      "label": "Can't do it",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "drop_post",
+                      "action_payload": "$m.id",
+                      "confirm": "Come off this post?"
+                    }
+                  ]
+                },
+                "empty": {
+                  "icon": "inventory",
+                  "title": "No marshals yet",
+                  "subtitle": "Tap a post above and your name goes against it."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Carry",
+            "title": "What to bring",
+            "role": "stuff",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$state.kit_note",
+                "tone": "muted",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.kit_note",
+                "value": "$state.kit_note",
+                "placeholder": "Kit, dogs, parking…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the race",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The finish",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Put your time in - it stays on the page for good.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Leaderboard",
+                "data_source": "$state.finishes",
+                "sort": "value_asc",
+                "labels": {
+                  "value": "Time"
+                },
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No times yet",
+                  "subtitle": "First one back sets the board."
+                }
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.finish_time",
+                "placeholder": "Your time (e.g. 54:12)"
+              },
+              {
+                "type": "Button",
+                "label": "Log it",
+                "variant": "primary",
+                "action_id": "log_finish",
+                "visible_when": "$local.finish_time"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The start line, the hill, the state of everyone after.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "sign": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Before you run",
+            "title": "Read and sign",
+            "subtitle": "$state.waiver_version · everyone racing signs, once.",
+            "back": true
+          },
+          {
+            "type": "Text",
+            "content": "$state.waiver_summary",
+            "tone": "muted"
+          },
+          {
+            "type": "PdfViewer",
+            "src": "$state.waiver_url",
+            "height": 460,
+            "title": "Race waiver"
+          },
+          {
+            "type": "TextInput",
+            "bind": "$local.signer_name",
+            "placeholder": "Your full name, as it appears on your ID",
+            "required": true,
+            "helper": "Print it, then sign underneath."
+          },
+          {
+            "type": "Checkbox",
+            "bind": "$local.agreed",
+            "label": "I've read the waiver, I'm fit to run the distance, and I'll do what the marshals tell me."
+          },
+          {
+            "type": "SignaturePad",
+            "bind": "$local.signature",
+            "height": 200
+          },
+          {
+            "type": "Button",
+            "label": "Sign the waiver",
+            "action_id": "sign_waiver",
+            "variant": "primary",
+            "full_width": true,
+            "requires": [
+              "$local.signer_name",
+              "$local.agreed",
+              "$local.signature"
+            ]
+          },
+          {
+            "type": "Text",
+            "content": "Nothing is sent until you tap sign. Close this and come back whenever you like.",
+            "tone": "muted",
+            "size": "sm",
+            "align": "center"
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "trail-race",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M0 30 q30 -14 60 0 t60 0\" stroke=\"accent\" stroke-width=\"0.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 62 q30 -14 60 0 t60 0\" stroke=\"accent\" stroke-width=\"0.8\" stroke-opacity=\"0.2\" fill=\"none\"/><path d=\"M0 94 q30 -14 60 0 t60 0\" stroke=\"accent2\" stroke-width=\"0.8\" stroke-opacity=\"0.18\" fill=\"none\"/><circle cx=\"30\" cy=\"46\" r=\"1.8\" fill=\"accent2\" fill-opacity=\"0.4\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M8 86 q18 -30 34 -22 t20 -32 q10 -14 30 -10\" stroke=\"accent\" stroke-width=\"3.2\" stroke-opacity=\"0.55\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"8\" cy=\"86\" r=\"5\" fill=\"accent2\" fill-opacity=\"0.6\"/><circle cx=\"42\" cy=\"62\" r=\"3.4\" fill=\"ink\" fill-opacity=\"0.28\"/><circle cx=\"62\" cy=\"32\" r=\"3.4\" fill=\"ink\" fill-opacity=\"0.28\"/><path d=\"M92 20 v44\" stroke=\"ink\" stroke-width=\"2\" stroke-opacity=\"0.42\" fill=\"none\"/><path d=\"M92 20 l-18 7 l18 7 z\" fill=\"accent\" fill-opacity=\"0.5\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M108 86 q18 -30 34 -22 t20 -32 q10 -14 30 -10\" stroke=\"accent\" stroke-width=\"3.2\" stroke-opacity=\"0.55\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"108\" cy=\"86\" r=\"5\" fill=\"accent2\" fill-opacity=\"0.6\"/><circle cx=\"142\" cy=\"62\" r=\"3.4\" fill=\"ink\" fill-opacity=\"0.28\"/><circle cx=\"162\" cy=\"32\" r=\"3.4\" fill=\"ink\" fill-opacity=\"0.28\"/><path d=\"M192 20 v44\" stroke=\"ink\" stroke-width=\"2\" stroke-opacity=\"0.42\" fill=\"none\"/><path d=\"M192 20 l-18 7 l18 7 z\" fill=\"accent\" fill-opacity=\"0.5\"/></g>"
+      }
+    ]
+  },
+  "mimi_ideas": {
+    "cards": [
+      "weather",
+      "waitlist_cap",
+      "barcode"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d1": "Check that your waiver is signed"
+  },
+  "mimi_voice": {
+    "arc.commitments": "Your post on race day – {commitments}.",
+    "arc.d0": "🎉 On your marks – {title} is {how_soon}",
+    "arc.d1": "⏰ Waiver signed? {title} is {how_soon}",
+    "arc.d7": "📅 Taper time – {title} is {how_soon}.",
+    "arc.wrap": "Thank you for running, marshalling and cheering at {title}",
+    "ask.early": "Racing {title}? Tap Going, Maybe or Can't so we can plan the start.",
+    "ask.halfway": "Are you lining up for {title}? We'd love to know.",
+    "ask.last": "Last call for {title} – {closes}. Are you racing?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us organise the race.",
+    "invite.email.intro": "{host} is putting on {title} and wants you on the start line – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is close – can you let us know if you're racing? It helps us plan the waves.",
+    "nudge.reminder": "Before the start – {commitments}. {when} {details}",
+    "roundup.plan": "Race plan: {when} {details} {schedule} {still_to_sort} {rides} Run well.",
+    "transport.ask": "{short} still need a lift to {title} – if you're driving to the start with a spare seat, say so on the event."
+  },
+  "samples": [
+    "start_line"
+  ]
+}

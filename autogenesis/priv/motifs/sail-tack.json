@@ -1,0 +1,76 @@
+{
+  "id": "sail-tack",
+  "motion": {
+    "effect": "float",
+    "seconds": 34,
+    "count": 3
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "trip",
+      "day_of",
+      "series"
+    ],
+    "keywords": [
+      "sailing",
+      "sail",
+      "regatta",
+      "yacht",
+      "marina",
+      "harbour",
+      "dinghy",
+      "mooring"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(24,26)\"><path d=\"M-6 8 L0 -8 L6 8 Z\" fill=\"accent\" fill-opacity=\"0.24\"/></g><g transform=\"translate(84,62)\"><path d=\"M-5 7 L0 -7 L5 7 Z\" fill=\"accent2\" fill-opacity=\"0.26\"/></g><g transform=\"translate(46,94)\"><path d=\"M-8 0 C -4 -3, 4 3, 8 0\" fill=\"none\" stroke=\"ink\" stroke-opacity=\"0.14\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g><circle cx=\"104\" cy=\"22\" r=\"2.8\" fill=\"accent\" fill-opacity=\"0.22\"/><circle cx=\"12\" cy=\"68\" r=\"2.6\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"translate(50,50)\"><path d=\"M-3 -26 L-3 8 L-22 8 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/><path d=\"M2 -22 L2 8 L20 8 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-1.6\" y=\"-27\" width=\"3.2\" height=\"36\" rx=\"1.4\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M-27 11 L27 11 L19 22 L-19 22 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M-27 11 L27 11 L25 14 L-25 14 Z\" fill=\"surface\" fill-opacity=\"0.55\"/></g>",
+      "fit": {
+        "x": 23.0,
+        "y": 23.0,
+        "w": 54.0,
+        "h": 49.0
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g opacity=\"0.45\"><g transform=\"translate(92,52) scale(0.56)\"><path d=\"M-3 -26 L-3 8 L-22 8 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M2 -22 L2 8 L20 8 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"-1.6\" y=\"-27\" width=\"3.2\" height=\"36\" rx=\"1.4\" fill=\"accent2\" fill-opacity=\"0.9\"/><path d=\"M-27 11 L27 11 L19 22 L-19 22 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/><path d=\"M-27 11 L27 11 L25 14 L-25 14 Z\" fill=\"surface\" fill-opacity=\"0.55\"/></g></g><g opacity=\"0.4\"><g transform=\"translate(212,52) scale(0.48)\"><path d=\"M-3 -26 L-3 8 L-22 8 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/><path d=\"M2 -22 L2 8 L20 8 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-1.6\" y=\"-27\" width=\"3.2\" height=\"36\" rx=\"1.4\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M-27 11 L27 11 L19 22 L-19 22 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M-27 11 L27 11 L25 14 L-25 14 Z\" fill=\"surface\" fill-opacity=\"0.55\"/></g></g><g transform=\"translate(150,50) scale(1.0)\"><path d=\"M-3 -26 L-3 8 L-22 8 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/><path d=\"M2 -22 L2 8 L20 8 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-1.6\" y=\"-27\" width=\"3.2\" height=\"36\" rx=\"1.4\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M-27 11 L27 11 L19 22 L-19 22 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><path d=\"M-27 11 L27 11 L25 14 L-25 14 Z\" fill=\"surface\" fill-opacity=\"0.55\"/></g></g>",
+      "fit": {
+        "x": 76.88,
+        "y": 23.0,
+        "w": 148.08,
+        "h": 49.0
+      }
+    }
+  ]
+}

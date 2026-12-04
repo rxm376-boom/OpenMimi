@@ -1,0 +1,15 @@
+.git
+.dart_tool
+build
+coverage
+.flutter-plugins-dependencies
+.env*
+**/.env*
+**/*.jks
+**/*.p12
+**/*.p8
+**/*.pem
+**/*.key
+**/google-services.json
+**/GoogleService-Info.plist
+**/key.properties

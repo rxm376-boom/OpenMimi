@@ -1,0 +1,1348 @@
+{
+  "slug": "class-quiz",
+  "subject_model": "own_devices",
+  "title": "Pop Quiz",
+  "icon": "🎯",
+  "category": "series",
+  "description": "Host a live quiz in a classroom, club or meeting. Generate questions from a topic, write your own or start with three warm-ups. Review the answers, present one question at a time and follow the room’s scores.",
+  "tags": [
+    "quiz",
+    "quiz night",
+    "pop quiz",
+    "teacher",
+    "classroom",
+    "class",
+    "school",
+    "lesson",
+    "students",
+    "test",
+    "revision",
+    "review",
+    "exit ticket",
+    "starter",
+    "plenary",
+    "multiple choice",
+    "kahoot",
+    "trivia",
+    "trivia night",
+    "study",
+    "assessment",
+    "education",
+    "host",
+    "buzzer"
+  ],
+  "ast": {
+    "vibe": "varsity-crest",
+    "theme": {
+      "heading_font": "Archivo Black",
+      "body_font": "Archivo"
+    },
+    "epochs": {
+      "state": [
+        "questions",
+        "scores",
+        "current_q",
+        "revealed"
+      ]
+    },
+    "state": {
+      "quiz_title": "Tonight's quiz",
+      "topic": "",
+      "level": "Year 7 / 6th grade",
+      "difficulty": "mixed",
+      "q_count": 8,
+      "notes": "",
+      "questions": [],
+      "current_q": 0,
+      "revealed": false,
+      "scores": [],
+      "level_options": [
+        {
+          "id": "l1",
+          "name": "Year 3 / 2nd grade"
+        },
+        {
+          "id": "l2",
+          "name": "Year 5 / 4th grade"
+        },
+        {
+          "id": "l3",
+          "name": "Year 7 / 6th grade"
+        },
+        {
+          "id": "l4",
+          "name": "Year 9 / 8th grade"
+        },
+        {
+          "id": "l5",
+          "name": "Year 11 / 10th grade"
+        },
+        {
+          "id": "l6",
+          "name": "Sixth form / AP"
+        }
+      ],
+      "difficulty_options": [
+        {
+          "id": "d1",
+          "name": "gentle"
+        },
+        {
+          "id": "d2",
+          "name": "mixed"
+        },
+        {
+          "id": "d3",
+          "name": "stretching"
+        }
+      ],
+      "memories": []
+    },
+    "local": {
+      "topic_draft": "",
+      "notes_draft": "",
+      "my_score": 0
+    },
+    "derived_keys": {
+      "question_count": {
+        "from": "array_count",
+        "source": "questions"
+      },
+      "current_question": {
+        "from": "array_nth",
+        "source": "questions",
+        "index": "$state.current_q"
+      },
+      "q_position": {
+        "from": "compute",
+        "expression": "$state.current_q + 1"
+      },
+      "class_scores": {
+        "from": "array_sort",
+        "source": "scores",
+        "key": "score",
+        "order": "desc"
+      },
+      "player_count": {
+        "from": "array_distinct_count",
+        "source": "scores",
+        "key": "player_id"
+      }
+    },
+    "actions": {
+      "remove_question": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_remove",
+            "target": "questions",
+            "match_key": "id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "update_state",
+            "target": "current_q",
+            "value_source": 0
+          },
+          {
+            "type": "update_state",
+            "target": "revealed",
+            "value_source": false
+          }
+        ]
+      },
+      "next_q": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "increment_number",
+            "target": "current_q",
+            "amount": 1
+          },
+          {
+            "type": "update_state",
+            "target": "revealed",
+            "value_source": false
+          }
+        ]
+      },
+      "prev_q": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "decrement_number",
+            "target": "current_q",
+            "amount": 1,
+            "min": 0
+          },
+          {
+            "type": "update_state",
+            "target": "revealed",
+            "value_source": false
+          }
+        ]
+      },
+      "reveal": {
+        "type": "update_state",
+        "target": "revealed",
+        "value_source": true
+      },
+      "restart_present": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "current_q",
+            "value_source": 0
+          },
+          {
+            "type": "update_state",
+            "target": "revealed",
+            "value_source": false
+          },
+          {
+            "type": "show_toast",
+            "message": "Back to question one.",
+            "tone": "info"
+          }
+        ]
+      },
+      "save_score": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_upsert",
+            "target": "scores",
+            "match_key": "player_id",
+            "match_value": "$context.caller_id",
+            "value_source": {
+              "id": "$generate_id",
+              "player_id": "$context.caller_id",
+              "name": "$context.caller_name",
+              "score": "$local.my_score",
+              "of": "$state.question_count",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "Your score is on the board.",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_play": {
+        "type": "navigate",
+        "screen": "play",
+        "open_to": "everyone"
+      },
+      "nav_to_board": {
+        "type": "navigate",
+        "screen": "board",
+        "open_to": "everyone"
+      },
+      "nav_to_setup": {
+        "type": "navigate",
+        "screen": "setup",
+        "open_to": "everyone"
+      },
+      "save_brief": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "topic",
+            "value_source": "$local.topic_draft"
+          },
+          {
+            "type": "update_state",
+            "target": "notes",
+            "value_source": "$local.notes_draft"
+          },
+          {
+            "type": "show_toast",
+            "message": "Quiz topic saved."
+          }
+        ]
+      },
+      "load_warmup": {
+        "type": "conditional",
+        "host_only": true,
+        "condition": "$state.question_count == 0",
+        "on_true": [
+          {
+            "type": "update_state",
+            "target": "questions",
+            "value_source": [
+              {
+                "id": "warmup-ocean",
+                "q": "Which ocean covers the largest area?",
+                "options": [
+                  {
+                    "text": "Atlantic",
+                    "correct": false
+                  },
+                  {
+                    "text": "Pacific",
+                    "correct": true
+                  },
+                  {
+                    "text": "Indian",
+                    "correct": false
+                  },
+                  {
+                    "text": "Arctic",
+                    "correct": false
+                  }
+                ],
+                "answer": "Pacific",
+                "explanation": "The Pacific covers more area than all the land on Earth combined.",
+                "skill": "General knowledge"
+              },
+              {
+                "id": "warmup-shapes",
+                "q": "How many sides does a hexagon have?",
+                "options": [
+                  {
+                    "text": "Five",
+                    "correct": false
+                  },
+                  {
+                    "text": "Eight",
+                    "correct": false
+                  },
+                  {
+                    "text": "Four",
+                    "correct": false
+                  },
+                  {
+                    "text": "Six",
+                    "correct": true
+                  }
+                ],
+                "answer": "Six",
+                "explanation": "A hexagon is a polygon with six sides.",
+                "skill": "General knowledge"
+              },
+              {
+                "id": "warmup-light",
+                "q": "Which surface reflects the most visible light?",
+                "options": [
+                  {
+                    "text": "Fresh snow",
+                    "correct": true
+                  },
+                  {
+                    "text": "Forest soil",
+                    "correct": false
+                  },
+                  {
+                    "text": "Open sea",
+                    "correct": false
+                  },
+                  {
+                    "text": "Grass",
+                    "correct": false
+                  }
+                ],
+                "answer": "Fresh snow",
+                "explanation": "Fresh snow scatters much of the incoming visible light back into the air.",
+                "skill": "General knowledge"
+              }
+            ]
+          }
+        ],
+        "on_false": []
+      },
+      "add_question": {
+        "type": "dispatch",
+        "host_only": true,
+        "on": "$action_payload.correct",
+        "cases": {
+          "A": [
+            {
+              "type": "array_push",
+              "target": "questions",
+              "value_source": {
+                "id": "$generate_id",
+                "q": "$action_payload.question",
+                "options": [
+                  {
+                    "text": "$action_payload.option_a",
+                    "correct": true
+                  },
+                  {
+                    "text": "$action_payload.option_b",
+                    "correct": false
+                  },
+                  {
+                    "text": "$action_payload.option_c",
+                    "correct": false
+                  },
+                  {
+                    "text": "$action_payload.option_d",
+                    "correct": false
+                  }
+                ],
+                "answer": "$action_payload.option_a",
+                "explanation": "$action_payload.explanation",
+                "skill": "$state.topic"
+              },
+              "toast": "Question added."
+            }
+          ],
+          "B": [
+            {
+              "type": "array_push",
+              "target": "questions",
+              "value_source": {
+                "id": "$generate_id",
+                "q": "$action_payload.question",
+                "options": [
+                  {
+                    "text": "$action_payload.option_a",
+                    "correct": false
+                  },
+                  {
+                    "text": "$action_payload.option_b",
+                    "correct": true
+                  },
+                  {
+                    "text": "$action_payload.option_c",
+                    "correct": false
+                  },
+                  {
+                    "text": "$action_payload.option_d",
+                    "correct": false
+                  }
+                ],
+                "answer": "$action_payload.option_b",
+                "explanation": "$action_payload.explanation",
+                "skill": "$state.topic"
+              },
+              "toast": "Question added."
+            }
+          ],
+          "C": [
+            {
+              "type": "array_push",
+              "target": "questions",
+              "value_source": {
+                "id": "$generate_id",
+                "q": "$action_payload.question",
+                "options": [
+                  {
+                    "text": "$action_payload.option_a",
+                    "correct": false
+                  },
+                  {
+                    "text": "$action_payload.option_b",
+                    "correct": false
+                  },
+                  {
+                    "text": "$action_payload.option_c",
+                    "correct": true
+                  },
+                  {
+                    "text": "$action_payload.option_d",
+                    "correct": false
+                  }
+                ],
+                "answer": "$action_payload.option_c",
+                "explanation": "$action_payload.explanation",
+                "skill": "$state.topic"
+              },
+              "toast": "Question added."
+            }
+          ],
+          "D": [
+            {
+              "type": "array_push",
+              "target": "questions",
+              "value_source": {
+                "id": "$generate_id",
+                "q": "$action_payload.question",
+                "options": [
+                  {
+                    "text": "$action_payload.option_a",
+                    "correct": false
+                  },
+                  {
+                    "text": "$action_payload.option_b",
+                    "correct": false
+                  },
+                  {
+                    "text": "$action_payload.option_c",
+                    "correct": false
+                  },
+                  {
+                    "text": "$action_payload.option_d",
+                    "correct": true
+                  }
+                ],
+                "answer": "$action_payload.option_d",
+                "explanation": "$action_payload.explanation",
+                "skill": "$state.topic"
+              },
+              "toast": "Question added."
+            }
+          ]
+        }
+      },
+      "write_quiz": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "topic",
+            "value_source": "$local.topic_draft"
+          },
+          {
+            "type": "update_state",
+            "target": "notes",
+            "value_source": "$local.notes_draft"
+          },
+          {
+            "type": "update_state",
+            "target": "current_q",
+            "value_source": 0
+          },
+          {
+            "type": "update_state",
+            "target": "revealed",
+            "value_source": false
+          },
+          {
+            "type": "show_toast",
+            "message": "Writing tonight's quiz…",
+            "tone": "info"
+          },
+          {
+            "type": "llm_prompt",
+            "target": "questions",
+            "schema": "A JSON array of question objects. Each: {\"id\": string (short unique slug), \"q\": string (the question, one sentence, no \"which of the following\"), \"options\": array of EXACTLY 4 objects {\"text\": string, \"correct\": boolean} with EXACTLY one correct and three plausible wrong answers that reflect real misconceptions, \"answer\": string (the text of the correct option, repeated verbatim), \"explanation\": string (one sentence a teacher could read aloud), \"skill\": string (2-4 words naming what this question tests)}",
+            "prompt_template": "You are writing a quiz a teacher will run live in front of a room.\n\nTopic: \"$state.topic\"\nYear group / level: $state.level\nNumber of questions: $state.q_count\nDifficulty: $state.difficulty\nTeacher notes to honour: \"$state.notes\"\n\nRules:\n- Write for the stated level. Vocabulary and sentence length matter as much as content.\n- Order the questions easiest to hardest so the room warms up.\n- Wrong options must be believable to someone who half-understands - no joke answers, no \"all of the above\", no options that are obviously longer than the rest.\n- Vary which position holds the correct answer.\n- Each explanation should teach, not just confirm.\n- Avoid anything that needs a diagram, a calculator or outside material."
+          }
+        ]
+      }
+    },
+    "initial_screen": "present",
+    "pulse": "$state.player_count answered · $state.question_count questions",
+    "screens": {
+      "setup": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Before the room fills up",
+            "title": "Build tonight's quiz",
+            "subtitle": "Generate questions from a topic, write your own or start with the warm-up round."
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "padding": "relaxed",
+            "children": [
+              {
+                "type": "EditInline",
+                "value": "$state.quiz_title",
+                "bind": "$state.quiz_title",
+                "size": "lg",
+                "placeholder": "Name this quiz"
+              },
+              {
+                "type": "TextInput",
+                "bind": "$local.topic_draft",
+                "size": "lg",
+                "placeholder": "Topic – e.g. photosynthesis, the Treaty of Versailles, fractions"
+              },
+              {
+                "type": "Select",
+                "bind": "$state.level",
+                "options_source": "$state.level_options",
+                "option_value": "name",
+                "option_label": "name",
+                "placeholder": "Year group"
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "wrap": true,
+                "children": [
+                  {
+                    "type": "SegmentedControl",
+                    "bind": "$state.difficulty",
+                    "options_source": "$state.difficulty_options",
+                    "option_value": "name",
+                    "option_label": "name"
+                  },
+                  {
+                    "type": "Stepper",
+                    "bind": "$state.q_count",
+                    "min": 4,
+                    "max": 20,
+                    "step": 1,
+                    "label": "Questions"
+                  }
+                ]
+              },
+              {
+                "type": "TextArea",
+                "bind": "$local.notes_draft",
+                "rows": 2,
+                "placeholder": "Anything to include or avoid? (we covered chapters 1-3, skip algebra)"
+              },
+              {
+                "type": "Button",
+                "label": "Write my quiz",
+                "action_id": "write_quiz",
+                "requires": [
+                  "$local.topic_draft"
+                ],
+                "variant": "gradient",
+                "size": "lg",
+                "full_width": true,
+                "icon": "star"
+              },
+              {
+                "type": "Button",
+                "label": "Save topic and notes",
+                "action_id": "save_brief",
+                "variant": "outlined",
+                "requires": [
+                  "$local.topic_draft"
+                ],
+                "visible_when": "$context.is_host"
+              },
+              {
+                "type": "Button",
+                "label": "Use three warm-up questions",
+                "icon": "star",
+                "action_id": "load_warmup",
+                "variant": "outlined",
+                "hidden_when": "$state.question_count",
+                "visible_when": "$context.is_host"
+              }
+            ]
+          },
+          {
+            "type": "Alert",
+            "tone": "danger",
+            "variant": "soft",
+            "content": "$state.questions_error",
+            "visible_when": "$state.questions_error"
+          },
+          {
+            "type": "Section",
+            "title": "Write a question",
+            "visible_when": "$context.is_host",
+            "children": [
+              {
+                "type": "Form",
+                "action_id": "add_question",
+                "submit_label": "Add question",
+                "fields": [
+                  {
+                    "key": "question",
+                    "label": "Question",
+                    "type": "text",
+                    "required": true
+                  },
+                  {
+                    "key": "option_a",
+                    "label": "Option A",
+                    "type": "text",
+                    "required": true
+                  },
+                  {
+                    "key": "option_b",
+                    "label": "Option B",
+                    "type": "text",
+                    "required": true
+                  },
+                  {
+                    "key": "option_c",
+                    "label": "Option C",
+                    "type": "text",
+                    "required": true
+                  },
+                  {
+                    "key": "option_d",
+                    "label": "Option D",
+                    "type": "text",
+                    "required": true
+                  },
+                  {
+                    "key": "correct",
+                    "label": "Correct option",
+                    "type": "select",
+                    "required": true,
+                    "options": [
+                      "A",
+                      "B",
+                      "C",
+                      "D"
+                    ]
+                  },
+                  {
+                    "key": "explanation",
+                    "label": "Explanation for the reveal",
+                    "type": "textarea",
+                    "required": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Before you start",
+            "title": "Review the questions",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Cut anything that misses the mark – the room never sees this screen."
+              },
+              {
+                "type": "AsyncContent",
+                "source": "$state.questions",
+                "skeleton_rows": 4,
+                "empty": {
+                  "icon": "note",
+                  "title": "No questions yet",
+                  "subtitle": "Write a question, generate a set from your topic, or use the warm-up round."
+                },
+                "children": [
+                  {
+                    "type": "List",
+                    "data_source": "$state.questions",
+                    "iterator": "q",
+                    "gap": "snug",
+                    "template": {
+                      "type": "Card",
+                      "variant": "outlined",
+                      "padding": "normal",
+                      "children": [
+                        {
+                          "type": "Overline",
+                          "tone": "accent",
+                          "content": "$q.skill"
+                        },
+                        {
+                          "type": "Text",
+                          "weight": "semibold",
+                          "content": "$q.q"
+                        },
+                        {
+                          "type": "Text",
+                          "size": "sm",
+                          "tone": "success",
+                          "content": "Answer: $q.answer"
+                        },
+                        {
+                          "type": "Text",
+                          "size": "sm",
+                          "tone": "muted",
+                          "content": "$q.explanation"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Remove",
+                          "action_id": "remove_question",
+                          "action_payload": "$q.id",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "icon": "trash"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "present": {
+        "type": "Page",
+        "layout": "single",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "section",
+            "hidden_when": "$state.question_count",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "$context.event.title"
+              },
+              {
+                "type": "Heading",
+                "level": 1,
+                "display": true,
+                "content": "Waiting for the first question"
+              },
+              {
+                "type": "Text",
+                "content": "The round will appear here when the host adds a question.",
+                "hidden_when": "$context.is_host"
+              },
+              {
+                "type": "Text",
+                "content": "Open Set up to add a question or load a warm-up round.",
+                "visible_when": "$context.is_host"
+              }
+            ]
+          },
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "section",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "wrap": true,
+                "gap": "snug",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "tone": "neutral",
+                    "content": "Question $state.q_position of $state.question_count"
+                  },
+                  {
+                    "type": "Text",
+                    "tone": "neutral",
+                    "content": "$state.quiz_title"
+                  }
+                ]
+              },
+              {
+                "type": "Heading",
+                "level": 1,
+                "display": true,
+                "content": "$state.current_question.q"
+              }
+            ],
+            "visible_when": "$state.question_count"
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Play",
+                "icon": "check",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_play"
+              },
+              {
+                "type": "Button",
+                "label": "Board",
+                "icon": "trophy",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_board"
+              },
+              {
+                "type": "Button",
+                "label": "Set up",
+                "icon": "edit",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_setup",
+                "visible_when": "$context.is_host"
+              }
+            ]
+          },
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "section",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.current_question.options",
+                "iterator": "o",
+                "gap": "snug",
+                "empty": {
+                  "icon": "note",
+                  "title": "Nothing to put on the screen yet",
+                  "subtitle": "The host writes the quiz under Set up."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "tile",
+                  "padding": "relaxed",
+                  "children": [
+                    {
+                      "type": "Text",
+                      "size": "xl",
+                      "content": "$o.text"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Button",
+                "label": "Reveal the answer",
+                "action_id": "reveal",
+                "variant": "primary",
+                "size": "lg",
+                "full_width": true,
+                "icon": "check",
+                "hidden_when": "$state.revealed"
+              },
+              {
+                "type": "Card",
+                "variant": "accent",
+                "tone": "success",
+                "padding": "relaxed",
+                "visible_when": "$state.revealed",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "tone": "success",
+                    "content": "Answer"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 2,
+                    "content": "$state.current_question.answer"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "lg",
+                    "content": "$state.current_question.explanation"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "StickyBar",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": "snug",
+                "children": [
+                  {
+                    "type": "Button",
+                    "label": "Back",
+                    "action_id": "prev_q",
+                    "variant": "ghost",
+                    "icon": "prev",
+                    "disabled_when": "$state.current_q == 0"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Start over",
+                    "action_id": "restart_present",
+                    "variant": "ghost",
+                    "size": "sm",
+                    "icon": "refresh"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Next",
+                    "action_id": "next_q",
+                    "variant": "primary",
+                    "icon": "next",
+                    "disabled_when": "$state.q_position >= $state.question_count"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Thanks for playing"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The board, kept",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Where everyone finished.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Leaderboard",
+                "data_source": "$state.scores",
+                "sort": "value_desc",
+                "labels": {
+                  "value": "Score"
+                },
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No scores yet",
+                  "subtitle": "Play a round and the board fills."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The room, the screen, the face on the last question.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet – add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "play": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "$state.quiz_title",
+            "title": "Your turn",
+            "subtitle": "Answer at your own pace, then send your score to the board."
+          },
+          {
+            "type": "AsyncContent",
+            "source": "$state.questions",
+            "skeleton_rows": 4,
+            "empty": {
+              "icon": "clock",
+              "title": "Waiting on the host",
+              "subtitle": "Tonight's questions land here the moment they're written."
+            },
+            "children": [
+              {
+                "type": "Quiz",
+                "data_source": "$state.questions",
+                "bind": "$local.my_score"
+              },
+              {
+                "type": "Card",
+                "variant": "accent",
+                "padding": "relaxed",
+                "children": [
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "justify": "between",
+                    "align": "center",
+                    "wrap": true,
+                    "gap": "snug",
+                    "children": [
+                      {
+                        "type": "Text",
+                        "weight": "bold",
+                        "content": "You scored $local.my_score out of $state.question_count"
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Send to the board",
+                        "action_id": "save_score",
+                        "variant": "primary",
+                        "icon": "trophy"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Answer everything first – sending again replaces your score."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "board": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "$state.quiz_title",
+            "title": "The board",
+            "subtitle": "$state.player_count in the room have answered."
+          },
+          {
+            "type": "StatRow",
+            "items": [
+              {
+                "label": "Questions",
+                "value": "$state.question_count",
+                "icon": "list"
+              },
+              {
+                "label": "Answered",
+                "value": "$state.player_count",
+                "icon": "users"
+              }
+            ]
+          },
+          {
+            "type": "Leaderboard",
+            "data_source": "$state.class_scores",
+            "me": "$context.caller_id",
+            "empty": {
+              "icon": "trophy",
+              "title": "No scores yet",
+              "subtitle": "Scores land here as the room finishes."
+            }
+          },
+          {
+            "type": "Section",
+            "title": "The board, kept",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Where everyone finished.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Leaderboard",
+                "data_source": "$state.scores",
+                "sort": "value_desc",
+                "labels": {
+                  "value": "Score"
+                },
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No scores yet",
+                  "subtitle": "Play a round and the board fills."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The room, the screen, the face on the last question.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_memories"
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "class-quiz",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M50 30 Q20 18 -12 26 L-12 74 Q20 66 50 78 Z\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M50 30 Q80 18 112 26 L112 74 Q80 66 50 78 Z\" fill=\"accent2\" fill-opacity=\"0.42\"/><path d=\"M50 30 v48\" stroke=\"ink\" stroke-width=\"2\" stroke-opacity=\"0.3\" fill=\"none\"/><path d=\"M0 42 h34 M66 42 h34\" stroke=\"ink\" stroke-width=\"1.5\" stroke-opacity=\"0.18\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M150 30 Q120 18 88 26 L88 74 Q120 66 150 78 Z\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M150 30 Q180 18 212 26 L212 74 Q180 66 150 78 Z\" fill=\"accent2\" fill-opacity=\"0.42\"/><path d=\"M150 30 v48\" stroke=\"ink\" stroke-width=\"2\" stroke-opacity=\"0.3\" fill=\"none\"/><path d=\"M100 42 h34 M166 42 h34\" stroke=\"ink\" stroke-width=\"1.5\" stroke-opacity=\"0.18\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "celebrate",
+      "export_csv",
+      "spin_wheel"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d7": "Review for the quiz"
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Quiz time – {title} is {how_soon}",
+    "arc.d1": "⏰ Brains charged – {title} is {how_soon}",
+    "arc.d7": "📅 Time to revise – {title} is {how_soon}.",
+    "arc.round_wrap": "Pens down. That's this {round_label} of {title} done",
+    "arc.series_wrap.last": "That was the last {title} – thanks for playing, and for every wild guess.",
+    "arc.series_wrap.rounds": "{rounds} {rounds_label} of {title}, and that's the lot – thank you for playing along.",
+    "arc.wrap": "What a quiz. Thank you for playing {title}",
+    "ask.early": "Are you playing {title}? Tap Going, Maybe or Can't so we know how many players to count.",
+    "ask.halfway": "Still room on the scoreboard – are you playing {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you in for the quiz?",
+    "asks.ask": "Quick question (not on the quiz) – for {title}, can you answer “{question}” on the event?",
+    "invite.email.intro": "{host} is running {title} – {date_and_time} {place}. No account needed – tap below to say if you're playing.",
+    "maybes.ask": "Can you let us know if you're playing {title}? It helps us plan the room."
+  }
+}

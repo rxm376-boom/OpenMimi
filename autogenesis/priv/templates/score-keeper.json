@@ -1,0 +1,1183 @@
+{
+  "slug": "score-keeper",
+  "subject_model": "shared_device",
+  "title": "League Night",
+  "icon": "🏆",
+  "category": "series",
+  "description": "The night this group plays, and the standings that survive it. Pass and play scoring on one phone: add everyone as a seat, tap who is up, add points (or a custom amount), undo the mis-taps and roll into the next round, with a live board tracking the score to the target. Every match lands in the history, so the page is the league table as much as tonight's scorepad - and the next night is the platform's, with its own countdown.",
+  "tags": [
+    "league night",
+    "league",
+    "standings",
+    "scorepad",
+    "score",
+    "scores",
+    "scorekeeper",
+    "scoring",
+    "pass and play",
+    "one phone",
+    "points",
+    "rounds",
+    "match",
+    "matches",
+    "table",
+    "players",
+    "seats",
+    "darts",
+    "pool",
+    "cards",
+    "board game",
+    "weekly",
+    "recurring",
+    "rematch",
+    "history",
+    "tally",
+    "keep score"
+  ],
+  "ast": {
+    "vibe": "retro-diner",
+    "theme": {"heading_font": "Black Ops One", "body_font": "Roboto"},
+    "state": {
+      "event_name": "Tonight's game",
+      "players": [],
+      "round_num": 1,
+      "target_score": 100,
+      "game_presets": [
+        {
+          "id": "gp1",
+          "name": "Quick game · 50",
+          "target": 50
+        },
+        {
+          "id": "gp2",
+          "name": "Classic · 100",
+          "target": 100
+        },
+        {
+          "id": "gp3",
+          "name": "Long haul · 500",
+          "target": 500
+        }
+      ],
+      "log": [],
+      "matches": [],
+      "memories": []
+    },
+    "local": {
+      "active_player_id": "",
+      "new_player": "",
+      "custom_points": "",
+      "target_draft": ""
+    },
+    "derived_keys": {
+      "player_count": {
+        "from": "array_count",
+        "source": "players"
+      },
+      "event_count": {
+        "from": "array_count",
+        "source": "log"
+      },
+      "board_ranked": {
+        "from": "array_sort",
+        "source": "players",
+        "key": "score",
+        "order": "desc"
+      },
+      "positive_players": {
+        "from": "array_filter",
+        "source": "board_ranked",
+        "match_key": "score",
+        "op": "gt",
+        "match_value": 0
+      },
+      "leader_row": {
+        "from": "array_top_n",
+        "source": "positive_players",
+        "field": "score",
+        "n": 1
+      },
+      "leader_id": {
+        "from": "array_first",
+        "source": "leader_row",
+        "field": "id",
+        "default": "__none__"
+      },
+      "leader_name": {
+        "from": "array_first",
+        "source": "leader_row",
+        "field": "name",
+        "default": "nobody yet"
+      },
+      "leader_score": {
+        "from": "array_first",
+        "source": "leader_row",
+        "field": "score",
+        "default": 0
+      },
+      "game_over": {
+        "from": "compute",
+        "expression": "$state.leader_score >= $state.target_score"
+      },
+      "board_flagged": {
+        "from": "row_compute",
+        "source": "board_ranked",
+        "fields": {
+          "is_leader": "$item.id == $state.leader_id",
+          "pct": "$item.score / $state.target_score"
+        }
+      },
+      "log_named": {
+        "from": "array_lookup_field",
+        "source": "log",
+        "lookup_source": "players",
+        "lookup_key": "id",
+        "source_key": "player_id",
+        "bring": "name",
+        "as": "player_name"
+      },
+      "last_play": {
+        "from": "array_last",
+        "source": "log"
+      },
+      "round_winners": {
+        "from": "array_group_argmax",
+        "source": "log_named",
+        "key": "round",
+        "subkey": "player_name",
+        "field": "points",
+        "op": "sum"
+      }
+    },
+    "actions": {
+      "add_points": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_increment_field",
+            "target": "players",
+            "match_key": "id",
+            "match_value": "$local.active_player_id",
+            "field": "score",
+            "by": "$action_payload.amount"
+          },
+          {
+            "type": "array_push",
+            "target": "log",
+            "value_source": {
+              "id": "$generate_id",
+              "player_id": "$local.active_player_id",
+              "points": "$action_payload.amount",
+              "round": "$state.round_num",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          }
+        ]
+      },
+      "add_custom": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_increment_field",
+            "target": "players",
+            "match_key": "id",
+            "match_value": "$local.active_player_id",
+            "field": "score",
+            "by": "$local.custom_points"
+          },
+          {
+            "type": "array_push",
+            "target": "log",
+            "value_source": {
+              "id": "$generate_id",
+              "player_id": "$local.active_player_id",
+              "points": "$local.custom_points",
+              "round": "$state.round_num",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "update_state",
+            "target": "$local.custom_points",
+            "value_source": ""
+          }
+        ]
+      },
+      "undo_last": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_decrement_field",
+            "target": "players",
+            "match_key": "id",
+            "match_value": "$state.last_play.player_id",
+            "field": "score",
+            "by": "$state.last_play.points"
+          },
+          {
+            "type": "array_remove",
+            "target": "log",
+            "match_key": "id",
+            "match_value": "$state.last_play.id"
+          },
+          {
+            "type": "show_toast",
+            "message": "Last play undone.",
+            "tone": "info"
+          }
+        ]
+      },
+      "next_round": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "increment_number",
+            "target": "round_num",
+            "amount": 1
+          },
+          {
+            "type": "show_toast",
+            "message": "Round $state.round_num – go.",
+            "tone": "success"
+          }
+        ]
+      },
+      "set_target": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "target_score",
+            "value_source": "$action_payload"
+          },
+          {
+            "type": "show_toast",
+            "message": "Playing to $state.target_score points.",
+            "tone": "success"
+          }
+        ]
+      },
+      "add_player": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "players",
+            "clear_bind": "$local.new_player",
+            "value_source": {
+              "id": "$generate_id",
+              "name": "$local.new_player",
+              "score": 0
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Seat added – tap their name to make them active.",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_player": {
+        "type": "array_remove",
+        "target": "players",
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "finish_game": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "matches",
+            "max_length": 50,
+            "value_source": {
+              "id": "$generate_id",
+              "game": "$state.event_name",
+              "winner": "$state.leader_name",
+              "top_score": "$state.leader_score",
+              "rounds": "$state.round_num",
+              "target": "$state.target_score",
+              "players": "$state.player_count",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "array_map_to",
+            "target": "players",
+            "set_field": "score",
+            "to_value": 0
+          },
+          {
+            "type": "update_state",
+            "target": "round_num",
+            "value_source": 1
+          },
+          {
+            "type": "array_clear",
+            "target": "log"
+          },
+          {
+            "type": "show_toast",
+            "message": "Match saved – fresh board, same crew.",
+            "tone": "success"
+          }
+        ]
+      },
+      "new_game": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_map_to",
+            "target": "players",
+            "set_field": "score",
+            "to_value": 0
+          },
+          {
+            "type": "update_state",
+            "target": "round_num",
+            "value_source": 1
+          },
+          {
+            "type": "array_clear",
+            "target": "log"
+          },
+          {
+            "type": "show_toast",
+            "message": "Fresh game – scores zeroed, back to round 1.",
+            "tone": "info"
+          }
+        ]
+      },
+      "clear_matches": {
+        "type": "array_clear",
+        "target": "matches"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nav_to_history": {
+        "type": "navigate",
+        "screen": "history",
+        "open_to": "everyone"
+      },
+      "nav_to_setup": {
+        "type": "navigate",
+        "screen": "setup",
+        "open_to": "everyone"
+      }
+    },
+    "initial_screen": "play",
+    "pulse": "Round $state.round_num · $state.leader_name leads on $state.leader_score",
+    "screens": {
+      "play": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Flex",
+            "direction": "column",
+            "gap": "xtight",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Pass and play",
+                "tone": "accent"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.event_name",
+                "bind": "$state.event_name",
+                "variant": "heading",
+                "placeholder": "What are you playing?"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Round $state.round_num · first to $state.target_score takes it"
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "History",
+                "icon": "history",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_history"
+              },
+              {
+                "type": "Button",
+                "label": "Setup",
+                "icon": "settings",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_setup"
+              }
+            ]
+          },
+          {
+            "type": "NextUp",
+            "title": "Next league night",
+            "note": "$state.event_name",
+            "empty": "Set the next one and it lands here."
+          },
+          {
+            "type": "Banner",
+            "tone": "success",
+            "icon": "trophy",
+            "title": "$state.leader_name wins",
+            "content": "That's $state.leader_score of the $state.target_score needed. Save the match and the board clears for the next one.",
+            "action_label": "Save this match",
+            "action_id": "finish_game",
+            "visible_when": "$state.game_over"
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "icon": "crown",
+                "label": "Leading",
+                "value": "$state.leader_name",
+                "caption": "on $state.leader_score points"
+              },
+              {
+                "icon": "target",
+                "label": "Target",
+                "value": "$state.target_score",
+                "caption": "points to win"
+              },
+              {
+                "icon": "star",
+                "label": "This round",
+                "source": "$state.log",
+                "where": {
+                  "round": "$state.round_num"
+                },
+                "sum": "points",
+                "caption": "points scored"
+              },
+              {
+                "icon": "history",
+                "label": "Plays",
+                "value": "$state.event_count",
+                "caption": "logged this game"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Whose turn",
+            "title": "Tap who's up",
+            "children": [
+              {
+                "type": "SegmentedControl",
+                "bind": "$local.active_player_id",
+                "options_source": "$state.players",
+                "option_value": "id",
+                "option_label": "name"
+              },
+              {
+                "type": "Accordion",
+                "title": "➕ Add a player",
+                "children": [
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "snug",
+                    "align": "center",
+                    "children": [
+                      {
+                        "type": "TextInput",
+                        "bind": "$local.new_player",
+                        "placeholder": "Player name",
+                        "expanded": true
+                      },
+                      {
+                        "type": "Button",
+                        "label": "Add",
+                        "icon": "plus",
+                        "variant": "secondary",
+                        "action_id": "add_player",
+                        "requires": [
+                          "$local.new_player"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Score",
+            "title": "Add points to the active player",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "wrap": true,
+                "children": [
+                  {
+                    "type": "Button",
+                    "label": "+1",
+                    "variant": "primary",
+                    "action_id": "add_points",
+                    "action_payload": {
+                      "amount": 1
+                    },
+                    "requires": [
+                      "$local.active_player_id"
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "+5",
+                    "variant": "primary",
+                    "action_id": "add_points",
+                    "action_payload": {
+                      "amount": 5
+                    },
+                    "requires": [
+                      "$local.active_player_id"
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "+10",
+                    "variant": "primary",
+                    "action_id": "add_points",
+                    "action_payload": {
+                      "amount": 10
+                    },
+                    "requires": [
+                      "$local.active_player_id"
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "−1",
+                    "variant": "subtle",
+                    "action_id": "add_points",
+                    "action_payload": {
+                      "amount": -1
+                    },
+                    "requires": [
+                      "$local.active_player_id"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "NumberInput",
+                    "bind": "$local.custom_points",
+                    "placeholder": "Custom amount…",
+                    "expanded": true
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "variant": "secondary",
+                    "action_id": "add_custom",
+                    "requires": [
+                      "$local.active_player_id",
+                      "$local.custom_points"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "wrap": true,
+                "children": [
+                  {
+                    "type": "Button",
+                    "label": "Next round",
+                    "icon": "arrow_forward",
+                    "variant": "secondary",
+                    "action_id": "next_round"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Undo last play",
+                    "icon": "arrow_back",
+                    "variant": "ghost",
+                    "action_id": "undo_last",
+                    "disabled_when_empty": "$state.event_count"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The board",
+            "title": "Race to $state.target_score",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.board_flagged",
+                "iterator": "p",
+                "gap": "tight",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No players yet",
+                  "subtitle": "Open ➕ Add a player above and name the first seat."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "user",
+                  "title": "$p.name",
+                  "trailing": "$p.score",
+                  "progress": "$p.pct",
+                  "badge_when": "$p.is_leader",
+                  "badge_icon": "crown"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Thanks for playing"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The record",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Every match this group has played.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Timeline",
+                "data_source": "$state.matches",
+                "title": "winner",
+                "subtitle": "game",
+                "time_field": "at"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The table, the board, the winning hand.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet – add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "history": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "The record",
+            "title": "How it went",
+            "subtitle": "Every play this game, who took each round, and the matches you've finished."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Rounds",
+            "title": "Who took each round",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.round_winners",
+                "iterator": "w",
+                "gap": "tight",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No rounds scored yet",
+                  "subtitle": "Add points and each round's winner shows up here."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "trophy",
+                  "title": "Round $w.label",
+                  "subtitle": "$w.winner",
+                  "trailing": "$w.value pts"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Every play",
+            "title": "This game, newest first",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.log_named",
+                "iterator": "e",
+                "gap": "tight",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "paginate": 12,
+                "empty": {
+                  "icon": "clock",
+                  "title": "No plays yet",
+                  "subtitle": "Points you add land here, newest first."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "star",
+                  "title": "$e.player_name",
+                  "subtitle": "Round $e.round",
+                  "trailing": "$e.points pts",
+                  "meta": "$e.at | relative_time"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Matches",
+            "title": "Finished games",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.matches",
+                "iterator": "m",
+                "gap": "tight",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No finished games yet",
+                  "subtitle": "When someone hits the target, save the match."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "trophy",
+                  "title": "$m.winner won $m.game",
+                  "subtitle": "$m.top_score points · $m.rounds rounds · $m.players playing",
+                  "meta": "$m.at | relative_time"
+                }
+              },
+              {
+                "type": "Button",
+                "label": "Clear match history",
+                "icon": "trash",
+                "variant": "ghost",
+                "size": "sm",
+                "tone": "danger",
+                "action_id": "clear_matches",
+                "confirm": "Delete every saved match? This can't be undone."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The record",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Every match this group has played.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Timeline",
+                "data_source": "$state.matches",
+                "title": "winner",
+                "subtitle": "game",
+                "time_field": "at"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The table, the board, the winning hand.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "setup": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Before you deal",
+            "title": "Set up the game",
+            "subtitle": "Pick what you're playing to and who's at the table."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Target",
+            "title": "What are we playing to?",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Currently playing to $state.target_score points. Tap a preset or type your own."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.game_presets",
+                "iterator": "gp",
+                "direction": "row",
+                "gap": "snug",
+                "empty": {
+                  "icon": "flag",
+                  "title": "No presets",
+                  "subtitle": "Type a target below instead."
+                },
+                "template": {
+                  "type": "Chip",
+                  "label": "$gp.name",
+                  "tone": "accent",
+                  "action_id": "set_target",
+                  "action_payload": "$gp.target"
+                }
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "NumberInput",
+                    "bind": "$local.target_draft",
+                    "placeholder": "Custom target…",
+                    "min": 1,
+                    "expanded": true
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Set target",
+                    "icon": "flag",
+                    "variant": "secondary",
+                    "action_id": "set_target",
+                    "action_payload": "$local.target_draft",
+                    "requires": [
+                      "$local.target_draft"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The table",
+            "title": "Seats",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Seats are play-slots on this one device – nobody signs in, and anyone can pick up the phone."
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_player",
+                    "placeholder": "Player name",
+                    "expanded": true
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "icon": "plus",
+                    "variant": "secondary",
+                    "action_id": "add_player",
+                    "requires": [
+                      "$local.new_player"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.players",
+                "iterator": "s",
+                "gap": "tight",
+                "empty": {
+                  "icon": "users",
+                  "title": "No seats yet",
+                  "subtitle": "Add the first player in the box above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "user",
+                  "title": "$s.name",
+                  "trailing": "$s.score pts",
+                  "actions": [
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "action_id": "remove_player",
+                      "action_payload": "$s.id",
+                      "confirm": "Take this seat off the board? Their score goes with it."
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Reset",
+            "title": "Start over",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "inset",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Zeroes every score, clears this game's plays and returns to round 1 without saving a match. The seats stay."
+                  },
+                  {
+                    "type": "Button",
+                    "label": "New game",
+                    "icon": "refresh",
+                    "variant": "outlined",
+                    "tone": "danger",
+                    "action_id": "new_game",
+                    "confirm": "Zero all scores and clear this game's plays?"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_memories"
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "score-keeper",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"3.5\" y=\"62\" width=\"13\" height=\"24\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"23.5\" y=\"46\" width=\"13\" height=\"40\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"43.5\" y=\"30\" width=\"13\" height=\"56\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"63.5\" y=\"12\" width=\"13\" height=\"74\" rx=\"4.55\" fill=\"accent\" fill-opacity=\"0.75\"/><rect x=\"83.5\" y=\"40\" width=\"13\" height=\"46\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><path d=\"M0 86 h100\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"103.5\" y=\"62\" width=\"13\" height=\"24\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"123.5\" y=\"46\" width=\"13\" height=\"40\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"143.5\" y=\"30\" width=\"13\" height=\"56\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"163.5\" y=\"12\" width=\"13\" height=\"74\" rx=\"4.55\" fill=\"accent\" fill-opacity=\"0.75\"/><rect x=\"183.5\" y=\"40\" width=\"13\" height=\"46\" rx=\"4.55\" fill=\"accent2\" fill-opacity=\"0.45\"/><path d=\"M0 86 h300\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "rsvp_plus_ones",
+      "dashboard",
+      "celebrate",
+      "spin_wheel"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Standings on the line – {title} is {how_soon}",
+    "arc.d1": "⏰ Get your game face on – {title} is {how_soon}",
+    "arc.d7": "📅 The table's waiting – {title} is {how_soon}.",
+    "arc.round_wrap": "Another match on the record. That's this {round_label} of {title} played",
+    "arc.series_wrap.last": "That was the last {title} – thanks for every round and every rematch.",
+    "arc.series_wrap.rounds": "{title} is in the books – {rounds} {rounds_label} of play, and that's the lot. Thanks for playing.",
+    "ask.early": "Playing at {title}? Tap Going, Maybe or Can't so we can set up the seats.",
+    "ask.halfway": "Still setting the seats – are you playing {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you taking a seat?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us set up the league.",
+    "invite.email.intro": "{host} is keeping score at {title} – {date_and_time} {place}. No account needed – tap below to say if you're playing.",
+    "maybes.ask": "Can you let us know if you're playing {title}? It helps us set up the table.",
+    "roundup.plan": "League plan: {when} {details} {schedule} {still_to_sort} {rides} Bring your A game."
+  }
+}

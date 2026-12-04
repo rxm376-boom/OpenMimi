@@ -1,0 +1,1935 @@
+{
+  "slug": "move-day",
+  "subject_model": "open_guests",
+  "title": "Move Day",
+  "icon": "📦",
+  "category": "day_of",
+  "description": "The run of show for a house move: when the van arrives and when it has to be back, when the keys are collected and when the old place has to be empty, every job with a time and one name on it, the box list room by room, and the short list of things that must not be packed until last. Everyone opens it on the morning and sees what is happening now, what is next, and which jobs still need someone. The people helping say whether they're turning up and how they're getting there, so lifts sort themselves out. It is the calm version of the most stressful day of the year.",
+  "tags": [
+    "move day",
+    "moving day",
+    "moving house",
+    "house move",
+    "flat move",
+    "moving",
+    "move",
+    "removals",
+    "removal van",
+    "van hire",
+    "packing",
+    "boxes",
+    "box list",
+    "new place",
+    "keys",
+    "key collection",
+    "landlord",
+    "tenancy",
+    "check-out",
+    "deposit",
+    "meter readings",
+    "movers",
+    "relocation",
+    "first night box",
+    "run of show",
+    "day of",
+    "helpers"
+  ],
+  "ast": {
+    "vibe": "graphite-pro",
+    "theme": {"heading_font": "Archivo", "body_font": "Archivo"},
+    "state": {
+      "event_name": "Moving to 14 Fernbank Road",
+      "move_note": "One van, one day, five of us. Find your name on the run of show, and say early if something slips – everything after it moves too.",
+      "move_date": "$event_date@08:00",
+      "old_address": "Flat 4, 61 Aldworth Street",
+      "new_address": "14 Fernbank Road",
+      "van_hire": "Luton van with a tail lift, Perry Road depot. Booking MR-40921.",
+      "van_arrives": "$event_date@08:30",
+      "van_back_by": "$event_date@18:00",
+      "van_note": "It has to be back at the depot by six, fuelled and swept out, or it's another day's hire. Build the last trip backwards from that.",
+      "keys_at": "$event_date@13:00",
+      "keys_note": "Keys are at the Fern Street agents from one o'clock – photo ID and the signed tenancy. Nothing goes into the new place before this.",
+      "empty_by": "$event_date@17:00",
+      "empty_note": "Old flat empty, swept and photographed by five for the check-out. Meter readings written down before the landlord walks through.",
+      "headcount": 0,
+      "rooms": [
+        "Kitchen",
+        "Bedroom",
+        "Spare room",
+        "Living room",
+        "Bathroom",
+        "Hall"
+      ],
+      "jobs": [
+        {
+          "id": "job_van",
+          "at": "$event_date@08:30",
+          "title": "Pick up the van",
+          "detail": "Booking MR-40921. Bring your licence and the card it was booked on.",
+          "place": "Perry Road depot",
+          "status": "upcoming",
+          "claimed_by": "sam",
+          "claimed_by_name": "Sam"
+        },
+        {
+          "id": "job_bed",
+          "at": "$event_date@09:00",
+          "title": "Dismantle the bed",
+          "detail": "Allen keys are in the toolkit. Bolts into a labelled bag, taped to the headboard – that bag is the difference between sleeping and not.",
+          "place": "Old flat, main bedroom",
+          "status": "upcoming",
+          "claimed_by": "marcus",
+          "claimed_by_name": "Marcus"
+        },
+        {
+          "id": "job_kitchen",
+          "at": "$event_date@09:00",
+          "title": "Wrap the kitchen",
+          "detail": "Glasses and plates in the small boxes with tea towels between them. The kettle stays out.",
+          "place": "Old flat, kitchen",
+          "status": "upcoming",
+          "claimed_by": "priya",
+          "claimed_by_name": "Priya"
+        },
+        {
+          "id": "job_dog",
+          "at": "$event_date@09:30",
+          "title": "Walk Nell and drop her at Ellie's",
+          "detail": "She panics with the front door open all day. Lead, bowls and her blanket go with her.",
+          "place": "Ellie's, 12 Mill Lane",
+          "status": "upcoming",
+          "claimed_by": "jo",
+          "claimed_by_name": "Jo"
+        },
+        {
+          "id": "job_load",
+          "at": "$event_date@10:30",
+          "title": "Load the van",
+          "detail": "Sofa and mattresses first, boxes packed tight around them, fragile flat on top.",
+          "place": "Old flat",
+          "status": "upcoming",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        {
+          "id": "job_keys",
+          "at": "$event_date@13:00",
+          "title": "Collect the keys",
+          "detail": "Photo ID and the signed tenancy. Photograph the meter readings at the new place while you're standing there.",
+          "place": "Fern Street agents",
+          "status": "upcoming",
+          "claimed_by": "priya",
+          "claimed_by_name": "Priya"
+        },
+        {
+          "id": "job_unload",
+          "at": "$event_date@14:00",
+          "title": "Unload into the right rooms",
+          "detail": "Every box has its room written on the side. Nothing gets stacked in the hall.",
+          "place": "14 Fernbank Road",
+          "status": "upcoming",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        {
+          "id": "job_clean",
+          "at": "$event_date@16:00",
+          "title": "Sweep and photograph the old flat",
+          "detail": "Corners, cupboards, oven. A photo of every empty room – that's the deposit.",
+          "place": "Old flat",
+          "status": "upcoming",
+          "claimed_by": "marcus",
+          "claimed_by_name": "Marcus"
+        },
+        {
+          "id": "job_landlord",
+          "at": "$event_date@16:30",
+          "title": "Meet the landlord for the check-out",
+          "detail": "Meter readings written down, both sets of keys handed over, forwarding address confirmed.",
+          "place": "Old flat",
+          "status": "upcoming",
+          "claimed_by": "dad",
+          "claimed_by_name": "Dad"
+        },
+        {
+          "id": "job_return",
+          "at": "$event_date@17:30",
+          "title": "Van back to the depot",
+          "detail": "Fuel it on Perry Road before you drop it – the depot's own fuel charge is brutal.",
+          "place": "Perry Road depot",
+          "status": "upcoming",
+          "claimed_by": "sam",
+          "claimed_by_name": "Sam"
+        }
+      ],
+      "boxes": [
+        {
+          "id": "box_books",
+          "label": "Books and the record shelf",
+          "room": "Living room",
+          "packed": true
+        },
+        {
+          "id": "box_plates",
+          "label": "Plates, bowls and mugs",
+          "room": "Kitchen",
+          "packed": true
+        },
+        {
+          "id": "box_pans",
+          "label": "Pans and the good knives",
+          "room": "Kitchen",
+          "packed": false
+        },
+        {
+          "id": "box_coats",
+          "label": "Winter coats and boots",
+          "room": "Bedroom",
+          "packed": true
+        },
+        {
+          "id": "box_bathroom",
+          "label": "Bathroom cabinet and towels",
+          "room": "Bathroom",
+          "packed": false
+        },
+        {
+          "id": "box_desk",
+          "label": "Desk drawers, cables, the printer",
+          "room": "Spare room",
+          "packed": false
+        },
+        {
+          "id": "box_frames",
+          "label": "Framed pictures – fragile, flat, on top",
+          "room": "Living room",
+          "packed": false
+        },
+        {
+          "id": "box_hall",
+          "label": "Shoes and the hall cupboard",
+          "room": "Hall",
+          "packed": true
+        }
+      ],
+      "last_out": [
+        {
+          "id": "last_kettle",
+          "item": "Kettle, two mugs, teabags, milk",
+          "note": "The first thing anyone wants at the other end, and the last thing you want to go hunting for.",
+          "loaded": false
+        },
+        {
+          "id": "last_chargers",
+          "item": "Chargers and the router",
+          "note": "Every device in the house is flat by lunchtime. These live in the bag by the door, never in a box.",
+          "loaded": false
+        },
+        {
+          "id": "last_toolkit",
+          "item": "The toolkit",
+          "note": "The bed comes apart at one end and goes back together at the other. Allen keys, screwdriver, the bag of bolts.",
+          "loaded": false
+        },
+        {
+          "id": "last_bedding",
+          "item": "Bedding for every bed",
+          "note": "A duvet and one pillow each, in a bin bag. Last into the van, first out of it – nobody has the energy to hunt for a duvet at midnight.",
+          "loaded": false
+        },
+        {
+          "id": "last_papers",
+          "item": "Tenancy paperwork, both sets of keys, meter photos",
+          "note": "These travel in a person's bag. A box is exactly where they get lost.",
+          "loaded": false
+        },
+        {
+          "id": "last_cleaning",
+          "item": "Cleaning kit and bin bags",
+          "note": "The old flat gets swept after it's empty, so this comes out of the van again at the end.",
+          "loaded": false
+        }
+      ],
+      "updates": [],
+      "weather": {},
+      "questions": [],
+      "memories": [],
+      "farewells": []
+    },
+    "local": {
+      "update_draft": "",
+      "new_last_item": "",
+      "new_last_note": ""
+    },
+    "derived_keys": {
+      "jobs_flagged": {
+        "from": "row_compute",
+        "source": "jobs",
+        "fields": {
+          "is_mine": "$item.claimed_by == $context.caller_id",
+          "is_claimed": "$item.claimed_by != ''",
+          "is_open": "$item.claimed_by == ''"
+        }
+      },
+      "now_list": {
+        "from": "array_filter",
+        "source": "jobs_flagged",
+        "match_key": "status",
+        "match_value": "now"
+      },
+      "now_count": {
+        "from": "array_count",
+        "source": "now_list"
+      },
+      "upcoming_list": {
+        "from": "array_filter",
+        "source": "jobs_flagged",
+        "match_key": "status",
+        "match_value": "upcoming"
+      },
+      "upcoming_sorted": {
+        "from": "array_sort",
+        "source": "upcoming_list",
+        "key": "at",
+        "order": "asc"
+      },
+      "next_job": {
+        "from": "array_first",
+        "source": "upcoming_sorted"
+      },
+      "jobs_open": {
+        "from": "array_filter",
+        "source": "jobs_flagged",
+        "match_key": "is_open",
+        "match_value": true
+      },
+      "jobs_open_count": {
+        "from": "array_count",
+        "source": "jobs_open"
+      },
+      "jobs_done_count": {
+        "from": "array_count_where",
+        "source": "jobs",
+        "match_key": "status",
+        "match_value": "done"
+      },
+      "box_count": {
+        "from": "array_count",
+        "source": "boxes"
+      },
+      "packed_count": {
+        "from": "array_count_where",
+        "source": "boxes",
+        "match_key": "packed",
+        "match_value": true
+      },
+      "boxes_left": {
+        "from": "compute",
+        "expression": "$state.box_count - $state.packed_count"
+      },
+      "all_packed": {
+        "from": "all_of",
+        "conditions": [
+          "$state.box_count > 0",
+          "$state.packed_count >= $state.box_count"
+        ]
+      },
+      "last_out_count": {
+        "from": "array_count",
+        "source": "last_out"
+      },
+      "last_out_in": {
+        "from": "array_count_where",
+        "source": "last_out",
+        "match_key": "loaded",
+        "match_value": true
+      },
+      "last_out_left": {
+        "from": "compute",
+        "expression": "$state.last_out_count - $state.last_out_in"
+      },
+      "last_out_clear": {
+        "from": "all_of",
+        "conditions": [
+          "$state.last_out_count > 0",
+          "$state.last_out_in >= $state.last_out_count"
+        ]
+      }
+    },
+    "triggers": [
+      {
+        "due": {
+          "collection": "jobs",
+          "field": "at",
+          "within_minutes": 30
+        },
+        "do": [
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "⏰ Up in 30 minutes: $action_payload.title"
+          },
+          {
+            "type": "notify",
+            "to": "$action_payload.claimed_by",
+            "message": "🙌 You're up in 30 minutes: $action_payload.title – $action_payload.place"
+          }
+        ]
+      },
+      {
+        "when": "$state.all_packed",
+        "do": [
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "📦 Every box on the list is packed. Only the last-out pile left."
+          }
+        ]
+      }
+    ],
+    "actions": {
+      "load_weather": {
+        "type": "fetch_data",
+        "topic": "weather",
+        "target": "weather",
+        "params": {
+          "lat": "$context.event.lat",
+          "lon": "$context.event.lon",
+          "name": "$context.event.venue"
+        },
+        "open_to": "everyone"
+      },
+      "go_jobs": {
+        "type": "navigate",
+        "screen": "jobs"
+      },
+      "go_boxes": {
+        "type": "navigate",
+        "screen": "boxes"
+      },
+      "claim_job": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "jobs",
+            "match": {
+              "id": "$action_payload",
+              "claimed_by_name": ""
+            },
+            "update_payload": {
+              "claimed_by": "$context.caller_id",
+              "claimed_by_name": "$context.caller_name"
+            }
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🙌 $context.caller_name picked up a job on move day"
+          },
+          {
+            "type": "show_toast",
+            "message": "It's yours – thank you, honestly.",
+            "tone": "success"
+          }
+        ]
+      },
+      "unclaim_job": {
+        "type": "array_update",
+        "target": "jobs",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "update_payload": {
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        "open_to": "everyone",
+        "own_only": true,
+        "own_field": "claimed_by"
+      },
+      "add_job": {
+        "type": "array_add",
+        "target": "jobs",
+        "value_source": "$action_payload",
+        "defaults": {
+          "status": "upcoming",
+          "claimed_by": "",
+          "claimed_by_name": ""
+        },
+        "toast": "On the run of show 📋",
+        "host_only": true
+      },
+      "remove_job": {
+        "type": "array_remove",
+        "target": "jobs",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "advance_job": {
+        "type": "array_update",
+        "target": "jobs",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "update_payload": {
+          "status": "$action_payload.value"
+        },
+        "host_only": true
+      },
+      "add_box": {
+        "type": "array_add",
+        "target": "boxes",
+        "value_source": "$action_payload",
+        "defaults": {
+          "packed": false
+        },
+        "toast": "On the box list 📦",
+        "open_to": "everyone"
+      },
+      "toggle_box": {
+        "type": "array_toggle_field",
+        "target": "boxes",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "field": "packed",
+        "open_to": "everyone"
+      },
+      "remove_box": {
+        "type": "array_remove",
+        "target": "boxes",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "toggle_last_out": {
+        "type": "array_toggle_field",
+        "target": "last_out",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "field": "loaded",
+        "open_to": "everyone"
+      },
+      "add_last_out": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "last_out",
+            "clear_bind": [
+              "$local.new_last_item",
+              "$local.new_last_note"
+            ],
+            "value_source": {
+              "id": "$generate_id",
+              "item": "$local.new_last_item",
+              "note": "$local.new_last_note",
+              "loaded": false
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Added to the last box out.",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_last_out": {
+        "type": "array_remove",
+        "target": "last_out",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "post_update": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "updates",
+            "clear_bind": "$local.update_draft",
+            "max_length": 50,
+            "value_source": {
+              "id": "$generate_id",
+              "text": "$local.update_draft",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Everyone's got it 📣",
+            "tone": "success"
+          }
+        ]
+      },
+      "remove_update": {
+        "type": "array_remove",
+        "target": "updates",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "set_van_arrives": {
+        "type": "update_state",
+        "target": "van_arrives",
+        "value_source": "$action_payload.value",
+        "host_only": true
+      },
+      "set_van_back_by": {
+        "type": "update_state",
+        "target": "van_back_by",
+        "value_source": "$action_payload.value",
+        "host_only": true
+      },
+      "set_keys_at": {
+        "type": "update_state",
+        "target": "keys_at",
+        "value_source": "$action_payload.value",
+        "host_only": true
+      },
+      "set_empty_by": {
+        "type": "update_state",
+        "target": "empty_by",
+        "value_source": "$action_payload.value",
+        "host_only": true
+      },
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_farewells": {
+        "type": "collection_query",
+        "collection": "farewells",
+        "target": "farewells",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "nav_to_manage": {
+        "type": "navigate",
+        "screen": "manage",
+        "open_to": "everyone"
+      }
+    },
+    "initial_screen": "home",
+    "on_mount": [
+      "load_weather",
+      "load_questions",
+      "load_memories",
+      "load_farewells"
+    ],
+    "pulse": "$state.jobs_open_count jobs still need someone · $state.boxes_left boxes left to pack",
+    "agenda": {
+      "source": "jobs",
+      "at": "at",
+      "title": "title",
+      "detail": "place"
+    },
+    "claims": {
+      "source": "jobs",
+      "item": "title",
+      "holder": "claimed_by_name",
+      "holder_key": "claimed_by"
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Move day",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Where you're moving to",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$state.move_date | date:long",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$state.van_arrives",
+                    "label": "until the van arrives",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.move_note",
+                    "bind": "$state.move_note",
+                    "multiline": true,
+                    "placeholder": "A note to everyone helping…",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Flex",
+            "direction": "row",
+            "wrap": true,
+            "gap": "snug",
+            "children": [
+              {
+                "type": "Button",
+                "label": "Run the day",
+                "icon": "settings",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "nav_to_manage",
+                "visible_when": "$context.is_host"
+              }
+            ]
+          },
+          {
+            "type": "Card",
+            "variant": "accent",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "The van",
+                "tone": "neutral"
+              },
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Picked up",
+                    "value": "$state.van_arrives | date:time"
+                  },
+                  {
+                    "label": "Back at the depot by",
+                    "value": "$state.van_back_by | date:time"
+                  }
+                ]
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.van_hire",
+                "bind": "$state.van_hire",
+                "size": "md",
+                "placeholder": "Which van, from where, booking reference…"
+              },
+              {
+                "type": "EditInline",
+                "value": "$state.van_note",
+                "bind": "$state.van_note",
+                "multiline": true,
+                "placeholder": "What the hire depends on…"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The two windows",
+            "title": "Keys in, old place out",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "stack_mobile": true,
+                "children": [
+                  {
+                    "type": "Card",
+                    "variant": "outlined",
+                    "children": [
+                      {
+                        "type": "Overline",
+                        "content": "Keys to the new place",
+                        "tone": "muted"
+                      },
+                      {
+                        "type": "Heading",
+                        "level": 3,
+                        "content": "$state.keys_at | date:time"
+                      },
+                      {
+                        "type": "EditInline",
+                        "value": "$state.keys_note",
+                        "bind": "$state.keys_note",
+                        "multiline": true,
+                        "placeholder": "Where the keys are and what to bring…"
+                      }
+                    ],
+                    "expanded": true
+                  },
+                  {
+                    "type": "Card",
+                    "variant": "outlined",
+                    "children": [
+                      {
+                        "type": "Overline",
+                        "content": "Old place empty by",
+                        "tone": "muted"
+                      },
+                      {
+                        "type": "Heading",
+                        "level": 3,
+                        "content": "$state.empty_by | date:time"
+                      },
+                      {
+                        "type": "EditInline",
+                        "value": "$state.empty_note",
+                        "bind": "$state.empty_note",
+                        "multiline": true,
+                        "placeholder": "What has to be true before you hand the keys back…"
+                      }
+                    ],
+                    "expanded": true
+                  }
+                ]
+              },
+              {
+                "type": "Callout",
+                "icon": "clock",
+                "title": "Everything else fits between these two",
+                "content": "Nothing can go into the new place before the keys, and nothing can be left at the old one after the check-out. If one of those times moves, tell everyone here first."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Who's turning up",
+            "title": "Say if you're around",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Are you around on move day?",
+                "needs": false,
+                "transport": true,
+                "plus_ones": true,
+                "show_list": true,
+                "headcount_target": "headcount",
+                "note_label": "Anything we should know? (only the person moving sees this)",
+                "empty": "Nobody's answered yet – be the first, it makes the whole day easier to plan."
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Answering also asks how you're getting here, so lifts sort themselves out: whoever is driving with a spare seat gets matched to whoever needs one."
+              }
+            ],
+            "role": "people"
+          },
+          {
+            "type": "Card",
+            "variant": "accent",
+            "visible_when": "$state.now_count",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Happening now",
+                "tone": "neutral"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.now_list",
+                "iterator": "n",
+                "gap": "tight",
+                "empty": {
+                  "icon": "clock",
+                  "title": "Nothing running",
+                  "subtitle": "The next job starts soon."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$n.title",
+                  "subtitle": "$n.place · $n.claimed_by_name",
+                  "meta": "$n.at | date:time"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Card",
+            "variant": "outlined",
+            "visible_when": "$state.next_job",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Up next",
+                "tone": "muted"
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": "snug",
+                "children": [
+                  {
+                    "type": "Flex",
+                    "direction": "column",
+                    "gap": "xtight",
+                    "expanded": true,
+                    "children": [
+                      {
+                        "type": "Text",
+                        "weight": "bold",
+                        "content": "$state.next_job.title"
+                      },
+                      {
+                        "type": "Text",
+                        "size": "sm",
+                        "tone": "muted",
+                        "content": "$state.next_job.place"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Badge",
+                    "content": "$state.next_job.at | date:time",
+                    "variant": "soft",
+                    "tone": "accent"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Do not pack",
+            "title": "The last box out",
+            "children": [
+              {
+                "type": "Callout",
+                "icon": "warning",
+                "title": "These stay out of the boxes",
+                "content": "Everything on this list is needed on the day itself or the first night, so it goes in last and comes out first. If you find one of these in a box, take it out again."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.last_out",
+                "iterator": "lo",
+                "gap": "tight",
+                "empty": {
+                  "icon": "box",
+                  "title": "Nothing on the list yet",
+                  "subtitle": "The kettle, the chargers, the toolkit and the bedding are the usual four."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "star",
+                  "title": "$lo.item",
+                  "subtitle": "$lo.note",
+                  "checkable": true,
+                  "checked": "$lo.loaded",
+                  "check_action": "toggle_last_out",
+                  "action_payload": "$lo.id"
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Tick each one only as it goes into the van at the very end. $state.last_out_left still out."
+              },
+              {
+                "type": "Banner",
+                "tone": "success",
+                "icon": "check_circle",
+                "title": "The last box is in",
+                "content": "That's everything on the list loaded. Lock up, check the meter one more time, and go.",
+                "visible_when": "$state.last_out_clear"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Run of show",
+            "title": "The whole day",
+            "children": [
+              {
+                "type": "StatRow",
+                "items": [
+                  {
+                    "label": "Jobs",
+                    "source": "$state.jobs",
+                    "icon": "list"
+                  },
+                  {
+                    "label": "Need someone",
+                    "value": "$state.jobs_open_count",
+                    "icon": "users"
+                  },
+                  {
+                    "label": "Done",
+                    "value": "$state.jobs_done_count",
+                    "icon": "check",
+                    "tone": "success"
+                  }
+                ]
+              },
+              {
+                "type": "Agenda",
+                "data_source": "$state.jobs_flagged",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "date_field": "at",
+                "time_field": "at",
+                "title": "title",
+                "subtitle": "place",
+                "tone": "status",
+                "tone_map": {
+                  "now": "accent",
+                  "upcoming": "info",
+                  "done": "neutral"
+                },
+                "action_id": "go_jobs",
+                "empty": {
+                  "icon": "list",
+                  "title": "Nothing on the run of show yet",
+                  "subtitle": "The person moving builds the day's jobs under Run the day."
+                }
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "One name per job, so nobody ends up carrying the wardrobe alone by accident. Put yours on one from Jobs."
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Boxes",
+            "title": "What's packed, and where it lands",
+            "children": [
+              {
+                "type": "ProgressBar",
+                "source": "$state.boxes",
+                "where": {
+                  "packed": true
+                },
+                "of": "$state.boxes",
+                "tone": "accent",
+                "size": "lg"
+              },
+              {
+                "type": "Text",
+                "content": "$state.packed_count of $state.box_count boxes packed · $state.boxes_left to go"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.boxes",
+                "variant": "grouped",
+                "where": [
+                  {
+                    "field": "packed",
+                    "op": "eq",
+                    "value": false
+                  }
+                ],
+                "iterator": "b",
+                "gap": "tight",
+                "empty": {
+                  "icon": "check_circle",
+                  "title": "Every box is packed",
+                  "subtitle": "Only the last-out pile left."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "box",
+                  "title": "$b.label",
+                  "subtitle": "Goes in the $b.room"
+                }
+              },
+              {
+                "type": "Button",
+                "label": "Open the box list",
+                "icon": "box",
+                "variant": "secondary",
+                "align": "center",
+                "action_id": "go_boxes"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Outside",
+            "title": "What it's doing out there",
+            "children": [
+              {
+                "type": "WeatherCard",
+                "data_source": "$state.weather"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Rain changes the order: mattresses and the sofa go in first and wrapped, boxes after, and someone stands in the doorway with a towel."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Live updates",
+            "title": "From the person moving",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.updates",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "u",
+                "gap": "snug",
+                "empty": {
+                  "icon": "bell",
+                  "title": "No updates yet",
+                  "subtitle": "Running late, van stuck, keys delayed – it all lands here from Run the day."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "children": [
+                    {
+                      "type": "Text",
+                      "content": "$u.text"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "size": "sm",
+                          "tone": "muted",
+                          "content": "$u.at | relative_time"
+                        },
+                        {
+                          "type": "Button",
+                          "label": "Remove",
+                          "variant": "ghost",
+                          "size": "sm",
+                          "tone": "danger",
+                          "visible_when": "$context.is_host",
+                          "action_id": "remove_update",
+                          "action_payload": "$u.id",
+                          "confirm": "Remove this update?"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Both ends",
+            "title": "Where to go",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Loading at",
+                    "tone": "muted"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.old_address",
+                    "bind": "$state.old_address",
+                    "size": "md",
+                    "placeholder": "The old address…"
+                  },
+                  {
+                    "type": "Divider",
+                    "spacing": "snug"
+                  },
+                  {
+                    "type": "Overline",
+                    "content": "Unloading at",
+                    "tone": "muted"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.new_address",
+                    "bind": "$state.new_address",
+                    "size": "md",
+                    "placeholder": "The new address…"
+                  }
+                ]
+              }
+            ],
+            "role": "location"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "placeholder": "What time? What should I bring? Where do I park?",
+                "empty": {
+                  "icon": "chat",
+                  "title": "No questions yet",
+                  "subtitle": "Ask one and the answer shows here for everyone."
+                }
+              }
+            ],
+            "role": "updates"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Where you're moving to",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The new place",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The van, the stairs, the first room that looked like yours.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "And anything worth saying about the old one.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Guestbook",
+                "collection": "farewells",
+                "data_source": "$state.farewells",
+                "title": "Last word on the old place",
+                "placeholder": "What you will miss, or absolutely will not…",
+                "empty": {
+                  "icon": "home",
+                  "title": "Nothing said yet",
+                  "subtitle": "Somebody has to be sentimental first."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "jobs": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "One name per job",
+            "title": "Jobs",
+            "subtitle": "$state.jobs_open_count still need someone. Take one and it moves to the top of your list."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Mine",
+            "title": "What I'm on",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.jobs_flagged",
+                "where": [
+                  {
+                    "field": "is_mine",
+                    "op": "eq",
+                    "value": true
+                  }
+                ],
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "iterator": "m",
+                "gap": "tight",
+                "empty": {
+                  "icon": "star",
+                  "title": "Nothing yet",
+                  "subtitle": "Take one from Still open below and it shows up here."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$m.at | date:time · $m.title",
+                  "subtitle": "$m.place · $m.detail",
+                  "tone": "accent",
+                  "actions": [
+                    {
+                      "label": "Hand it back",
+                      "icon": "refresh",
+                      "action_id": "unclaim_job",
+                      "action_payload": "$m.id",
+                      "own_only": true,
+                      "own_field": "claimed_by"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Still open",
+            "title": "Jobs that need someone",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.jobs_open",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "iterator": "o",
+                "gap": "tight",
+                "empty": {
+                  "icon": "check_circle",
+                  "title": "Every job has a person",
+                  "subtitle": "Nothing left to hand out. That almost never happens."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$o.at | date:time · $o.title",
+                  "subtitle": "$o.place · $o.detail",
+                  "actions": [
+                    {
+                      "label": "I'll do it",
+                      "icon": "check",
+                      "tone": "success",
+                      "action_id": "claim_job",
+                      "action_payload": "$o.id"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Everyone",
+            "title": "Who's on what",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.jobs_flagged",
+                "where": [
+                  {
+                    "field": "is_claimed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ],
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "iterator": "c",
+                "gap": "tight",
+                "variant": "grouped",
+                "empty": {
+                  "icon": "users",
+                  "title": "Nobody's taken a job yet",
+                  "subtitle": "Names land here the moment someone taps I'll do it."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$c.title",
+                  "subtitle": "$c.at | date:time · $c.place",
+                  "trailing": "$c.claimed_by_name"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "boxes": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "What's in them, where they land",
+            "title": "Boxes",
+            "subtitle": "$state.boxes_left still to pack. Write the room on the side of every one and unloading takes half as long."
+          },
+          {
+            "type": "StatRow",
+            "items": [
+              {
+                "label": "Boxes",
+                "value": "$state.box_count",
+                "icon": "box"
+              },
+              {
+                "label": "Packed",
+                "value": "$state.packed_count",
+                "icon": "check",
+                "tone": "success"
+              },
+              {
+                "label": "To go",
+                "value": "$state.boxes_left",
+                "icon": "clock"
+              }
+            ]
+          },
+          {
+            "type": "FormCard",
+            "title": "Add a box",
+            "submit": "add_box",
+            "submit_label": "Add it to the list",
+            "fields": [
+              {
+                "key": "label",
+                "label": "What's in it",
+                "type": "text",
+                "placeholder": "e.g. Pans and the good knives",
+                "required": true
+              },
+              {
+                "key": "room",
+                "label": "Which room at the new place",
+                "type": "select",
+                "options_source": "$state.rooms"
+              }
+            ]
+          },
+          {
+            "type": "List",
+            "data_source": "$state.boxes",
+            "filter": {
+              "key": "room"
+            },
+            "searchable": true,
+            "iterator": "bx",
+            "gap": "tight",
+            "empty": {
+              "icon": "box",
+              "title": "No boxes on the list yet",
+              "subtitle": "Add the first one above – one line per box is plenty."
+            },
+            "template": {
+              "type": "ListRow",
+              "icon": "box",
+              "title": "$bx.label",
+              "subtitle": "Goes in the $bx.room",
+              "checkable": true,
+              "checked": "$bx.packed",
+              "check_action": "toggle_box",
+              "action_payload": "$bx.id",
+              "actions": [
+                {
+                  "label": "Remove",
+                  "icon": "trash",
+                  "tone": "danger",
+                  "visible_when": "$context.is_host",
+                  "action_id": "remove_box",
+                  "action_payload": "$bx.id",
+                  "confirm": "Take this box off the list?"
+                }
+              ]
+            }
+          },
+          {
+            "type": "Callout",
+            "icon": "info",
+            "title": "Label the side, not the top",
+            "content": "Boxes get stacked, and the top is the one face nobody can read. Room on the side, plus FRAGILE if it is, plus OPEN FIRST on the two or three you'll want that night."
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Organizer tools",
+            "title": "Run the day",
+            "subtitle": "Set the four times that can't move, build the jobs, walk the day along, and tell everyone when something slips."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The times that can't move",
+            "title": "Van and windows",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "These four are the spine of the day. Change one here and every countdown, reminder and card follows."
+              },
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Van picked up",
+                    "tone": "muted"
+                  },
+                  {
+                    "type": "DatePicker",
+                    "bind": "$state.van_arrives",
+                    "mode": "datetime",
+                    "minute_interval": 15,
+                    "write_action": "set_van_arrives",
+                    "placeholder": "When the van is collected"
+                  },
+                  {
+                    "type": "Overline",
+                    "content": "Van back at the depot",
+                    "tone": "muted"
+                  },
+                  {
+                    "type": "DatePicker",
+                    "bind": "$state.van_back_by",
+                    "mode": "datetime",
+                    "minute_interval": 15,
+                    "write_action": "set_van_back_by",
+                    "placeholder": "When it has to be back"
+                  },
+                  {
+                    "type": "Overline",
+                    "content": "Keys at the new place",
+                    "tone": "muted"
+                  },
+                  {
+                    "type": "DatePicker",
+                    "bind": "$state.keys_at",
+                    "mode": "datetime",
+                    "minute_interval": 15,
+                    "write_action": "set_keys_at",
+                    "placeholder": "When the keys are released"
+                  },
+                  {
+                    "type": "Overline",
+                    "content": "Old place empty",
+                    "tone": "muted"
+                  },
+                  {
+                    "type": "DatePicker",
+                    "bind": "$state.empty_by",
+                    "mode": "datetime",
+                    "minute_interval": 15,
+                    "write_action": "set_empty_by",
+                    "placeholder": "When it has to be cleared"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Add a job",
+            "title": "Build the run of show",
+            "children": [
+              {
+                "type": "FormCard",
+                "submit": "add_job",
+                "submit_label": "Add to the run of show",
+                "fields": [
+                  {
+                    "key": "at",
+                    "label": "When",
+                    "type": "datetime",
+                    "required": true
+                  },
+                  {
+                    "key": "title",
+                    "label": "The job",
+                    "type": "text",
+                    "placeholder": "e.g. Dismantle the bed",
+                    "required": true
+                  },
+                  {
+                    "key": "place",
+                    "label": "Where",
+                    "type": "text",
+                    "placeholder": "e.g. Old flat, main bedroom"
+                  },
+                  {
+                    "key": "detail",
+                    "label": "Anything the person needs to know",
+                    "type": "text",
+                    "placeholder": "e.g. Allen keys are in the toolkit"
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.jobs",
+                "sort": {
+                  "by": "at",
+                  "order": "asc"
+                },
+                "iterator": "r",
+                "gap": "tight",
+                "empty": {
+                  "icon": "list",
+                  "title": "Nothing on the run of show yet",
+                  "subtitle": "Add the first job above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$r.at | date:time · $r.title",
+                  "subtitle": "$r.place · $r.claimed_by_name",
+                  "actions": [
+                    {
+                      "label": "Remove",
+                      "icon": "trash",
+                      "tone": "danger",
+                      "action_id": "remove_job",
+                      "action_payload": "$r.id",
+                      "confirm": "Take this job off the run of show?"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The board",
+            "title": "Walk the day along",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Move a job on when it starts and everyone's Move day tab follows straight away. Half an hour before each one, you and whoever took it both get a nudge."
+              },
+              {
+                "type": "StatusFlow",
+                "data_source": "$state.jobs",
+                "status_field": "status",
+                "stages": [
+                  {
+                    "value": "upcoming",
+                    "label": "Upcoming",
+                    "tone": "info"
+                  },
+                  {
+                    "value": "now",
+                    "label": "Now",
+                    "tone": "accent"
+                  },
+                  {
+                    "value": "done",
+                    "label": "Done",
+                    "tone": "neutral"
+                  }
+                ],
+                "advance_action": "advance_job",
+                "advance_visible_to": "owner",
+                "title_field": "title",
+                "subtitle_field": "place",
+                "empty": {
+                  "icon": "list",
+                  "title": "No jobs yet",
+                  "subtitle": "Add the first one with the form above."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Do not pack",
+            "title": "The last box out",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "The kettle, the chargers, the toolkit and the bedding are the usual four. Add anything else you know you'll want before the boxes are open."
+              },
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_last_item",
+                    "placeholder": "What stays out, e.g. The toolkit"
+                  },
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_last_note",
+                    "placeholder": "Why it stays out (optional)"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add to the last box",
+                    "icon": "plus",
+                    "variant": "primary",
+                    "action_id": "add_last_out",
+                    "requires": [
+                      "$local.new_last_item"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.last_out",
+                "iterator": "lx",
+                "gap": "tight",
+                "variant": "grouped",
+                "empty": {
+                  "icon": "box",
+                  "title": "Nothing on the list yet",
+                  "subtitle": "Add the first thing above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$lx.item",
+                  "subtitle": "$lx.note",
+                  "actions": [
+                    {
+                      "label": "Remove",
+                      "icon": "trash",
+                      "tone": "danger",
+                      "action_id": "remove_last_out",
+                      "action_payload": "$lx.id",
+                      "confirm": "Take this off the last-out list?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Tell everyone",
+            "title": "Post an update",
+            "children": [
+              {
+                "type": "TextArea",
+                "bind": "$local.update_draft",
+                "placeholder": "e.g. Keys are ready early – we can start unloading from 12:30.",
+                "rows": 2
+              },
+              {
+                "type": "Button",
+                "label": "Post it",
+                "icon": "bell",
+                "variant": "primary",
+                "action_id": "post_update",
+                "requires": [
+                  "$local.update_draft"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "move-day",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><rect x=\"18\" y=\"18\" width=\"22\" height=\"22\" rx=\"4\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.6\" stroke-opacity=\"0.45\"/><rect x=\"78\" y=\"78\" width=\"22\" height=\"22\" rx=\"4\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.4\"/><rect x=\"82\" y=\"22\" width=\"10\" height=\"10\" rx=\"2\" fill=\"accent\" fill-opacity=\"0.3\"/><rect x=\"26\" y=\"86\" width=\"10\" height=\"10\" rx=\"2\" fill=\"accent2\" fill-opacity=\"0.28\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"4\" y=\"44\" width=\"34\" height=\"34\" rx=\"5.44\" fill=\"accent\" fill-opacity=\"0.55\"/><rect x=\"44\" y=\"30\" width=\"42\" height=\"42\" rx=\"6.72\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"92\" y=\"50\" width=\"28\" height=\"28\" rx=\"4.48\" fill=\"accent\" fill-opacity=\"0.35\"/><rect x=\"44\" y=\"30\" width=\"42\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\"/><path d=\"M0 86 h100\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"104\" y=\"44\" width=\"34\" height=\"34\" rx=\"5.44\" fill=\"accent\" fill-opacity=\"0.55\"/><rect x=\"144\" y=\"30\" width=\"42\" height=\"42\" rx=\"6.72\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"192\" y=\"50\" width=\"28\" height=\"28\" rx=\"4.48\" fill=\"accent\" fill-opacity=\"0.35\"/><rect x=\"144\" y=\"30\" width=\"42\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\"/><path d=\"M0 86 h300\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "map_pick",
+      "barcode"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d7": "Collect moving boxes",
+    "arc.d1": "Finish packing the boxes"
+  },
+  "mimi_voice": {
+    "arc.commitments": "Your job for the move – {commitments}.",
+    "arc.d0": "🎉 Lift with your knees – {title} is {how_soon}",
+    "arc.d1": "⏰ Last boxes taped – {title} is {how_soon}",
+    "arc.d7": "📅 Start collecting boxes – {title} is {how_soon}.",
+    "arc.wrap": "Thank you for every box you carried on {title}",
+    "ask.early": "Can you lend a hand at {title}? Tap Going, Maybe or Can't so we know how many helpers we'll have.",
+    "ask.halfway": "We'd be glad of your help – can you make {title}?",
+    "ask.last": "Last call for {title} – {closes}. Can you help us move?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the move.",
+    "invite.email.intro": "{host} is moving and could use your help at {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is close – can you let us know if you can help? It helps us plan the jobs.",
+    "nudge.reminder": "Thank you for helping us move – {commitments}. {when} {details}",
+    "roundup.plan": "Moving plan: {when} {details} {schedule} {still_to_sort} {rides} Wear comfy shoes.",
+    "transport.ask": "{short} helpers still need a lift to {title} – got a spare seat? Say so on the event."
+  },
+  "samples": [
+    "old_address",
+    "new_address"
+  ]
+}

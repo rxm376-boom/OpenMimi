@@ -1,0 +1,71 @@
+{
+  "id": "calm-arc",
+  "motion": "none",
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "series",
+      "day_of"
+    ],
+    "keywords": [
+      "yoga",
+      "wellness",
+      "meditation",
+      "spa",
+      "stretch",
+      "breathe",
+      "mindfulness",
+      "reset"
+    ],
+    "language": "organic"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><path d=\"M8 30 C 24 18, 44 18, 60 30\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.24\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M14 38 C 27 29, 41 29, 54 38\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.16\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M62 82 C 78 70, 98 70, 114 82\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.24\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M68 90 C 81 81, 95 81, 108 90\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.15\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"88\" cy=\"30\" r=\"3.2\" fill=\"accent\" fill-opacity=\"0.22\"/><circle cx=\"30\" cy=\"72\" r=\"2.8\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><circle cx=\"50\" cy=\"62\" r=\"12\" fill=\"accent\" fill-opacity=\"0.85\"/><path d=\"M22 56 C 30 38, 70 38, 78 56\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.7\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M28 44 C 36 28, 64 28, 72 44\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.9\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M36 32 C 42 22, 58 22, 64 32\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.5\" stroke-width=\"4.4\" stroke-linecap=\"round\"/></g>",
+      "fit": {
+        "x": 22.0,
+        "y": 24.5,
+        "w": 56.0,
+        "h": 49.5
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(150,54) scale(0.86)\"><circle cx=\"0\" cy=\"12\" r=\"12\" fill=\"accent\" fill-opacity=\"0.85\"/><path d=\"M-28 6 C -20 -12, 20 -12, 28 6\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.7\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M-22 -6 C -14 -22, 14 -22, 22 -6\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.9\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M-14 -18 C -8 -28, 8 -28, 14 -18\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.5\" stroke-width=\"4.4\" stroke-linecap=\"round\"/></g><path d=\"M72 60 C 86 48, 104 48, 118 60\" fill=\"none\" stroke=\"accent\" stroke-opacity=\"0.32\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M182 60 C 196 48, 214 48, 228 60\" fill=\"none\" stroke=\"accent2\" stroke-opacity=\"0.3\" stroke-width=\"4\" stroke-linecap=\"round\"/></g>",
+      "fit": {
+        "x": 72.0,
+        "y": 32.07,
+        "w": 156.0,
+        "h": 42.57
+      }
+    }
+  ]
+}

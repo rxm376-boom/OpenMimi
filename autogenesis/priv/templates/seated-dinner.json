@@ -1,0 +1,662 @@
+{
+  "slug": "seated-dinner",
+  "title": "Sit-Down Dinner",
+  "icon": "🍽️",
+  "category": "gathering",
+  "subject_model": "open_guests",
+  "description": "The evening with a table plan – a rehearsal dinner, an awards night, a birthday with place cards, a wedding breakfast. Guests RSVP and pick their main course in the same tap, then take a seat from the room the host laid out; the host can seat anyone themselves, sees the choices as a tally, and answers the same three questions once in a Q&A everyone can read. A countdown, the address, and who is sitting where.",
+  "tags": [
+    "seating chart",
+    "seating plan",
+    "table plan",
+    "who sits where",
+    "place cards",
+    "sit down dinner",
+    "rehearsal dinner",
+    "wedding breakfast",
+    "awards dinner",
+    "gala",
+    "banquet",
+    "formal dinner",
+    "dinner party",
+    "tables",
+    "seats",
+    "rsvp",
+    "menu choice",
+    "main course",
+    "dietary",
+    "faq",
+    "questions",
+    "supper club",
+    "paid dinner"
+  ],
+  "ast": {
+    "vibe": "luxe-noir",
+    "theme": {
+      "heading_font": "Bodoni Moda",
+      "body_font": "Lato"
+    },
+    "initial_screen": "home",
+    "state": {
+      "event_name": "The Rehearsal Dinner",
+      "pitch": "A long table, a proper menu and nowhere to be after.",
+      "place_line": "The Long Room, 14 Bridge Street",
+      "dress_code": "Smart – no black tie, honestly",
+      "menu_note": "Three courses. Tell us what you'd like when you RSVP and we'll have a card at your place.",
+      "tables": [
+        {
+          "id": "t1",
+          "name": "Table 1",
+          "seats": 4
+        },
+        {
+          "id": "t2",
+          "name": "Table 2",
+          "seats": 4
+        }
+      ],
+      "seats": [],
+      "questions": [],
+      "headcount": 0,
+      "memories": [],
+      "attending": []
+    },
+    "local": {
+      "table_draft": "",
+      "seats_draft": 8
+    },
+    "schemas": {
+      "seats": {
+        "fields": {
+          "table_id": "text",
+          "name": "text",
+          "user_id": "text",
+          "party": "number"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {
+      "seats_taken": {
+        "from": "array_sum",
+        "source": "seats",
+        "field": "party"
+      },
+      "seats_total": {
+        "from": "array_sum",
+        "source": "tables",
+        "field": "seats"
+      }
+    },
+    "pulse": "$state.headcount coming · $state.seats_taken of $state.seats_total seated",
+    "claims": {
+      "source": "tables",
+      "item": "name",
+      "needed": "seats",
+      "via": {
+        "source": "seats",
+        "key": "table_id",
+        "who": "name",
+        "who_key": "user_id",
+        "qty": "party"
+      }
+    },
+    "on_mount": [
+      "load_seats",
+      "load_questions",
+      "load_memories"
+    ],
+    "actions": {
+      "load_seats": {
+        "type": "collection_query",
+        "collection": "seats",
+        "target": "seats",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "take_seat": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_upsert",
+            "collection": "seats",
+            "match_key": "user_id",
+            "match_value": "$context.caller_id",
+            "conflict_message": "That table is full – pick another.",
+            "value_source": {
+              "table_id": "$action_payload.table_id",
+              "name": "$context.caller_name",
+              "user_id": "$context.caller_id",
+              "party": "$context.caller_party"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "That's your seat.",
+            "tone": "success"
+          }
+        ]
+      },
+      "leave_seat": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "seats",
+            "match_key": "user_id",
+            "match_value": "$context.caller_id",
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Seat given up.",
+            "tone": "info"
+          }
+        ]
+      },
+      "add_table": {
+        "type": "array_push",
+        "target": "tables",
+        "host_only": true,
+        "clear_bind": "$local.table_draft",
+        "toast": "Table added",
+        "value_source": {
+          "id": "$generate_id",
+          "name": "$local.table_draft",
+          "seats": 8
+        }
+      },
+      "remove_table": {
+        "type": "array_remove",
+        "target": "tables",
+        "host_only": true,
+        "match_key": "id",
+        "match_value": "$action_payload"
+      },
+      "seat_more": {
+        "type": "array_increment_field",
+        "target": "tables",
+        "host_only": true,
+        "field": "seats",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "by": 1
+      },
+      "seat_fewer": {
+        "type": "array_decrement_field",
+        "target": "tables",
+        "host_only": true,
+        "field": "seats",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "by": 1,
+        "min": 0
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "You're invited",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the evening",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the evening…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until we sit down",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The evening",
+            "title": "Where and what",
+            "treatment": "paper",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Where",
+                    "value": "$state.place_line",
+                    "visible_when": "!$context.is_owner"
+                  },
+                  {
+                    "label": "Per person",
+                    "value": "$context.event.cost | currency",
+                    "visible_when": "$context.event.cost"
+                  },
+                  {
+                    "label": "Dress",
+                    "value": "$state.dress_code",
+                    "visible_when": "!$context.is_owner"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.place_line",
+                "value": "$state.place_line",
+                "placeholder": "Add the address…",
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.dress_code",
+                "value": "$state.dress_code",
+                "placeholder": "Dress code…",
+                "visible_when": "$context.is_owner"
+              },
+              {
+                "type": "Text",
+                "content": "$state.menu_note",
+                "tone": "muted",
+                "size": "sm"
+              }
+            ],
+            "role": "location"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Are you coming?",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Are you coming?",
+                "headcount_target": "headcount",
+                "needs": true,
+                "note_label": "Anything we should know? (only we see it)",
+                "asks": [
+                  {
+                    "key": "main_course",
+                    "label": "Main course",
+                    "kind": "choice",
+                    "each": true,
+                    "options": [
+                      "Fish",
+                      "Beef",
+                      "Vegetarian"
+                    ],
+                    "required": true
+                  },
+                  {
+                    "key": "speech",
+                    "label": "Are you making a speech?",
+                    "kind": "yes_no"
+                  }
+                ],
+                "empty": "Nobody's answered yet – be the first.",
+                "guest_names": "required",
+                "guests_target": "attending"
+              }
+            ],
+            "role": "people"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The room",
+            "title": "Where you're sitting",
+            "treatment": "accent",
+            "children": [
+              {
+                "type": "SeatingChart",
+                "data_source": "$state.tables",
+                "fills_source": "$state.seats",
+                "key_field": "table_id",
+                "label_field": "name",
+                "capacity_field": "seats",
+                "who_field": "name",
+                "qty_field": "party",
+                "claim_action": "take_seat",
+                "release_action": "leave_seat",
+                "title": "Take a seat",
+                "empty": {
+                  "icon": "users",
+                  "title": "No tables yet",
+                  "subtitle": "The host lays out the room below."
+                }
+              },
+              {
+                "type": "List",
+                "title": "Everyone at the table",
+                "data_source": "$state.attending",
+                "empty": "The list fills in as people answer.",
+                "template": {
+                  "type": "ListRow",
+                  "title": "$item.name",
+                  "subtitle": "$item.with"
+                }
+              }
+            ],
+            "role": "people"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask us anything",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "placeholder": "Parking? Kids? What time does it end?",
+                "empty": {
+                  "icon": "chat",
+                  "title": "No questions yet",
+                  "subtitle": "Ask and we'll answer it here for everyone."
+                }
+              }
+            ],
+            "role": "updates"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Host",
+            "title": "Lay out the room",
+            "visible_when": "$context.is_host",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "tight",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.table_draft",
+                    "placeholder": "Table name"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add table",
+                    "action_id": "add_table",
+                    "variant": "primary"
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.tables",
+                "iterator": "table",
+                "gap": "tight",
+                "empty": {
+                  "icon": "users",
+                  "title": "No tables yet",
+                  "subtitle": "Add the first one above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$table.name",
+                  "subtitle": "$table.seats seats",
+                  "icon": "users",
+                  "actions": [
+                    {
+                      "label": "−",
+                      "action_id": "seat_fewer",
+                      "action_payload": "$table.id"
+                    },
+                    {
+                      "label": "+",
+                      "action_id": "seat_more",
+                      "action_payload": "$table.id"
+                    },
+                    {
+                      "label": "Remove",
+                      "action_id": "remove_table",
+                      "action_payload": "$table.id",
+                      "tone": "danger",
+                      "confirm": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the evening",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Photos from the table",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Whatever you caught – the table before anyone sat down, the toast, the mess afterwards.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "Nothing yet – add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "seated-dinner",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><circle cx=\"60\" cy=\"60\" r=\"20\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.6\" stroke-opacity=\"0.4\"/><circle cx=\"60\" cy=\"60\" r=\"9\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.4\"/><circle cx=\"0\" cy=\"0\" r=\"3\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"120\" cy=\"0\" r=\"3\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"0\" cy=\"120\" r=\"3\" fill=\"accent\" fill-opacity=\"0.35\"/><circle cx=\"120\" cy=\"120\" r=\"3\" fill=\"accent\" fill-opacity=\"0.35\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"accent\" fill-opacity=\"0.16\"/><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.8\" stroke-opacity=\"0.7\"/><circle cx=\"50\" cy=\"50\" r=\"30\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.6\"/><circle cx=\"50\" cy=\"50\" r=\"16\" fill=\"accent2\" fill-opacity=\"0.22\"/><circle cx=\"-12\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/><circle cx=\"112\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><circle cx=\"150\" cy=\"50\" r=\"42\" fill=\"accent\" fill-opacity=\"0.16\"/><circle cx=\"150\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.8\" stroke-opacity=\"0.7\"/><circle cx=\"150\" cy=\"50\" r=\"30\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.6\"/><circle cx=\"150\" cy=\"50\" r=\"16\" fill=\"accent2\" fill-opacity=\"0.22\"/><circle cx=\"88\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/><circle cx=\"212\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "day_of",
+      "guestbook"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Your seat is waiting – {title} is {how_soon}",
+    "arc.d1": "⏰ The table is nearly laid – {title} is {how_soon}",
+    "arc.d7": "📅 Something to look forward to – {title} is {how_soon}.",
+    "arc.wrap": "Thank you for joining us at {title}. It was a pleasure to have you at the table",
+    "ask.early": "Will you join us for {title}? Tap Going, Maybe or Can't so we can set a place for you.",
+    "ask.halfway": "We'd be delighted to have you – will you be joining us for {title}?",
+    "ask.last": "Last call for {title} – {closes}. May we set a place for you?",
+    "asks.ask": "A quick question ahead of {title} – could you answer “{question}” on the event? It helps us prepare.",
+    "guests.ask": "Will anyone be joining you at {title}? Please add their names on the event so we can seat them.",
+    "invite.email.intro": "{host} requests the pleasure of your company at {title} – {date_and_time} {place}. No account needed – tap below to reply.",
+    "maybes.ask": "{title} is approaching – may we ask whether you'll be joining us? It helps us plan the table.",
+    "roundup.plan": "Ahead of the evening: {when} {details} {schedule} {still_to_sort} {rides} We look forward to seeing you.",
+    "transport.ask": "{short} guests still need a lift to {title} – if you're driving and have a seat to spare, please say so on the event."
+  },
+  "samples": [
+    "place_line"
+  ]
+}

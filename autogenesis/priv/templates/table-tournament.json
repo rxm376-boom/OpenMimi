@@ -1,0 +1,591 @@
+{
+  "slug": "table-tournament",
+  "title": "Table Tournament",
+  "icon": "🏓",
+  "category": "gathering",
+  "channel_flexible": true,
+  "subject_model": "open_guests",
+  "description": "Knockout on one table – ping pong, pool, darts, foosball, whatever is in the room. Everyone who says they're going is in the draw – as a team, when the RSVP plays in teams – the bracket draws itself in the order they answered, and the two sides of a match tap the winner to move them up. Byes are handled, the crown lands on its own, and nobody has to redraw anything on a napkin.",
+  "tags": [
+    "tournament",
+    "knockout",
+    "bracket",
+    "ping pong",
+    "table tennis",
+    "pool",
+    "billiards",
+    "darts",
+    "foosball",
+    "office tournament",
+    "single elimination",
+    "cup",
+    "playoff",
+    "beer pong",
+    "cornhole",
+    "bar tournament",
+    "pub tournament",
+    "league night",
+    "monthly tournament"
+  ],
+  "motif_variant": "subject",
+  "motif": {
+    "id": "table-tournament",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M30 30 h60 v60 h-60 z\" fill=\"none\" stroke=\"accent\" stroke-width=\"0.8\" stroke-opacity=\"0.22\"/><path d=\"M60 30 v60\" stroke=\"accent2\" stroke-width=\"0.8\" stroke-opacity=\"0.3\"/><circle cx=\"60\" cy=\"60\" r=\"2\" fill=\"ink\" fill-opacity=\"0.2\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M14 30 h30 v14 h14 v14 h-14 v14 h-30\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.34\"/><path d=\"M86 30 h-30 v14 h-14\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.2\"/><path d=\"M86 86 h-30 v-14 h-14\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.2\"/><circle cx=\"58\" cy=\"58\" r=\"9\" fill=\"accent\" fill-opacity=\"0.5\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.7\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M114 30 h30 v14 h14 v14 h-14 v14 h-30\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.34\"/><path d=\"M186 30 h-30 v14 h-14\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.2\"/><path d=\"M186 86 h-30 v-14 h-14\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.2\"/><circle cx=\"158\" cy=\"58\" r=\"9\" fill=\"accent\" fill-opacity=\"0.5\" stroke=\"accent2\" stroke-width=\"1.2\" stroke-opacity=\"0.7\"/><path d=\"M20 92 h260\" stroke=\"accent2\" stroke-width=\"0.9\" stroke-opacity=\"0.28\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "ast": {
+    "vibe": "neon-arcade",
+    "theme": {"heading_font": "Russo One", "body_font": "Roboto"},
+    "initial_screen": "home",
+    "state": {
+      "event_name": "The Office Cup",
+      "pitch": "Single elimination. Lose once and you're on drinks duty.",
+      "place_line": "The back room, table by the window",
+      "format_note": "Best of three to the semis, best of five after. Winner of each match taps their own name.",
+      "entrants": [],
+      "results": [],
+      "questions": [],
+      "headcount": 0,
+      "memories": []
+    },
+    "local": {
+      "entrant_draft": ""
+    },
+    "schemas": {
+      "entrants": {
+        "fields": {
+          "name": "text",
+          "user_id": "text"
+        }
+      },
+      "results": {
+        "fields": {
+          "match_id": "text",
+          "winner": "text",
+          "loser": "text",
+          "pairing": "text",
+          "round": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "pulse": "$state.headcount coming",
+    "epochs": {
+      "collections": [
+        "entrants",
+        "results"
+      ]
+    },
+    "on_mount": [
+      "load_entrants",
+      "load_results",
+      "load_questions",
+      "load_memories"
+    ],
+    "actions": {
+      "load_questions": {
+        "type": "collection_query",
+        "collection": "questions",
+        "target": "questions",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "load_entrants": {
+        "type": "collection_query",
+        "collection": "entrants",
+        "target": "entrants",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "load_results": {
+        "type": "collection_query",
+        "collection": "results",
+        "target": "results",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      },
+      "add_entrant": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "entrants",
+            "value_source": {
+              "name": "$local.entrant_draft",
+              "user_id": ""
+            }
+          },
+          {
+            "type": "update_state",
+            "target": "$local.entrant_draft",
+            "value": ""
+          },
+          {
+            "type": "show_toast",
+            "message": "Added to the draw.",
+            "tone": "success"
+          }
+        ]
+      },
+      "withdraw": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "entrants",
+            "match_key": "id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "show_toast",
+            "message": "Out of the draw.",
+            "tone": "info"
+          }
+        ]
+      },
+      "advance": {
+        "type": "collection_insert",
+        "collection": "results",
+        "unique_by": "pairing",
+        "open_to": "everyone",
+        "toast": "Through to the next round",
+        "value_source": {
+          "match_id": "$action_payload.match_id",
+          "winner": "$action_payload.winner",
+          "loser": "$action_payload.loser",
+          "pairing": "$action_payload.pairing",
+          "round": "$action_payload.round"
+        }
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Knockout",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the tournament",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "align": "center",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.pitch",
+                    "value": "$state.pitch",
+                    "placeholder": "A line about the format…",
+                    "multiline": true,
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until first serve",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Where",
+            "title": "Where it's played",
+            "role": "location",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "Where",
+                    "value": "$state.place_line",
+                    "visible_when": "!$context.is_owner"
+                  }
+                ]
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 180,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.place_line",
+                "value": "$state.place_line",
+                "placeholder": "Add the address…",
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "RSVP",
+            "title": "Are you coming?",
+            "role": "people",
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Coming?",
+                "headcount_target": "headcount",
+                "note_label": "Anything we should know? (only we see it)",
+                "empty": "Nobody's answered yet – be the first."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The draw",
+            "title": "Who's in",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Everyone who says they're going is in the draw. Turn up on the night and the host adds you here.",
+                "tone": "muted",
+                "size": "sm"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.entrants",
+                "iterator": "e",
+                "gap": "tight",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "🎯",
+                  "title": "$e.name",
+                  "actions": [
+                    {
+                      "label": "Remove",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "withdraw",
+                      "action_payload": "$e.id",
+                      "confirm": "Take this name out of the draw?",
+                      "visible_when": "$context.is_host"
+                    }
+                  ]
+                },
+                "visible_when": "$state.entrants"
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "gap": "snug",
+                "visible_when": "$context.is_host",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.entrant_draft",
+                    "placeholder": "Add a walk-in…"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Add",
+                    "action_id": "add_entrant",
+                    "variant": "secondary",
+                    "disabled_when_empty": "$local.entrant_draft"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The bracket",
+            "title": "How it's going",
+            "children": [
+              {
+                "type": "Bracket",
+                "from_rsvp": true,
+                "entrants_source": "$state.entrants",
+                "results_source": "$state.results",
+                "advance_action": "advance",
+                "title": "The draw",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "The bracket fills itself",
+                  "subtitle": "Two people going and the first round appears."
+                }
+              },
+              {
+                "type": "Text",
+                "content": "$state.format_note",
+                "tone": "muted",
+                "size": "sm",
+                "visible_when": "!$context.is_owner"
+              },
+              {
+                "type": "EditInline",
+                "bind": "$state.format_note",
+                "value": "$state.format_note",
+                "placeholder": "The format…",
+                "multiline": true,
+                "visible_when": "$context.is_owner"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Q&A",
+            "title": "Ask the host",
+            "role": "updates",
+            "children": [
+              {
+                "type": "QABox",
+                "collection": "questions",
+                "data_source": "$state.questions",
+                "placeholder": "Ask anything…",
+                "empty": {
+                  "icon": "help",
+                  "title": "No questions yet",
+                  "subtitle": "Ask and the host answers here for everyone."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "bind": "$state.event_name",
+                    "value": "$state.event_name",
+                    "placeholder": "Name the tournament",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The night, and who took it",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The table, the crowd, the final point.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Bracket",
+                "from_rsvp": true,
+                "entrants_source": "$state.entrants",
+                "results_source": "$state.results",
+                "title": "How it finished",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No draw was played",
+                  "subtitle": "The bracket shows here once it has been."
+                }
+              },
+              {
+                "type": "Leaderboard",
+                "source": "$state.results",
+                "group_by": "winner",
+                "sort": "value_desc",
+                "labels": {
+                  "value": "Wins"
+                },
+                "empty": {
+                  "icon": "trophy",
+                  "title": "Nobody has won yet",
+                  "subtitle": "Play the bracket out and it fills in."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "mimi_ideas": {
+    "cards": [
+      "spin_wheel",
+      "event_playlist"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 First serve soon – {title} is {how_soon}",
+    "arc.d1": "⏰ Paddles, cues, darts – whatever your weapon, {title} is {how_soon}",
+    "arc.d7": "📅 Get some practice in – {title} is {how_soon}.",
+    "arc.wrap": "One champion, lots of close calls. Thank you for playing in {title}",
+    "ask.early": "Are you in the draw for {title}? Tap Going, Maybe or Can't so we can build the bracket.",
+    "ask.halfway": "The bracket's waiting for you – are you playing {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you entering?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us set up the draw.",
+    "guests.ask": "Who are you bringing to {title}? Add their names on the event so they make the draw.",
+    "invite.email.intro": "{host} is running a knockout: {title} – {date_and_time} {place}. No account needed – tap below to say if you're playing.",
+    "maybes.ask": "{title} is close – can you let us know if you're playing? It helps us plan the rounds.",
+    "roundup.plan": "Tournament plan: {when} {details} {schedule} {still_to_sort} {rides} Good luck out there."
+  },
+  "samples": [
+    "place_line"
+  ]
+}

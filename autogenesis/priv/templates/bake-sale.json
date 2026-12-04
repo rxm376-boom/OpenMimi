@@ -1,0 +1,2014 @@
+{
+  "slug": "bake-sale",
+  "subject_model": "open_guests",
+  "title": "Bake Sale",
+  "icon": "🧁",
+  "category": "gathering",
+  "outcome_kind": "amount",
+  "description": "A one-day bake sale on a link: a countdown to the moment the table opens, everything you're baking with prices and how many are left, and a bag each buyer fills themselves. Checkout is one atomic step, so two people can't buy the same last cupcake – the order lands with you unpaid, buyers send it through your own Venmo or PayPal handle, and you flip it received → ready → picked up. Set a fundraising goal and the table grows a live thermometer. Stock, orders, pickup windows, mark-paid and cancellations live on a private Manage tab.",
+  "tags": [
+    "bake sale",
+    "bakesale",
+    "bakery",
+    "sale",
+    "shop",
+    "sell",
+    "orders",
+    "order form",
+    "preorder",
+    "pre-order",
+    "fundraiser",
+    "fundraising",
+    "treats",
+    "cookies",
+    "cupcakes",
+    "storefront",
+    "checkout",
+    "cart",
+    "stock",
+    "inventory",
+    "pop-up",
+    "pickup",
+    "payments",
+    "goal",
+    "charity",
+    "donation drive",
+    "booster club",
+    "school",
+    "pta",
+    "class"
+  ],
+  "ast": {
+    "vibe": "bubblegum-pop",
+    "theme": {"heading_font": "Pacifico", "body_font": "Nunito"},
+    "pulse": "$state.raised raised · $state.order_count orders · $state.ready_count ready",
+    "goal_target": "fundraiser_goal",
+    "outcome_source": "raised",
+    "state": {
+      "event_name": "Sunshine Class Bake Sale",
+      "sale_details": "9am–1pm on the school front lawn · cash, Venmo or PayPal",
+      "taking_orders": true,
+      "low_stock_at": 3,
+      "announcement": "",
+      "pickup_windows": [
+        "9–10am",
+        "10–11am",
+        "11am–12pm",
+        "12–1pm"
+      ],
+      "items": [],
+      "orders": [],
+      "fundraiser_for": "",
+      "fundraiser_goal": 0,
+      "memories": []
+    },
+    "local": {
+      "buyer_name": "",
+      "buyer_contact": "",
+      "pickup_pick": "",
+      "cart": [],
+      "new_emoji": "🧁",
+      "new_name": "",
+      "new_price": "",
+      "new_qty": "",
+      "announce_draft": "",
+      "edit_id": "",
+      "edit_emoji": "",
+      "edit_name": "",
+      "edit_price": "",
+      "goal_for_draft": ""
+    },
+    "scopes": {
+      "orders": {
+        "hide_fields": {
+          "contact": {
+            "read_roles": [
+              "owner"
+            ]
+          }
+        }
+      }
+    },
+    "derived_keys": {
+      "items_stats": {
+        "from": "row_compute",
+        "source": "items",
+        "fields": {
+          "sold": "$item.qty_start - $item.qty_left"
+        }
+      },
+      "shop_items": {
+        "from": "row_compute",
+        "source": "items_stats",
+        "fields": {
+          "low_stock": "$item.qty_left <= $state.low_stock_at"
+        }
+      },
+      "best_seller_row": {
+        "from": "array_top_n",
+        "source": "items_stats",
+        "field": "sold",
+        "n": 1
+      },
+      "best_seller": {
+        "from": "array_first",
+        "source": "best_seller_row"
+      },
+      "revenue": {
+        "from": "array_sum",
+        "source": "orders",
+        "field": "total",
+        "where": [
+          {
+            "field": "cancelled",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "raised": {
+        "from": "array_sum",
+        "source": "orders",
+        "field": "total",
+        "where": [
+          {
+            "field": "paid",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "order_count": {
+        "from": "array_count",
+        "source": "orders",
+        "where": [
+          {
+            "field": "cancelled",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "ready_count": {
+        "from": "array_count_where",
+        "source": "orders",
+        "match_key": "status",
+        "match_value": "ready",
+        "where": [
+          {
+            "field": "cancelled",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "has_goal": {
+        "from": "compute",
+        "expression": "$state.fundraiser_goal > 0"
+      },
+      "is_funded": {
+        "from": "all_of",
+        "conditions": [
+          "$state.fundraiser_goal > 0",
+          "$state.raised >= $state.fundraiser_goal"
+        ]
+      },
+      "my_orders": {
+        "from": "mine",
+        "source": "orders"
+      },
+      "my_unpaid_total": {
+        "from": "array_sum",
+        "source": "orders",
+        "field": "total",
+        "where": [
+          {
+            "field": "created_by",
+            "op": "eq",
+            "value": "$context.caller_id"
+          },
+          {
+            "field": "paid",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "field": "cancelled",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "my_paid_total": {
+        "from": "array_sum",
+        "source": "orders",
+        "field": "total",
+        "where": [
+          {
+            "field": "created_by",
+            "op": "eq",
+            "value": "$context.caller_id"
+          },
+          {
+            "field": "paid",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "cancelled",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "my_refund_owed": {
+        "from": "array_sum",
+        "source": "orders",
+        "field": "total",
+        "where": [
+          {
+            "field": "created_by",
+            "op": "eq",
+            "value": "$context.caller_id"
+          },
+          {
+            "field": "paid",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "cancelled",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    "actions": {
+      "add_to_cart": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "$local.cart",
+            "merge_on": "item_id",
+            "value_source": {
+              "id": "$generate_id",
+              "item_id": "$action_payload.id",
+              "emoji": "$action_payload.emoji",
+              "name": "$action_payload.name",
+              "price_num": "$action_payload.price_num",
+              "qty": 1
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "In your bag 🧺",
+            "tone": "success"
+          }
+        ]
+      },
+      "inc_qty": {
+        "type": "array_increment_field",
+        "target": "$local.cart",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "field": "qty",
+        "by": 1,
+        "open_to": "everyone"
+      },
+      "dec_qty": {
+        "type": "array_decrement_field",
+        "target": "$local.cart",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "field": "qty",
+        "by": 1,
+        "min": 1,
+        "open_to": "everyone"
+      },
+      "remove_from_cart": {
+        "type": "array_remove",
+        "target": "$local.cart",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "open_to": "everyone"
+      },
+      "clear_cart": {
+        "type": "array_clear",
+        "target": "$local.cart",
+        "open_to": "everyone"
+      },
+      "place_order": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "checkout",
+            "cart": "$local.cart",
+            "line_match_field": "item_id",
+            "line_qty_field": "qty",
+            "line_price_field": "price_num",
+            "stock": "items",
+            "stock_match_key": "id",
+            "stock_field": "qty_left",
+            "stock_price_field": "price_num",
+            "record_to": "orders",
+            "order_payload": {
+              "buyer": "$local.buyer_name",
+              "contact": "$local.buyer_contact",
+              "customer_token": "$context.caller_id",
+              "pickup_window": "$local.pickup_pick",
+              "status": "received",
+              "paid": false
+            },
+            "total_field": "total",
+            "insufficient_message": "There aren't that many left – trim your bag and try again.",
+            "empty_message": "Your bag is empty – add a treat from the table first."
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🧁 New order from $local.buyer_name – pickup $local.pickup_pick"
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "Order in – we'll have it bagged for your pickup window.",
+            "tone": "success"
+          }
+        ]
+      },
+      "cancel_order": {
+        "type": "void_order",
+        "lines": "$action_payload.lines",
+        "line_match_field": "item_id",
+        "line_qty_field": "qty",
+        "stock": "items",
+        "stock_match_key": "id",
+        "stock_field": "qty_left",
+        "order_array": "orders",
+        "order_match_value": "$action_payload.id",
+        "mark_field": "cancelled",
+        "mark_value": true,
+        "own_only": true,
+        "open_to": "everyone"
+      },
+      "advance_order": {
+        "type": "array_update",
+        "target": "orders",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "update_payload": {
+          "status": "$action_payload.value"
+        },
+        "host_only": true
+      },
+      "toggle_paid": {
+        "type": "array_toggle_field",
+        "target": "orders",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "field": "paid",
+        "host_only": true
+      },
+      "add_item": {
+        "type": "array_push",
+        "target": "items",
+        "host_only": true,
+        "clear_bind": [
+          "$local.new_name",
+          "$local.new_price",
+          "$local.new_qty"
+        ],
+        "value_source": {
+          "id": "$generate_id",
+          "emoji": "$action_payload.emoji",
+          "name": "$action_payload.name",
+          "price_num": "$action_payload.price_num",
+          "qty_left": "$action_payload.qty",
+          "qty_start": "$action_payload.qty"
+        }
+      },
+      "restock": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_increment_field",
+            "target": "items",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "field": "qty_left",
+            "by": 1
+          },
+          {
+            "type": "array_increment_field",
+            "target": "items",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "field": "qty_start",
+            "by": 1
+          }
+        ],
+        "host_only": true
+      },
+      "start_edit_item": {
+        "type": "set_local_fields",
+        "host_only": true,
+        "fields": {
+          "edit_id": "$action_payload.id",
+          "edit_emoji": "$action_payload.emoji",
+          "edit_name": "$action_payload.name",
+          "edit_price": "$action_payload.price_num"
+        }
+      },
+      "save_item": {
+        "type": "sequence",
+        "host_only": true,
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "items",
+            "match_key": "id",
+            "match_value": "$local.edit_id",
+            "update_payload": {
+              "emoji": "$action_payload.emoji",
+              "name": "$action_payload.name",
+              "price_num": "$action_payload.price_num"
+            }
+          },
+          {
+            "type": "set_local_fields",
+            "fields": {
+              "edit_id": ""
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Saved – orders already placed keep the price they were placed at.",
+            "tone": "success"
+          }
+        ]
+      },
+      "cancel_edit_item": {
+        "type": "set_local_fields",
+        "fields": {
+          "edit_id": ""
+        }
+      },
+      "delete_item": {
+        "type": "array_remove",
+        "target": "items",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "host_only": true
+      },
+      "set_low_stock": {
+        "type": "update_state",
+        "target": "low_stock_at",
+        "value_source": "$action_payload.value",
+        "host_only": true,
+        "plan": true
+      },
+      "post_announcement": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "announcement",
+            "value_source": "$local.announce_draft"
+          },
+          {
+            "type": "clear_state",
+            "target": "$local.announce_draft"
+          },
+          {
+            "type": "show_toast",
+            "message": "Pinned to the top of the table.",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "clear_announcement": {
+        "type": "update_state",
+        "target": "announcement",
+        "value_source": "",
+        "host_only": true
+      },
+      "set_fundraiser": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "fundraiser_for",
+            "value_source": "$local.goal_for_draft"
+          },
+          {
+            "type": "clear_state",
+            "target": "$local.goal_for_draft"
+          },
+          {
+            "type": "show_toast",
+            "message": "Saved – the thermometer says what it's for.",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "clear_fundraiser": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "update_state",
+            "target": "fundraiser_for",
+            "value_source": ""
+          },
+          {
+            "type": "show_toast",
+            "message": "Cleared.",
+            "tone": "info"
+          }
+        ],
+        "host_only": true
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "triggers": [
+      {
+        "collection": "orders",
+        "field": "status",
+        "becomes": "ready",
+        "do": [
+          {
+            "type": "notify",
+            "to": "$action_payload.created_by",
+            "message": "🧁 Your bake sale order is bagged and ready – come grab it at the table!"
+          },
+          {
+            "type": "notify_contact",
+            "to_token": "$action_payload.customer_token",
+            "subject": "Your bake sale order is ready",
+            "message": "Your order is bagged and waiting at the table. See you at pickup!"
+          }
+        ]
+      },
+      {
+        "when": "$state.is_funded",
+        "do": [
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🎯 Goal reached – the bake sale has covered what you set out to raise."
+          }
+        ]
+      }
+    ],
+    "initial_screen": "shop",
+    "screens": {
+      "shop": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Bake sale",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name your bake sale",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.sale_details",
+                    "bind": "$state.sale_details",
+                    "placeholder": "Hours, where the table is, how people can pay…",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until the table opens",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run the table",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "type": "OpenSign",
+            "bind": "taking_orders",
+            "title": "Order window",
+            "open_label": "Taking orders",
+            "closed_label": "Orders paused",
+            "closed_message": "We've stopped taking orders for now – the table is still here to browse.",
+            "confirm": "Pause orders? Buyers can browse but not check out until you reopen."
+          },
+          {
+            "type": "Banner",
+            "tone": "info",
+            "icon": "bell",
+            "title": "From the bakers",
+            "content": "$state.announcement",
+            "visible_when": "$state.announcement"
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "visible_when": "$state.has_goal",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "What we're raising for",
+                "tone": "accent"
+              },
+              {
+                "type": "Heading",
+                "level": 3,
+                "content": "$state.fundraiser_for"
+              },
+              {
+                "type": "ProgressBar",
+                "value": "$state.raised",
+                "max": "$state.fundraiser_goal",
+                "tone": "accent",
+                "size": "lg"
+              },
+              {
+                "type": "Flex",
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Text",
+                    "weight": "bold",
+                    "content": "$state.raised | currency in"
+                  },
+                  {
+                    "type": "Text",
+                    "tone": "muted",
+                    "content": "goal $state.fundraiser_goal | currency"
+                  }
+                ]
+              },
+              {
+                "type": "Banner",
+                "tone": "success",
+                "icon": "trophy",
+                "title": "We made it",
+                "content": "Every treat sold from here is a bonus. Thank you!",
+                "visible_when": "$state.is_funded"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Tap to add to your bag",
+            "title": "On the table",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.shop_items",
+                "iterator": "it",
+                "gap": "normal",
+                "empty": {
+                  "icon": "dessert",
+                  "title": "Nothing on the table yet",
+                  "subtitle": "The bakers are still setting up – check back before the sale."
+                },
+                "template": {
+                  "type": "Card",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Flex",
+                          "direction": "column",
+                          "gap": "xtight",
+                          "expanded": true,
+                          "children": [
+                            {
+                              "type": "Text",
+                              "weight": "bold",
+                              "content": "$it.emoji $it.name"
+                            },
+                            {
+                              "type": "Text",
+                              "size": "sm",
+                              "tone": "muted",
+                              "content": "$it.qty_left left",
+                              "visible_when": "$it.qty_left"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "size": "lg",
+                          "tone": "accent",
+                          "content": "$it.price_num | currency"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Chip",
+                      "label": "Almost gone",
+                      "tone": "warning",
+                      "visible_when": "$it.low_stock && $it.qty_left"
+                    },
+                    {
+                      "type": "Match",
+                      "value": "$it.qty_left",
+                      "cases": {
+                        "0": {
+                          "type": "Chip",
+                          "label": "Sold out",
+                          "tone": "muted"
+                        }
+                      },
+                      "default": {
+                        "type": "Button",
+                        "label": "Add to bag",
+                        "icon": "plus",
+                        "variant": "primary",
+                        "size": "sm",
+                        "action_id": "add_to_cart",
+                        "action_payload": "$it",
+                        "visible_when": "$state.taking_orders && !$context.called_off"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "food"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Review and check out",
+            "title": "Your bag",
+            "visible_when": "$local.cart && $state.taking_orders && !$context.called_off",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "So we know whose bag is whose."
+                  },
+                  {
+                    "type": "ContactCapture",
+                    "title": "Your details",
+                    "fields": [
+                      {
+                        "bind": "$local.buyer_name",
+                        "label": "Name",
+                        "from": "caller_name",
+                        "required": true
+                      },
+                      {
+                        "bind": "$local.buyer_contact",
+                        "label": "Email",
+                        "type": "email",
+                        "from": "caller_email",
+                        "required": true
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Text",
+                    "content": "Pickup window",
+                    "weight": "bold",
+                    "size": "sm"
+                  },
+                  {
+                    "type": "SegmentedControl",
+                    "bind": "$local.pickup_pick",
+                    "options_source": "$state.pickup_windows"
+                  }
+                ]
+              },
+              {
+                "type": "Cart",
+                "data_source": "$local.cart",
+                "prices_from": "$state.items",
+                "item_field": "item_id",
+                "name_field": "name",
+                "price_field": "price_num",
+                "qty_field": "qty",
+                "emoji_field": "emoji",
+                "remove_action": "remove_from_cart",
+                "increment_action": "inc_qty",
+                "decrement_action": "dec_qty",
+                "action_id": "place_order",
+                "submit_label": "Place my order",
+                "total_label": "Bag total",
+                "visible_when": "$local.buyer_name && $local.buyer_contact && $local.pickup_pick",
+                "empty": {
+                  "icon": "🧺",
+                  "title": "Your bag is empty",
+                  "subtitle": "Add a treat from the table above."
+                }
+              },
+              {
+                "type": "Callout",
+                "tone": "accent",
+                "icon": "info",
+                "title": "Almost there",
+                "content": "Add your name and email, pick a window, and the checkout button appears.",
+                "hidden_when": "$local.buyer_name && $local.buyer_contact && $local.pickup_pick"
+              },
+              {
+                "type": "Button",
+                "label": "Empty the bag",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "clear_cart"
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Bagged under your name",
+            "title": "Your orders",
+            "visible_when": "$state.my_orders",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.my_orders",
+                "iterator": "mo",
+                "gap": "snug",
+                "sort": {
+                  "by": "created_at",
+                  "order": "desc"
+                },
+                "template": {
+                  "type": "Card",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "expanded": true,
+                          "content": "Pickup $mo.pickup_window"
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "Cancelled",
+                          "tone": "danger",
+                          "visible_when": "$mo.cancelled"
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "$mo.status",
+                          "hidden_when": "$mo.cancelled",
+                          "tone_source": "$mo.status",
+                          "tone_map": {
+                            "received": "info",
+                            "ready": "success",
+                            "picked up": "neutral",
+                            "_default": "neutral"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "List",
+                      "data_source": "$mo.lines",
+                      "iterator": "li",
+                      "gap": "xtight",
+                      "template": {
+                        "type": "Text",
+                        "size": "sm",
+                        "content": "$li.qty × $li.name"
+                      }
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "tone": "accent",
+                          "content": "$mo.total | currency"
+                        },
+                        {
+                          "type": "Match",
+                          "value": "$mo.paid",
+                          "cases": {
+                            "true": {
+                              "type": "Chip",
+                              "label": "Paid",
+                              "tone": "success"
+                            }
+                          },
+                          "default": {
+                            "type": "Button",
+                            "label": "Cancel order",
+                            "icon": "close",
+                            "variant": "ghost",
+                            "size": "sm",
+                            "tone": "danger",
+                            "action_id": "cancel_order",
+                            "action_payload": "$mo",
+                            "hidden_when": "$mo.cancelled",
+                            "confirm": "Cancel this order? What's still on the table goes back into stock."
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "danger",
+                      "content": "Cancelled after you paid – the bakers will give your money back.",
+                      "visible_when": "$mo.cancelled && $mo.paid"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PayButton",
+                "amount": "$state.my_unpaid_total",
+                "note": "Bake sale order",
+                "label": "Pay the bakers",
+                "full_width": true,
+                "visible_when": "$state.my_unpaid_total"
+              },
+              {
+                "type": "Text",
+                "weight": "bold",
+                "tone": "success",
+                "align": "center",
+                "content": "All squared up – thank you!",
+                "hidden_when": "$state.my_unpaid_total",
+                "visible_when": "$state.my_paid_total && !$state.my_refund_owed"
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Day of",
+            "title": "Where to collect",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "When",
+                    "value": "$context.event.when"
+                  },
+                  {
+                    "label": "Details",
+                    "value": "$state.sale_details"
+                  },
+                  {
+                    "label": "Where",
+                    "value": "$context.event.venue"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "Map",
+                "height": 220,
+                "markers": "$context.event.markers",
+                "visible_when": "$context.event.address"
+              }
+            ],
+            "role": "location"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name your bake sale",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Orders and payments",
+            "icon": "receipt",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Still yours to collect or settle",
+            "title": "Your orders",
+            "visible_when": "$state.my_orders",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.my_orders",
+                "iterator": "mo",
+                "gap": "snug",
+                "sort": {
+                  "by": "created_at",
+                  "order": "desc"
+                },
+                "template": {
+                  "type": "Card",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "expanded": true,
+                          "content": "Pickup $mo.pickup_window"
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "Cancelled",
+                          "tone": "danger",
+                          "visible_when": "$mo.cancelled"
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "$mo.status",
+                          "hidden_when": "$mo.cancelled",
+                          "tone_source": "$mo.status",
+                          "tone_map": {
+                            "received": "info",
+                            "ready": "success",
+                            "picked up": "neutral",
+                            "_default": "neutral"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "List",
+                      "data_source": "$mo.lines",
+                      "iterator": "li",
+                      "gap": "xtight",
+                      "template": {
+                        "type": "Text",
+                        "size": "sm",
+                        "content": "$li.qty × $li.name"
+                      }
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "tone": "accent",
+                          "content": "$mo.total | currency"
+                        },
+                        {
+                          "type": "Match",
+                          "value": "$mo.paid",
+                          "cases": {
+                            "true": {
+                              "type": "Chip",
+                              "label": "Paid",
+                              "tone": "success"
+                            }
+                          },
+                          "default": {
+                            "type": "Button",
+                            "label": "Cancel order",
+                            "icon": "close",
+                            "variant": "ghost",
+                            "size": "sm",
+                            "tone": "danger",
+                            "action_id": "cancel_order",
+                            "action_payload": "$mo",
+                            "hidden_when": "$mo.cancelled",
+                            "confirm": "Cancel this order? What's still on the table goes back into stock."
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "danger",
+                      "content": "Cancelled after you paid – the bakers will give your money back.",
+                      "visible_when": "$mo.cancelled && $mo.paid"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PayButton",
+                "amount": "$state.my_unpaid_total",
+                "note": "Bake sale order",
+                "label": "Pay the bakers",
+                "full_width": true,
+                "visible_when": "$state.my_unpaid_total"
+              },
+              {
+                "type": "Text",
+                "weight": "bold",
+                "tone": "success",
+                "align": "center",
+                "content": "All squared up – thank you!",
+                "hidden_when": "$state.my_unpaid_total",
+                "visible_when": "$state.my_paid_total && !$state.my_refund_owed"
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "title": "What it made",
+            "role": "memories",
+            "children": [
+              {
+                "type": "StatCluster",
+                "stats": [
+                  {
+                    "label": "Raised",
+                    "value": "$state.raised | currency"
+                  },
+                  {
+                    "label": "Orders",
+                    "value": "$state.order_count"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "content": "Best seller: $state.best_seller.name",
+                "size": "sm",
+                "tone": "muted",
+                "visible_when": "$state.best_seller.sold"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The table, the bakes, the empty trays.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Baker tools",
+            "title": "Run the table",
+            "subtitle": "Stock, orders, money and the day-of details."
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "Taken",
+                "value": "$state.revenue | currency",
+                "caption": "$state.order_count orders",
+                "icon": "dollar"
+              },
+              {
+                "label": "Collected",
+                "source": "$state.orders",
+                "where": {
+                  "paid": true
+                },
+                "sum": "total",
+                "caption": "marked paid by you",
+                "icon": "check_circle"
+              },
+              {
+                "label": "To bag",
+                "source": "$state.orders",
+                "where": [
+                  {
+                    "field": "status",
+                    "op": "eq",
+                    "value": "received"
+                  },
+                  {
+                    "field": "cancelled",
+                    "op": "neq",
+                    "value": true
+                  }
+                ],
+                "caption": "$state.ready_count waiting at the table",
+                "icon": "receipt"
+              },
+              {
+                "label": "Low stock",
+                "source": "$state.shop_items",
+                "where": {
+                  "low_stock": true
+                },
+                "caption": "at $state.low_stock_at or fewer left",
+                "icon": "warning",
+                "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "TabView",
+            "tabs": [
+              {
+                "label": "Orders",
+                "children": [
+                  {
+                    "type": "List",
+                    "data_source": "$state.orders",
+                    "iterator": "o",
+                    "gap": "normal",
+                    "sort": {
+                      "by": "created_at",
+                      "order": "desc"
+                    },
+                    "searchable": true,
+                    "filter": {
+                      "key": "status"
+                    },
+                    "empty": {
+                      "icon": "receipt",
+                      "title": "No orders yet",
+                      "subtitle": "Share the sale and the first bag lands here."
+                    },
+                    "template": {
+                      "type": "Card",
+                      "children": [
+                        {
+                          "type": "Flex",
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center",
+                          "gap": "snug",
+                          "children": [
+                            {
+                              "type": "Flex",
+                              "direction": "column",
+                              "gap": "xtight",
+                              "expanded": true,
+                              "children": [
+                                {
+                                  "type": "Text",
+                                  "weight": "bold",
+                                  "content": "$o.buyer · pickup $o.pickup_window"
+                                },
+                                {
+                                  "type": "Text",
+                                  "size": "sm",
+                                  "tone": "muted",
+                                  "content": "$o.contact"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Chip",
+                              "label": "Cancelled",
+                              "tone": "danger",
+                              "visible_when": "$o.cancelled"
+                            },
+                            {
+                              "type": "StatusButton",
+                              "value": "$o.status",
+                              "hidden_when": "$o.cancelled",
+                              "action_id": "advance_order",
+                              "action_payload": {
+                                "id": "$o.id"
+                              },
+                              "states": [
+                                {
+                                  "value": "received",
+                                  "label": "Received",
+                                  "tone": "info",
+                                  "next": "ready"
+                                },
+                                {
+                                  "value": "ready",
+                                  "label": "Ready",
+                                  "tone": "success",
+                                  "next": "picked up"
+                                },
+                                {
+                                  "value": "picked up",
+                                  "label": "Picked up",
+                                  "tone": "neutral"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "List",
+                          "data_source": "$o.lines",
+                          "iterator": "li",
+                          "gap": "xtight",
+                          "template": {
+                            "type": "Text",
+                            "size": "sm",
+                            "content": "$li.qty × $li.name"
+                          }
+                        },
+                        {
+                          "type": "Flex",
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center",
+                          "gap": "snug",
+                          "wrap": true,
+                          "children": [
+                            {
+                              "type": "Text",
+                              "weight": "bold",
+                              "content": "$o.total | currency"
+                            },
+                            {
+                              "type": "Flex",
+                              "direction": "row",
+                              "gap": "tight",
+                              "wrap": true,
+                              "children": [
+                                {
+                                  "type": "Match",
+                                  "value": "$o.paid",
+                                  "hidden_when": "$o.cancelled && !$o.paid",
+                                  "cases": {
+                                    "true": {
+                                      "type": "Button",
+                                      "label": "Paid",
+                                      "icon": "check_circle",
+                                      "variant": "ghost",
+                                      "size": "sm",
+                                      "action_id": "toggle_paid",
+                                      "action_payload": {
+                                        "id": "$o.id"
+                                      }
+                                    }
+                                  },
+                                  "default": {
+                                    "type": "Button",
+                                    "label": "Mark paid",
+                                    "icon": "dollar",
+                                    "variant": "secondary",
+                                    "size": "sm",
+                                    "action_id": "toggle_paid",
+                                    "action_payload": {
+                                      "id": "$o.id"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Button",
+                                  "label": "Cancel & restock",
+                                  "icon": "trash",
+                                  "variant": "ghost",
+                                  "size": "sm",
+                                  "tone": "danger",
+                                  "action_id": "cancel_order",
+                                  "action_payload": "$o",
+                                  "hidden_when": "$o.cancelled",
+                                  "confirm": "Cancel this order? What's still on the table goes back into stock; it stays on the list, marked cancelled."
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Text",
+                          "size": "sm",
+                          "tone": "danger",
+                          "content": "Cancelled after it was paid – give the money back, then tap Paid to clear it.",
+                          "visible_when": "$o.cancelled && $o.paid"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Mark paid when the money actually lands in your account – that's the only source of truth here."
+                  }
+                ]
+              },
+              {
+                "label": "Stock",
+                "children": [
+                  {
+                    "type": "Section",
+                    "eyebrow": "Everything you're baking",
+                    "title": "Add a treat",
+                    "children": [
+                      {
+                        "type": "FormCard",
+                        "submit": "add_item",
+                        "submit_label": "Add to the table",
+                        "reset_on_submit": true,
+                        "fields": [
+                          {
+                            "bind": "$local.new_emoji",
+                            "key": "emoji",
+                            "label": "Emoji",
+                            "placeholder": "🧁"
+                          },
+                          {
+                            "bind": "$local.new_name",
+                            "key": "name",
+                            "label": "Treat",
+                            "placeholder": "e.g. Fudge brownie",
+                            "required": true
+                          },
+                          {
+                            "bind": "$local.new_price",
+                            "key": "price_num",
+                            "label": "Price ($)",
+                            "type": "number",
+                            "min": 0,
+                            "required": true
+                          },
+                          {
+                            "bind": "$local.new_qty",
+                            "key": "qty",
+                            "label": "How many?",
+                            "type": "number",
+                            "min": 1,
+                            "required": true
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Section",
+                    "eyebrow": "Tap ＋ to bake more, 🗑 to pull it",
+                    "title": "On the table",
+                    "children": [
+                      {
+                        "type": "Card",
+                        "variant": "surface",
+                        "visible_when": "$local.edit_id",
+                        "children": [
+                          {
+                            "type": "FormCard",
+                            "title": "Edit this treat",
+                            "submit": "save_item",
+                            "submit_label": "Save",
+                            "fields": [
+                              {
+                                "bind": "$local.edit_emoji",
+                                "key": "emoji",
+                                "label": "Emoji"
+                              },
+                              {
+                                "bind": "$local.edit_name",
+                                "key": "name",
+                                "label": "Treat",
+                                "required": true
+                              },
+                              {
+                                "bind": "$local.edit_price",
+                                "key": "price_num",
+                                "label": "Price ($)",
+                                "type": "number",
+                                "min": 0,
+                                "required": true
+                              }
+                            ]
+                          },
+                          {
+                            "type": "Text",
+                            "size": "sm",
+                            "tone": "muted",
+                            "content": "Orders already placed keep their price. Anyone with it in their bag sees the new one before they order."
+                          },
+                          {
+                            "type": "Button",
+                            "label": "Never mind",
+                            "variant": "ghost",
+                            "size": "sm",
+                            "action_id": "cancel_edit_item"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "List",
+                        "data_source": "$state.shop_items",
+                        "iterator": "mi",
+                        "gap": "snug",
+                        "empty": {
+                          "icon": "🧺",
+                          "title": "No treats yet",
+                          "subtitle": "Fill in \"Add a treat\" above and it goes straight on the table."
+                        },
+                        "template": {
+                          "type": "ListRow",
+                          "icon": "$mi.emoji",
+                          "title": "$mi.name",
+                          "subtitle": "$mi.qty_left left of $mi.qty_start · $mi.sold sold · $mi.price_num | currency",
+                          "tone": "accent",
+                          "trailing_badge": "Low",
+                          "badge_when": "$mi.low_stock",
+                          "actions": [
+                            {
+                              "icon": "plus",
+                              "label": "Baked more",
+                              "action_id": "restock",
+                              "action_payload": "$mi"
+                            },
+                            {
+                              "icon": "edit",
+                              "label": "Edit",
+                              "action_id": "start_edit_item",
+                              "action_payload": "$mi"
+                            },
+                            {
+                              "icon": "trash",
+                              "label": "Remove",
+                              "tone": "danger",
+                              "action_id": "delete_item",
+                              "action_payload": "$mi",
+                              "confirm": "Pull this treat off the table?"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Card",
+                    "variant": "surface",
+                    "children": [
+                      {
+                        "type": "Text",
+                        "weight": "bold",
+                        "content": "Warn me at"
+                      },
+                      {
+                        "type": "Text",
+                        "size": "sm",
+                        "tone": "muted",
+                        "content": "How few left before a treat is flagged Low."
+                      },
+                      {
+                        "type": "Stepper",
+                        "bind": "$state.low_stock_at",
+                        "write_action": "set_low_stock",
+                        "min": 1,
+                        "max": 10,
+                        "step": 1,
+                        "tone": "accent"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Sales",
+                "children": [
+                  {
+                    "type": "Card",
+                    "variant": "elevated",
+                    "visible_when": "$state.best_seller.sold",
+                    "children": [
+                      {
+                        "type": "Overline",
+                        "content": "Best seller",
+                        "tone": "accent"
+                      },
+                      {
+                        "type": "Heading",
+                        "level": 3,
+                        "content": "$state.best_seller.emoji $state.best_seller.name"
+                      },
+                      {
+                        "type": "Text",
+                        "size": "sm",
+                        "tone": "muted",
+                        "content": "$state.best_seller.sold sold so far"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Section",
+                    "eyebrow": "Units sold",
+                    "title": "What's moving",
+                    "children": [
+                      {
+                        "type": "Chart",
+                        "variant": "hbar",
+                        "source": "$state.items_stats",
+                        "group_by": "name",
+                        "sum": "sold",
+                        "tone": "accent",
+                        "empty": {
+                          "icon": "chart",
+                          "title": "No sales yet",
+                          "subtitle": "Units sold per treat show up here."
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Section",
+                    "eyebrow": "Pickup windows",
+                    "title": "When the rush hits",
+                    "children": [
+                      {
+                        "type": "Chart",
+                        "variant": "bar",
+                        "source": "$state.orders",
+                        "group_by": "pickup_window",
+                        "tone": "accent",
+                        "empty": {
+                          "icon": "clock",
+                          "title": "No orders yet",
+                          "subtitle": "Orders per pickup window show up here."
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Details",
+                "children": [
+                  {
+                    "type": "Card",
+                    "variant": "surface",
+                    "children": [
+                      {
+                        "type": "Text",
+                        "weight": "bold",
+                        "content": "Pinned note"
+                      },
+                      {
+                        "type": "Text",
+                        "size": "sm",
+                        "tone": "muted",
+                        "content": "Sits at the top of the table for every buyer – \"fresh batch at 10:30\", \"last call at 1pm\"."
+                      },
+                      {
+                        "type": "TextArea",
+                        "bind": "$local.announce_draft",
+                        "placeholder": "Banana bread comes out of the oven at 10:30!",
+                        "rows": 2
+                      },
+                      {
+                        "type": "Flex",
+                        "direction": "row",
+                        "gap": "snug",
+                        "wrap": true,
+                        "children": [
+                          {
+                            "type": "Button",
+                            "label": "Pin it",
+                            "icon": "bell",
+                            "variant": "primary",
+                            "action_id": "post_announcement",
+                            "requires": [
+                              "$local.announce_draft"
+                            ]
+                          },
+                          {
+                            "type": "Button",
+                            "label": "Take it down",
+                            "variant": "ghost",
+                            "action_id": "clear_announcement",
+                            "visible_when": "$state.announcement"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Card",
+                    "variant": "surface",
+                    "children": [
+                      {
+                        "type": "Text",
+                        "weight": "bold",
+                        "content": "Raising money?"
+                      },
+                      {
+                        "type": "Text",
+                        "size": "sm",
+                        "tone": "muted",
+                        "content": "Set the target in Make it yours – Who, then The goal – and the table grows a thermometer that fills as paid orders land. Say here what the money is for."
+                      },
+                      {
+                        "type": "TextInput",
+                        "bind": "$local.goal_for_draft",
+                        "placeholder": "What it's for (e.g. new team uniforms)"
+                      },
+                      {
+                        "type": "Flex",
+                        "direction": "row",
+                        "gap": "snug",
+                        "wrap": true,
+                        "children": [
+                          {
+                            "type": "Button",
+                            "label": "Save what it's for",
+                            "icon": "target",
+                            "variant": "primary",
+                            "action_id": "set_fundraiser",
+                            "requires": [
+                              "$local.goal_for_draft"
+                            ]
+                          },
+                          {
+                            "type": "Button",
+                            "label": "Clear",
+                            "variant": "ghost",
+                            "action_id": "clear_fundraiser",
+                            "visible_when": "$state.fundraiser_for",
+                            "confirm": "Clear what the money is for?"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Card",
+                    "variant": "surface",
+                    "children": [
+                      {
+                        "type": "Text",
+                        "weight": "bold",
+                        "content": "Pickup windows"
+                      },
+                      {
+                        "type": "Text",
+                        "size": "sm",
+                        "tone": "muted",
+                        "content": "The windows buyers choose from at checkout."
+                      },
+                      {
+                        "type": "ChipGroup",
+                        "items": "$state.pickup_windows",
+                        "placeholder": "Add a window…",
+                        "tone": "accent"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "NextUp",
+                    "title": "When & where",
+                    "show_countdown": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_memories"
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "bake-sale",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><circle cx=\"30\" cy=\"30\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.6\"/><circle cx=\"90\" cy=\"90\" r=\"2.6\" fill=\"accent\" fill-opacity=\"0.6\"/><circle cx=\"90\" cy=\"30\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"30\" cy=\"90\" r=\"1.6\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"60\" cy=\"60\" r=\"1.2\" fill=\"ink\" fill-opacity=\"0.25\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"accent\" fill-opacity=\"0.16\"/><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.8\" stroke-opacity=\"0.7\"/><circle cx=\"50\" cy=\"50\" r=\"30\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.6\"/><circle cx=\"50\" cy=\"50\" r=\"16\" fill=\"accent2\" fill-opacity=\"0.22\"/><circle cx=\"-12\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/><circle cx=\"112\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><circle cx=\"150\" cy=\"50\" r=\"42\" fill=\"accent\" fill-opacity=\"0.16\"/><circle cx=\"150\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.8\" stroke-opacity=\"0.7\"/><circle cx=\"150\" cy=\"50\" r=\"30\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.6\"/><circle cx=\"150\" cy=\"50\" r=\"16\" fill=\"accent2\" fill-opacity=\"0.22\"/><circle cx=\"88\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/><circle cx=\"212\" cy=\"50\" r=\"22\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "questions_box",
+      "celebrate",
+      "export_csv",
+      "notify_someone"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.commitments": "Ahead of the sale – {commitments}. Thank you for pitching in.",
+    "arc.d0": "🎉 The table's going up – {title} is {how_soon}",
+    "arc.d1": "⏰ Last trays in the oven – {title} is {how_soon}",
+    "arc.d7": "📅 Time to dust off the recipe cards – {title} is {how_soon}.",
+    "arc.wrap": "Every crumb counted. Thank you for coming to {title}",
+    "ask.early": "Will you swing by {title}? Tap Going, Maybe or Can't so we know how much to bake.",
+    "ask.halfway": "Still baking to numbers – will you be stopping by {title}?",
+    "ask.last": "Last call for {title} – {closes}. Can we count you in for a treat?",
+    "asks.ask": "One for {title} – can you answer “{question}” on the event? It helps us set up the table.",
+    "guests.ask": "Who's coming with you to {title}? Add their names on the event so we bake for everyone.",
+    "invite.email.intro": "{host} is baking for {title} – {date_and_time} {place}. No account needed – tap below to say if you'll stop by.",
+    "maybes.ask": "{title} is nearly here – can you let us know if you'll stop by? It helps us bake the right amount.",
+    "met.amount": "We did it – {title} is at {total}. Thank you, every baker and every buyer.",
+    "mimi.hello": "Hi, I'm Mimi 👋 I'm helping {host} run the table for {event}.",
+    "nudge.reminder": "Thanks for baking for us – {commitments}. {when} {details}",
+    "roundup.plan": "Here's the plan for the sale. {when} {details} {schedule} {still_to_sort} {rides} See you at the table."
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "placard-raise",
+  "motion": {
+    "effect": "float",
+    "seconds": 34,
+    "count": 3
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "gathering",
+      "day_of",
+      "series"
+    ],
+    "keywords": [
+      "rally",
+      "protest",
+      "campaign",
+      "town hall",
+      "canvass",
+      "petition",
+      "picket",
+      "activism"
+    ],
+    "language": "geometric"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(24,26)\"><rect x=\"-8\" y=\"-7\" width=\"16\" height=\"11\" rx=\"1.8\" fill=\"accent\" fill-opacity=\"0.26\"/><rect x=\"-1\" y=\"4\" width=\"2\" height=\"8\" fill=\"accent\" fill-opacity=\"0.22\"/></g><g transform=\"translate(84,62)\"><rect x=\"-7\" y=\"-6\" width=\"14\" height=\"10\" rx=\"1.6\" fill=\"accent2\" fill-opacity=\"0.26\"/><rect x=\"-1\" y=\"4\" width=\"2\" height=\"7\" fill=\"accent2\" fill-opacity=\"0.22\"/></g><g transform=\"translate(46,94)\"><rect x=\"-6\" y=\"-5\" width=\"12\" height=\"9\" rx=\"1.4\" fill=\"ink\" fill-opacity=\"0.12\"/></g><circle cx=\"104\" cy=\"22\" r=\"2.8\" fill=\"accent\" fill-opacity=\"0.22\"/><circle cx=\"12\" cy=\"68\" r=\"2.6\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"translate(50,50)\"><g transform=\"translate(13,-3) rotate(15)\"><rect x=\"-2.4\" y=\"-10\" width=\"4.8\" height=\"22\" rx=\"2.2\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"-15\" y=\"-27\" width=\"30\" height=\"18\" rx=\"3\" fill=\"accent2\" fill-opacity=\"0.9\"/></g><g transform=\"rotate(-7)\"><rect x=\"-2.8\" y=\"-4\" width=\"5.6\" height=\"30\" rx=\"2.6\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-23\" y=\"-27\" width=\"46\" height=\"25\" rx=\"4\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-17\" y=\"-21\" width=\"34\" height=\"4.6\" rx=\"2.3\" fill=\"surface\"/><rect x=\"-17\" y=\"-13\" width=\"23\" height=\"4.6\" rx=\"2.3\" fill=\"surface\"/></g></g>",
+      "fit": {
+        "x": 23.88,
+        "y": 17.04,
+        "w": 60.6,
+        "h": 61.57
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g opacity=\"0.45\"><g transform=\"translate(92,52) scale(0.56)\"><g transform=\"translate(13,-3) rotate(15)\"><rect x=\"-2.4\" y=\"-10\" width=\"4.8\" height=\"22\" rx=\"2.2\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-15\" y=\"-27\" width=\"30\" height=\"18\" rx=\"3\" fill=\"accent\" fill-opacity=\"0.9\"/></g><g transform=\"rotate(-7)\"><rect x=\"-2.8\" y=\"-4\" width=\"5.6\" height=\"30\" rx=\"2.6\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"-23\" y=\"-27\" width=\"46\" height=\"25\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"-17\" y=\"-21\" width=\"34\" height=\"4.6\" rx=\"2.3\" fill=\"surface\"/><rect x=\"-17\" y=\"-13\" width=\"23\" height=\"4.6\" rx=\"2.3\" fill=\"surface\"/></g></g></g><g opacity=\"0.4\"><g transform=\"translate(212,52) scale(0.48)\"><g transform=\"translate(13,-3) rotate(15)\"><rect x=\"-2.4\" y=\"-10\" width=\"4.8\" height=\"22\" rx=\"2.2\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"-15\" y=\"-27\" width=\"30\" height=\"18\" rx=\"3\" fill=\"accent2\" fill-opacity=\"0.9\"/></g><g transform=\"rotate(-7)\"><rect x=\"-2.8\" y=\"-4\" width=\"5.6\" height=\"30\" rx=\"2.6\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-23\" y=\"-27\" width=\"46\" height=\"25\" rx=\"4\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-17\" y=\"-21\" width=\"34\" height=\"4.6\" rx=\"2.3\" fill=\"surface\"/><rect x=\"-17\" y=\"-13\" width=\"23\" height=\"4.6\" rx=\"2.3\" fill=\"surface\"/></g></g></g><g transform=\"translate(150,50) scale(1.0)\"><g transform=\"translate(13,-3) rotate(15)\"><rect x=\"-2.4\" y=\"-10\" width=\"4.8\" height=\"22\" rx=\"2.2\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"-15\" y=\"-27\" width=\"30\" height=\"18\" rx=\"3\" fill=\"accent2\" fill-opacity=\"0.9\"/></g><g transform=\"rotate(-7)\"><rect x=\"-2.8\" y=\"-4\" width=\"5.6\" height=\"30\" rx=\"2.6\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-23\" y=\"-27\" width=\"46\" height=\"25\" rx=\"4\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-17\" y=\"-21\" width=\"34\" height=\"4.6\" rx=\"2.3\" fill=\"surface\"/><rect x=\"-17\" y=\"-13\" width=\"23\" height=\"4.6\" rx=\"2.3\" fill=\"surface\"/></g></g></g>",
+      "fit": {
+        "x": 77.37,
+        "y": 17.04,
+        "w": 151.18,
+        "h": 61.57
+      }
+    }
+  ]
+}

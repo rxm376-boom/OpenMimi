@@ -1,0 +1,75 @@
+{
+  "id": "glass-clink",
+  "motion": {
+    "effect": "float",
+    "seconds": 30,
+    "count": 4
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "gathering",
+      "day_of"
+    ],
+    "keywords": [
+      "cheers",
+      "toast",
+      "farewell",
+      "leaving do",
+      "retirement",
+      "promotion",
+      "engagement",
+      "anniversary"
+    ],
+    "language": "geometric"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(24,22)\"><path d=\"M-7 -8 L7 -8 L2 2 L2 10 L6 12 L-6 12 L-2 10 L-2 2 Z\" fill=\"accent\" fill-opacity=\"0.26\"/></g><g transform=\"translate(80,60) rotate(14)\"><path d=\"M-6 -7 L6 -7 L2 2 L2 9 L5 11 L-5 11 L-2 9 L-2 2 Z\" fill=\"accent2\" fill-opacity=\"0.28\"/></g><g transform=\"translate(48,94) rotate(-10)\"><path d=\"M-5.5 -6 L5.5 -6 L2 2 L2 8 L4.5 10 L-4.5 10 L-2 8 L-2 2 Z\" fill=\"ink\" fill-opacity=\"0.13\"/></g><circle cx=\"100\" cy=\"26\" r=\"2.6\" fill=\"accent2\" fill-opacity=\"0.24\"/><circle cx=\"14\" cy=\"70\" r=\"2.4\" fill=\"accent\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(37,52) rotate(-16) scale(0.86)\"><path d=\"M-13 -22 L13 -22 L4 2 L4 20 L11 24 L-11 24 L-4 20 L-4 2 Z\" fill=\"accent\" fill-opacity=\"0.88\"/><path d=\"M-11 -18 L11 -18 L3 0 L-3 0 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/></g><g transform=\"translate(63,52) rotate(16) scale(0.86)\"><path d=\"M-13 -22 L13 -22 L4 2 L4 20 L11 24 L-11 24 L-4 20 L-4 2 Z\" fill=\"accent\" fill-opacity=\"0.88\"/><path d=\"M-11 -18 L11 -18 L3 0 L-3 0 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/></g><circle cx=\"50\" cy=\"27\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.85\"/><circle cx=\"42\" cy=\"22\" r=\"2\" fill=\"accent2\" fill-opacity=\"0.6\"/><circle cx=\"59\" cy=\"23\" r=\"2.2\" fill=\"accent2\" fill-opacity=\"0.6\"/></g>",
+      "fit": {
+        "x": 21.04,
+        "y": 20.0,
+        "w": 57.92,
+        "h": 54.92
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(136,54) rotate(-16) scale(0.84)\"><path d=\"M-13 -22 L13 -22 L4 2 L4 20 L11 24 L-11 24 L-4 20 L-4 2 Z\" fill=\"accent\" fill-opacity=\"0.88\"/><path d=\"M-11 -18 L11 -18 L3 0 L-3 0 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/></g><g transform=\"translate(164,54) rotate(16) scale(0.84)\"><path d=\"M-13 -22 L13 -22 L4 2 L4 20 L11 24 L-11 24 L-4 20 L-4 2 Z\" fill=\"accent\" fill-opacity=\"0.88\"/><path d=\"M-11 -18 L11 -18 L3 0 L-3 0 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/></g><circle cx=\"150\" cy=\"26\" r=\"3.4\" fill=\"accent2\" fill-opacity=\"0.85\"/><circle cx=\"140\" cy=\"19\" r=\"2.2\" fill=\"accent2\" fill-opacity=\"0.55\"/><circle cx=\"161\" cy=\"20\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.55\"/><g transform=\"translate(92,58) scale(0.56)\"><path d=\"M-13 -22 L13 -22 L4 2 L4 20 L11 24 L-11 24 L-4 20 L-4 2 Z\" fill=\"accent2\" fill-opacity=\"0.45\"/></g><g transform=\"translate(212,56) scale(0.5)\"><path d=\"M-13 -22 L13 -22 L4 2 L4 20 L11 24 L-11 24 L-4 20 L-4 2 Z\" fill=\"accent\" fill-opacity=\"0.4\"/></g></g>",
+      "fit": {
+        "x": 84.72,
+        "y": 16.8,
+        "w": 133.78,
+        "h": 59.59
+      }
+    }
+  ]
+}

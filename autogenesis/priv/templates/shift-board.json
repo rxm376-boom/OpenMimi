@@ -1,0 +1,1166 @@
+{
+  "slug": "shift-board",
+  "subject_model": "own_devices",
+  "title": "Volunteer Shifts",
+  "icon": "🙌",
+  "category": "gathering",
+  "description": "The volunteer board for a festival, fundraiser, church picnic or school fair. Hosts post shifts – station, day, start time, hours, how many people it needs – and volunteers sign up for whichever fit, see their own shifts, and give one back if plans change. Every shift shows filled-of-needed, the roster shows who's on what, and announcements reach the whole crew.",
+  "tags": [
+    "volunteer",
+    "volunteers",
+    "shifts",
+    "shift",
+    "sign up",
+    "signup",
+    "crew",
+    "staff",
+    "helpers",
+    "festival",
+    "fair",
+    "fundraiser",
+    "booth",
+    "station",
+    "schedule",
+    "scheduling",
+    "swap",
+    "swaps",
+    "cover",
+    "coordinator",
+    "approve",
+    "hours",
+    "rota",
+    "roster"
+  ],
+  "ast": {
+    "vibe": "citrus-startup",
+    "theme": {"heading_font": "Poppins", "body_font": "Inter"},
+    "state": {
+      "event_name": "Spring Fair volunteer crew",
+      "pitch": "Two hours on a booth gets you a free lunch and our eternal gratitude. Grab whatever fits.",
+      "shifts": [],
+      "signups": [],
+      "announcements": [],
+      "memories": []
+    },
+    "local": {
+      "draft_station": "",
+      "draft_date": "",
+      "draft_time": "",
+      "draft_hours": 2,
+      "draft_needed": 2,
+      "draft_announcement": ""
+    },
+    "derived_keys": {
+      "filled_by_shift": {
+        "from": "array_group_count",
+        "source": "signups",
+        "key": "shift_id"
+      },
+      "shifts_filled": {
+        "from": "array_lookup_field",
+        "source": "shifts",
+        "lookup_source": "filled_by_shift",
+        "source_key": "id",
+        "lookup_key": "label",
+        "bring": "value",
+        "as": "filled",
+        "default": 0
+      },
+      "shifts_flagged": {
+        "from": "row_compute",
+        "source": "shifts_filled",
+        "fields": {
+          "open_spots": "$item.needed - $item.filled",
+          "is_full": "$item.filled >= $item.needed"
+        }
+      },
+      "shifts_mine": {
+        "from": "array_annotate_exists",
+        "source": "shifts_flagged",
+        "lookup_source": "signups",
+        "source_key": "id",
+        "lookup_key": "shift_id",
+        "as": "im_in",
+        "lookup_where": [
+          {
+            "field": "user_id",
+            "op": "eq",
+            "value": "$context.caller_id"
+          }
+        ]
+      },
+      "signups_station": {
+        "from": "array_lookup_field",
+        "source": "signups",
+        "lookup_source": "shifts",
+        "source_key": "shift_id",
+        "lookup_key": "id",
+        "bring": "station",
+        "as": "station",
+        "default": ""
+      },
+      "signups_named": {
+        "from": "array_lookup_field",
+        "source": "signups_station",
+        "lookup_source": "shifts",
+        "source_key": "shift_id",
+        "lookup_key": "id",
+        "bring": "date",
+        "as": "date",
+        "default": ""
+      },
+      "signups_timed": {
+        "from": "array_lookup_field",
+        "source": "signups_named",
+        "lookup_source": "shifts",
+        "source_key": "shift_id",
+        "lookup_key": "id",
+        "bring": "time",
+        "as": "time",
+        "default": ""
+      },
+      "signups_full": {
+        "from": "array_lookup_field",
+        "source": "signups_timed",
+        "lookup_source": "shifts",
+        "source_key": "shift_id",
+        "lookup_key": "id",
+        "bring": "hours",
+        "as": "hours",
+        "default": ""
+      },
+      "my_signups": {
+        "from": "mine",
+        "source": "signups_full",
+        "field": "user_id"
+      },
+      "spots_total": {
+        "from": "array_sum",
+        "source": "shifts",
+        "field": "needed"
+      },
+      "filled_total": {
+        "from": "array_count",
+        "source": "signups"
+      },
+      "spots_open": {
+        "from": "compute",
+        "expression": "$state.spots_total - $state.filled_total"
+      }
+    },
+    "schemas": {
+      "signups": {
+        "fields": {
+          "shift_id": "text",
+          "user_id": "text",
+          "name": "text",
+          "src": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_signups": {
+        "type": "collection_query",
+        "collection": "signups",
+        "target": "signups"
+      },
+      "add_shift": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "shifts",
+            "value_source": {
+              "id": "$generate_id",
+              "station": "$local.draft_station",
+              "date": "$local.draft_date",
+              "time": "$local.draft_time",
+              "hours": "$local.draft_hours",
+              "needed": "$local.draft_needed"
+            },
+            "clear_bind": [
+              "$local.draft_station"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Shift posted 🙌",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "remove_shift": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "signups",
+            "match_key": "shift_id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "array_remove",
+            "target": "shifts",
+            "match_key": "id",
+            "match_value": "$action_payload"
+          },
+          {
+            "type": "show_toast",
+            "message": "Shift removed.",
+            "tone": "info"
+          }
+        ],
+        "host_only": true
+      },
+      "sign_up": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_upsert",
+            "collection": "signups",
+            "match": {
+              "shift_id": "$action_payload.id",
+              "user_id": "$context.caller_id"
+            },
+            "value_source": {
+              "shift_id": "$action_payload.id",
+              "user_id": "$context.caller_id",
+              "name": "$context.caller_name",
+              "src": "$context.caller_avatar"
+            }
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🙌 $context.caller_name signed up for $action_payload.station"
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "You're on it – thank you!",
+            "tone": "success"
+          }
+        ]
+      },
+      "give_up": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "signups",
+            "match": {
+              "shift_id": "$action_payload.shift_id",
+              "user_id": "$context.caller_id"
+            },
+            "own_only": true
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "↩️ $context.caller_name gave up their spot on $action_payload.station – it's open again"
+          },
+          {
+            "type": "show_toast",
+            "message": "Spot released – someone else can grab it.",
+            "tone": "info"
+          }
+        ]
+      },
+      "post_announcement": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "announcements",
+            "clear_bind": "$local.draft_announcement",
+            "max_length": 50,
+            "value_source": {
+              "id": "$generate_id",
+              "text": "$local.draft_announcement",
+              "who": "$context.caller_name",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Posted to the board 📣",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "remove_announcement": {
+        "type": "array_remove",
+        "target": "announcements",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "host_only": true
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manager_home"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "on_mount": [
+      "load_signups",
+      "load_memories"
+    ],
+    "initial_screen": "staff_home",
+    "pulse": "$state.filled_total of $state.spots_total spots filled",
+    "claims": {
+      "source": "shifts",
+      "item": "station",
+      "needed": "needed",
+      "at": "date",
+      "via": {
+        "source": "signups",
+        "key": "shift_id",
+        "who": "name",
+        "who_key": "user_id"
+      }
+    },
+    "screens": {
+      "staff_home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Volunteer board",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the crew",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.pitch",
+                    "bind": "$state.pitch",
+                    "multiline": true,
+                    "placeholder": "Why people should grab a shift…",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run the board",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "action_id": "open_manage",
+            "visible_when": "$context.is_host"
+          },
+          {
+            "type": "StatRow",
+            "items": [
+              {
+                "label": "Spots open",
+                "value": "$state.spots_open",
+                "icon": "calendar"
+              },
+              {
+                "label": "Filled",
+                "value": "$state.filled_total",
+                "icon": "check_circle"
+              },
+              {
+                "label": "Mine",
+                "value": "$state.my_signups | count",
+                "icon": "user"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Yours",
+            "title": "Shifts you're on",
+            "show": "$state.my_signups",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.my_signups",
+                "iterator": "ms",
+                "gap": "tight",
+                "sort": {
+                  "by": "date",
+                  "order": "asc"
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "check_circle",
+                  "title": "$ms.station",
+                  "subtitle": "$ms.date | date:medium · $ms.time | date:time · $ms.hours h",
+                  "trailing_badge": "Yours",
+                  "tone": "success",
+                  "actions": [
+                    {
+                      "label": "Give up",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "give_up",
+                      "action_payload": "$ms",
+                      "confirm": "Give up this shift? It goes back on the board."
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Sign up",
+            "title": "Open shifts",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.shifts_mine",
+                "iterator": "sh",
+                "gap": "snug",
+                "sort": {
+                  "by": "date",
+                  "order": "asc"
+                },
+                "filter": {
+                  "key": "station",
+                  "label": "stations"
+                },
+                "empty": {
+                  "icon": "calendar",
+                  "title": "No shifts posted yet",
+                  "subtitle": "The coordinator hasn't added shifts yet – check back soon."
+                },
+                "template": {
+                  "type": "Match",
+                  "value": "$sh._off",
+                  "cases": {
+                    "true": {
+                      "type": "ListRow",
+                      "icon": "close",
+                      "title": "$sh.station",
+                      "subtitle": "$sh.date | date:medium · $sh.time | date:time · $sh.hours h",
+                      "trailing_badge": "Called off",
+                      "tone": "neutral"
+                    }
+                  },
+                  "default": {
+                      "type": "Match",
+                      "value": "$sh.im_in",
+                      "cases": {
+                        "true": {
+                          "type": "ListRow",
+                          "icon": "check_circle",
+                          "title": "$sh.station",
+                          "subtitle": "$sh.date | date:medium · $sh.time | date:time · $sh.hours h",
+                          "trailing": "$sh.filled/$sh.needed",
+                          "tone": "success",
+                          "actions": [
+                            {
+                              "label": "Give up",
+                              "icon": "close",
+                              "tone": "danger",
+                              "action_id": "give_up",
+                              "action_payload": {
+                                "shift_id": "$sh.id",
+                                "station": "$sh.station"
+                              },
+                              "confirm": "Give up this shift? It goes back on the board."
+                            }
+                          ]
+                        }
+                      },
+                      "default": {
+                        "type": "Match",
+                        "value": "$sh.is_full",
+                        "cases": {
+                          "true": {
+                            "type": "ListRow",
+                            "icon": "users",
+                            "title": "$sh.station",
+                            "subtitle": "$sh.date | date:medium · $sh.time | date:time · $sh.hours h",
+                            "trailing_badge": "Full",
+                            "tone": "neutral"
+                          }
+                        },
+                        "default": {
+                          "type": "ListRow",
+                          "icon": "plus",
+                          "title": "$sh.station",
+                          "subtitle": "$sh.date | date:medium · $sh.time | date:time · $sh.hours h",
+                          "trailing": "$sh.open_spots open",
+                          "tone": "accent",
+                          "actions": [
+                            {
+                              "label": "Sign me up",
+                              "icon": "check",
+                              "tone": "accent",
+                              "action_id": "sign_up",
+                              "action_payload": {
+                                "id": "$sh.id",
+                                "station": "$sh.station"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                }
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "From the coordinators",
+            "title": "Announcements",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.announcements",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "an",
+                "gap": "tight",
+                "empty": {
+                  "icon": "📣",
+                  "title": "No announcements",
+                  "subtitle": "Notes from the coordinators show up here."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "surface",
+                  "padding": "snug",
+                  "children": [
+                    {
+                      "type": "Text",
+                      "content": "$an.text"
+                    },
+                    {
+                      "type": "Text",
+                      "content": "$an.who · $an.at | relative_time",
+                      "tone": "muted",
+                      "size": "sm"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "updates"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Who's on what",
+            "title": "The roster",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.filled_total sign-ups across $state.shifts | count shifts"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.signups_named",
+                "iterator": "r",
+                "gap": "tight",
+                "sort": {
+                  "by": "date",
+                  "order": "asc"
+                },
+                "filter": {
+                  "key": "station",
+                  "label": "stations"
+                },
+                "searchable": true,
+                "empty": {
+                  "icon": "users",
+                  "title": "Nobody's signed up yet",
+                  "subtitle": "Grab the first shift above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "image": "$r.src",
+                  "icon": "user",
+                  "title": "$r.name",
+                  "subtitle": "$r.station · $r.date | date:medium"
+                }
+              }
+            ],
+            "role": "people"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Sign-ups",
+            "title": "Coverage by station",
+            "children": [
+              {
+                "type": "Chart",
+                "variant": "hbar",
+                "source": "$state.signups_named",
+                "group_by": "station",
+                "tone": "accent",
+                "empty": {
+                  "icon": "chart",
+                  "title": "Nothing to chart yet",
+                  "subtitle": "Sign-ups per station appear here."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "tone": "neutral",
+                    "content": "Thanks for pitching in"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "sm",
+                    "tone": "neutral",
+                    "content": "Hosted by $context.owner_name",
+                    "visible_when": "$context.owner_name"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The crew",
+            "role": "memories",
+            "children": [
+              {
+                "type": "StatCluster",
+                "stats": [
+                  {
+                    "label": "Spots",
+                    "value": "$state.spots_total"
+                  },
+                  {
+                    "label": "Filled",
+                    "value": "$state.filled_total"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "content": "Everyone who took a shift.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Leaderboard",
+                "source": "$state.signups",
+                "group_by": "name",
+                "sort": "value_desc",
+                "labels": {
+                  "value": "Shifts"
+                },
+                "empty": {
+                  "icon": "people",
+                  "title": "Nobody signed up yet",
+                  "subtitle": "The board fills as shifts go."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The crew, mid-shift.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet – add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "manager_home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Coordinator tools",
+            "title": "Run the board",
+            "subtitle": "Post shifts, watch them fill, and keep the crew in the loop."
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "Spots open",
+                "value": "$state.spots_open",
+                "caption": "still need people",
+                "icon": "calendar"
+              },
+              {
+                "label": "Filled",
+                "value": "$state.filled_total",
+                "caption": "sign-ups so far",
+                "icon": "check_circle"
+              },
+              {
+                "label": "Shifts",
+                "value": "$state.shifts | count",
+                "caption": "on the board",
+                "icon": "list"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Add",
+            "title": "Post a shift",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.draft_station",
+                    "label": "Station or job",
+                    "placeholder": "e.g. Ticket booth",
+                    "required": true
+                  },
+                  {
+                    "type": "DatePicker",
+                    "bind": "$local.draft_date",
+                    "label": "Day",
+                    "placeholder": "Pick the day"
+                  },
+                  {
+                    "type": "DatePicker",
+                    "bind": "$local.draft_time",
+                    "mode": "time",
+                    "minute_interval": 15,
+                    "label": "Start time",
+                    "placeholder": "Pick a start time"
+                  },
+                  {
+                    "type": "Flex",
+                    "direction": "row",
+                    "gap": "relaxed",
+                    "wrap": true,
+                    "children": [
+                      {
+                        "type": "Stepper",
+                        "bind": "$local.draft_hours",
+                        "label": "Hours",
+                        "min": 1,
+                        "max": 12,
+                        "step": 1
+                      },
+                      {
+                        "type": "Stepper",
+                        "bind": "$local.draft_needed",
+                        "label": "People needed",
+                        "min": 1,
+                        "max": 50,
+                        "step": 1
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Post shift",
+                    "icon": "plus",
+                    "action_id": "add_shift",
+                    "variant": "primary",
+                    "requires": [
+                      "$local.draft_station",
+                      "$local.draft_date",
+                      "$local.draft_time"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Coverage",
+            "title": "All shifts",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.shifts_flagged",
+                "iterator": "cs",
+                "gap": "tight",
+                "sort": {
+                  "by": "date",
+                  "order": "asc"
+                },
+                "filter": {
+                  "key": "station",
+                  "label": "stations"
+                },
+                "empty": {
+                  "icon": "calendar",
+                  "title": "No shifts yet",
+                  "subtitle": "Post the first one above."
+                },
+                "template": {
+                  "type": "Match",
+                  "value": "$cs.is_full",
+                  "cases": {
+                    "true": {
+                      "type": "ListRow",
+                      "icon": "check_circle",
+                      "title": "$cs.station",
+                      "subtitle": "$cs.date | date:medium · $cs.time | date:time · $cs.hours h",
+                      "trailing": "$cs.filled/$cs.needed",
+                      "tone": "success",
+                      "actions": [
+                        {
+                          "icon": "trash",
+                          "label": "Remove",
+                          "tone": "danger",
+                          "action_id": "remove_shift",
+                          "action_payload": "$cs.id",
+                          "confirm": "Remove this shift and its sign-ups?"
+                        }
+                      ]
+                    }
+                  },
+                  "default": {
+                    "type": "ListRow",
+                    "icon": "calendar",
+                    "title": "$cs.station",
+                    "subtitle": "$cs.date | date:medium · $cs.time | date:time · $cs.hours h",
+                    "trailing": "$cs.filled/$cs.needed",
+                    "tone": "warning",
+                    "actions": [
+                      {
+                        "icon": "trash",
+                        "label": "Remove",
+                        "tone": "danger",
+                        "action_id": "remove_shift",
+                        "action_payload": "$cs.id",
+                        "confirm": "Remove this shift and its sign-ups?"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "role": "schedule"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Broadcast",
+            "title": "Announce to the crew",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "TextArea",
+                    "bind": "$local.draft_announcement",
+                    "placeholder": "e.g. Setup moved to 7am Saturday – coffee's on us.",
+                    "rows": 2
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Send to everyone",
+                    "icon": "send",
+                    "action_id": "post_announcement",
+                    "variant": "primary",
+                    "requires": [
+                      "$local.draft_announcement"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.announcements",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "iterator": "man",
+                "gap": "tight",
+                "empty": {
+                  "icon": "📣",
+                  "title": "Nothing sent yet",
+                  "subtitle": "Announcements land in every volunteer's inbox."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "📣",
+                  "title": "$man.text",
+                  "subtitle": "$man.who · $man.at | relative_time",
+                  "actions": [
+                    {
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger",
+                      "action_id": "remove_announcement",
+                      "action_payload": "$man.id",
+                      "confirm": "Remove this announcement?"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "updates"
+          },
+          {
+            "type": "Section",
+            "title": "The crew",
+            "role": "memories",
+            "children": [
+              {
+                "type": "StatCluster",
+                "stats": [
+                  {
+                    "label": "Spots",
+                    "value": "$state.spots_total"
+                  },
+                  {
+                    "label": "Filled",
+                    "value": "$state.filled_total"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "content": "Everyone who took a shift.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Leaderboard",
+                "source": "$state.signups",
+                "group_by": "name",
+                "sort": "value_desc",
+                "labels": {
+                  "value": "Shifts"
+                },
+                "empty": {
+                  "icon": "people",
+                  "title": "Nobody signed up yet",
+                  "subtitle": "The board fills as shifts go."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The crew, mid-shift.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "shift-board",
+    "variant": "ground",
+    "card": {
+      "panel": "card"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M0 60 h120 M60 0 v120\" stroke=\"accent\" stroke-width=\"1.2\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M0 0 h120 M0 0 v120\" stroke=\"ink\" stroke-width=\"1\" stroke-opacity=\"0.12\" fill=\"none\"/><circle cx=\"60\" cy=\"60\" r=\"2.4\" fill=\"accent2\" fill-opacity=\"0.45\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"4\" y=\"44\" width=\"34\" height=\"34\" rx=\"5.44\" fill=\"accent\" fill-opacity=\"0.55\"/><rect x=\"44\" y=\"30\" width=\"42\" height=\"42\" rx=\"6.72\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"92\" y=\"50\" width=\"28\" height=\"28\" rx=\"4.48\" fill=\"accent\" fill-opacity=\"0.35\"/><rect x=\"44\" y=\"30\" width=\"42\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\"/><path d=\"M0 86 h100\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"104\" y=\"44\" width=\"34\" height=\"34\" rx=\"5.44\" fill=\"accent\" fill-opacity=\"0.55\"/><rect x=\"144\" y=\"30\" width=\"42\" height=\"42\" rx=\"6.72\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"192\" y=\"50\" width=\"28\" height=\"28\" rx=\"4.48\" fill=\"accent\" fill-opacity=\"0.35\"/><rect x=\"144\" y=\"30\" width=\"42\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\"/><path d=\"M0 86 h300\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "ground",
+  "mimi_ideas": {
+    "cards": [
+      "reminders",
+      "map_pick",
+      "questions_box",
+      "export_csv"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d1": "Check your shift time"
+  },
+  "mimi_voice": {
+    "arc.commitments": "Your shift – {commitments}. Thank you for helping out.",
+    "arc.d0": "🎉 Shifts start soon – {title} is {how_soon}",
+    "arc.d1": "⏰ Check your shift times – {title} is {how_soon}",
+    "arc.d7": "📅 Thank you for signing up – {title} is {how_soon}.",
+    "arc.wrap": "We couldn't have done it without you. Thank you for pitching in at {title}",
+    "ask.early": "Can you help at {title}? Tap Going, Maybe or Can't so we can plan the shifts.",
+    "ask.halfway": "Can you give a few hours to {title}? We'd be glad of the help.",
+    "ask.last": "Last call for {title} – {closes}. Can you volunteer?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us organise the crew.",
+    "invite.email.intro": "{host} is looking for helpers for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is coming up – can you let us know if you can help? It helps us fill the shifts.",
+    "nudge.reminder": "Thank you for volunteering – {commitments}. {when} {details}",
+    "roundup.plan": "Volunteer plan: {when} {details} {schedule} {still_to_sort} {rides} Thank you for giving your time.",
+    "transport.ask": "{short} volunteers still need a lift to {title} – if you're driving with a spare seat, please say so on the event."
+  }
+}

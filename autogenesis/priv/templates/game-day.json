@@ -1,0 +1,944 @@
+{
+  "ast": {
+    "actions": {
+      "claim_snack": {
+        "steps": [
+          {
+            "clear_bind": "$local.snack_draft",
+            "collection": "snacks",
+            "type": "collection_insert",
+            "value_source": {
+              "at": "$now",
+              "item": "$local.snack_draft",
+              "name": "$context.caller_name",
+              "user_id": "$context.caller_id"
+            }
+          },
+          {
+            "message": "On the list – you're bringing it 🙌",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence"
+      },
+      "clear_predictions": {
+        "steps": [
+          {
+            "collection": "predictions",
+            "type": "collection_clear"
+          },
+          {
+            "target": "predictions_locked",
+            "type": "update_state",
+            "value_source": false
+          },
+          {
+            "message": "Fresh slate – new match, new calls.",
+            "tone": "info",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence",
+        "host_only": true
+      },
+      "crown_champ": {
+        "steps": [
+          {
+            "target": "champ_name",
+            "type": "update_state",
+            "value_source": "$action_payload.name"
+          },
+          {
+            "target": "champ_pick",
+            "type": "update_state",
+            "value_source": "$action_payload.pick"
+          },
+          {
+            "message": "👑 You called it – bragging rights are yours until the next match.",
+            "to": "$action_payload.user_id",
+            "type": "notify"
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "message": "Champ crowned 👑",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence",
+        "host_only": true
+      },
+      "drop_snack": {
+        "collection": "snacks",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true,
+        "type": "collection_delete"
+      },
+      "load_live": {
+        "sources": [
+          {
+            "params": {
+              "league": "$state.league"
+            },
+            "target": "games",
+            "topic": "sports"
+          },
+          {
+            "params": {
+              "league": "$state.league",
+              "mode": "standings"
+            },
+            "target": "table",
+            "topic": "sports"
+          }
+        ],
+        "type": "fetch_bundle"
+      },
+      "load_predictions": {
+        "collection": "predictions",
+        "order": "desc",
+        "order_by": "created_at",
+        "target": "predictions",
+        "type": "collection_query"
+      },
+      "load_snacks": {
+        "collection": "snacks",
+        "order": "asc",
+        "order_by": "created_at",
+        "target": "snacks",
+        "type": "collection_query"
+      },
+      "remove_snack": {
+        "collection": "snacks",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "type": "collection_delete",
+        "host_only": true
+      },
+      "save_prediction": {
+        "condition": "$state.predictions_locked",
+        "on_false": [
+          {
+            "collection": "predictions",
+            "match_key": "user_id",
+            "match_value": "$context.caller_id",
+            "type": "collection_upsert",
+            "value_source": {
+              "at": "$now",
+              "name": "$context.caller_name",
+              "pick": "$local.pick_draft",
+              "user_id": "$context.caller_id"
+            }
+          },
+          {
+            "target": "$local.pick_draft",
+            "type": "update_state",
+            "value_source": ""
+          },
+          {
+            "message": "Call locked in 🎯",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "on_true": [
+          {
+            "message": "Calls are closed – kickoff has passed.",
+            "tone": "warning",
+            "type": "show_toast"
+          }
+        ],
+        "type": "conditional"
+      },
+      "set_league": {
+        "steps": [
+          {
+            "target": "league",
+            "type": "update_state",
+            "value_source": "$local.league_pick"
+          },
+          {
+            "sources": [
+              {
+                "params": {
+                  "league": "$local.league_pick"
+                },
+                "target": "games",
+                "topic": "sports"
+              },
+              {
+                "params": {
+                  "league": "$local.league_pick",
+                  "mode": "standings"
+                },
+                "target": "table",
+                "topic": "sports"
+              }
+            ],
+            "type": "fetch_bundle"
+          },
+          {
+            "message": "Scores and the table now follow that league.",
+            "tone": "success",
+            "type": "show_toast"
+          }
+        ],
+        "type": "sequence",
+        "host_only": true
+      },
+      "toggle_lock": {
+        "target": "predictions_locked",
+        "type": "toggle_boolean",
+        "host_only": true
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "derived_keys": {},
+    "initial_screen": "party",
+    "local": {
+      "league_pick": "epl",
+      "pick_draft": "",
+      "snack_draft": ""
+    },
+    "on_mount": [
+      "load_live",
+      "load_snacks",
+      "load_predictions",
+      "load_memories"
+    ],
+    "schemas": {
+      "predictions": {
+        "fields": {
+          "at": "datetime",
+          "name": "text",
+          "pick": "text",
+          "user_id": "text"
+        }
+      },
+      "snacks": {
+        "fields": {
+          "at": "datetime",
+          "item": "text",
+          "name": "text",
+          "user_id": "text"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "screens": {
+      "manage": {
+        "children": [
+          {
+            "overline": "Host tools",
+            "subtitle": "Choose the league, close the calls at kickoff, and crown the winner afterwards.",
+            "title": "Run the watch party",
+            "type": "PageHeader"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "content": "Scores and the table both follow this pick, straight from the source.",
+                    "size": "sm",
+                    "tone": "muted",
+                    "type": "Text"
+                  },
+                  {
+                    "bind": "$local.league_pick",
+                    "label": "League",
+                    "options": [
+                      {
+                        "label": "Premier League",
+                        "value": "epl"
+                      },
+                      {
+                        "label": "La Liga",
+                        "value": "laliga"
+                      },
+                      {
+                        "label": "Serie A",
+                        "value": "seriea"
+                      },
+                      {
+                        "label": "Bundesliga",
+                        "value": "bundesliga"
+                      },
+                      {
+                        "label": "Ligue 1",
+                        "value": "ligue1"
+                      },
+                      {
+                        "label": "Champions League",
+                        "value": "ucl"
+                      },
+                      {
+                        "label": "MLS",
+                        "value": "mls"
+                      },
+                      {
+                        "label": "NBA",
+                        "value": "nba"
+                      },
+                      {
+                        "label": "NFL",
+                        "value": "nfl"
+                      },
+                      {
+                        "label": "MLB",
+                        "value": "mlb"
+                      },
+                      {
+                        "label": "NHL",
+                        "value": "nhl"
+                      }
+                    ],
+                    "type": "Select"
+                  },
+                  {
+                    "action_id": "set_league",
+                    "icon": "check",
+                    "label": "Follow this league",
+                    "type": "Button",
+                    "variant": "primary"
+                  }
+                ],
+                "type": "Card",
+                "variant": "surface"
+              }
+            ],
+            "eyebrow": "Live data",
+            "title": "Which league are we watching?",
+            "type": "Section"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "action_id": "toggle_lock",
+                    "icon": "lock",
+                    "label": "Open / close calls",
+                    "type": "Button",
+                    "variant": "secondary"
+                  },
+                  {
+                    "action_id": "clear_predictions",
+                    "confirm": "Clear everyone's calls for a new match? The champ banner stays.",
+                    "icon": "trash",
+                    "label": "Clear every call",
+                    "tone": "danger",
+                    "type": "Button",
+                    "variant": "ghost"
+                  }
+                ],
+                "direction": "row",
+                "gap": "snug",
+                "type": "Flex",
+                "wrap": true
+              },
+              {
+                "data_source": "$state.predictions",
+                "empty": {
+                  "icon": "target",
+                  "subtitle": "They land here as people lock them in above.",
+                  "title": "No calls to judge yet"
+                },
+                "gap": "tight",
+                "iterator": "pc",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "template": {
+                  "actions": [
+                    {
+                      "action_id": "crown_champ",
+                      "action_payload": "$pc",
+                      "confirm": "Crown this call as the winner?",
+                      "icon": "crown",
+                      "label": "Crown",
+                      "tone": "success"
+                    }
+                  ],
+                  "icon": "target",
+                  "subtitle": "$pc.name",
+                  "title": "$pc.pick",
+                  "type": "ListRow"
+                },
+                "type": "List"
+              }
+            ],
+            "eyebrow": "Predictions",
+            "title": "Close the calls, crown the champ",
+            "type": "Section"
+          },
+          {
+            "children": [
+              {
+                "data_source": "$state.snacks",
+                "empty": {
+                  "icon": "food",
+                  "subtitle": "Claims made above show up here.",
+                  "title": "Nothing claimed yet"
+                },
+                "gap": "tight",
+                "iterator": "sm",
+                "template": {
+                  "actions": [
+                    {
+                      "action_id": "remove_snack",
+                      "action_payload": "$sm.id",
+                      "confirm": "Remove this from the snack list?",
+                      "icon": "trash",
+                      "label": "Remove",
+                      "tone": "danger"
+                    }
+                  ],
+                  "icon": "restaurant",
+                  "subtitle": "$sm.name",
+                  "title": "$sm.item",
+                  "type": "ListRow"
+                },
+                "type": "List"
+              }
+            ],
+            "eyebrow": "Snacks",
+            "title": "Tidy the list",
+            "type": "Section"
+          }
+        ],
+        "type": "Page"
+      },
+      "party": {
+        "children": [
+          {
+            "background": "accent",
+            "children": [
+              {
+                "align": "center",
+                "children": [
+                  {
+                    "align": "center",
+                    "content": "Watch party",
+                    "tone": "neutral",
+                    "type": "Overline"
+                  },
+                  {
+                    "bind": "$state.event_name",
+                    "placeholder": "Name the watch party",
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "content": "$context.event.date | date:medium",
+                    "tone": "neutral",
+                    "type": "Text",
+                    "weight": "semibold"
+                  },
+                  {
+                    "bind": "$state.place",
+                    "placeholder": "Where is everyone going?",
+                    "type": "EditInline",
+                    "value": "$state.place",
+                    "align": "center"
+                  },
+                  {
+                    "label": "until kickoff",
+                    "to": "$context.event.date",
+                    "tone": "neutral",
+                    "type": "Countdown",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ],
+                "direction": "column",
+                "gap": "snug",
+                "type": "Flex"
+              }
+            ],
+            "pad_y": "loose",
+            "type": "Band"
+          },
+          {
+            "type": "Button",
+            "label": "Run the watch party",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "action_id": "open_manage",
+            "visible_when": "$context.is_host"
+          },
+          {
+            "stats": [
+              {
+                "icon": "users",
+                "label": "Coming",
+                "value": "$state.headcount",
+                "caption": "on the couch"
+              },
+              {
+                "caption": "claimed",
+                "icon": "food",
+                "label": "Snacks",
+                "source": "$state.snacks"
+              },
+              {
+                "caption": "on record",
+                "icon": "target",
+                "label": "Calls",
+                "source": "$state.predictions"
+              }
+            ],
+            "type": "StatCluster"
+          },
+          {
+            "children": [
+              {
+                "type": "Rsvp",
+                "title": "Are you in?",
+                "headcount_target": "headcount",
+                "show_list": true,
+                "empty": "Nobody's claimed a seat yet – grab the couch.",
+                "needs": "dietary"
+              }
+            ],
+            "eyebrow": "RSVP",
+            "title": "Are you in?",
+            "type": "Section",
+            "role": "people"
+          },
+          {
+            "children": [
+              {
+                "align": "center",
+                "children": [
+                  {
+                    "bind": "$local.snack_draft",
+                    "expanded": true,
+                    "placeholder": "I'm bringing… e.g. wings",
+                    "type": "TextInput"
+                  },
+                  {
+                    "action_id": "claim_snack",
+                    "icon": "plus",
+                    "label": "Claim it",
+                    "requires": [
+                      "$local.snack_draft"
+                    ],
+                    "type": "Button",
+                    "variant": "secondary"
+                  }
+                ],
+                "direction": "row",
+                "gap": "snug",
+                "type": "Flex"
+              },
+              {
+                "data_source": "$state.snacks",
+                "empty": {
+                  "icon": "food",
+                  "subtitle": "Claim the first snack in the box above.",
+                  "title": "The table is bare"
+                },
+                "gap": "tight",
+                "iterator": "s",
+                "template": {
+                  "actions": [
+                    {
+                      "action_id": "drop_snack",
+                      "action_payload": "$s.id",
+                      "confirm": "Take this off the snack list?",
+                      "icon": "trash",
+                      "label": "Drop",
+                      "own_only": true,
+                      "tone": "danger"
+                    }
+                  ],
+                  "icon": "restaurant",
+                  "subtitle": "$s.name",
+                  "title": "$s.item",
+                  "type": "ListRow"
+                },
+                "type": "List"
+              }
+            ],
+            "eyebrow": "Snack draft",
+            "title": "Who's bringing what",
+            "type": "Section",
+            "role": "food"
+          },
+          {
+            "children": [
+              {
+                "content": "Called it with \"$state.champ_pick\" – bragging rights until the next match.",
+                "icon": "crown",
+                "title": "Reigning champ: $state.champ_name",
+                "tone": "success",
+                "type": "Banner",
+                "visible_when": "$state.champ_name"
+              },
+              {
+                "content": "Kickoff has passed – now we find out who was right.",
+                "icon": "lock",
+                "title": "Calls are closed",
+                "tone": "accent",
+                "type": "Callout",
+                "visible_when": "$state.predictions_locked"
+              },
+              {
+                "align": "center",
+                "children": [
+                  {
+                    "bind": "$local.pick_draft",
+                    "expanded": true,
+                    "placeholder": "Your call – e.g. 2-1, late winner",
+                    "type": "TextInput"
+                  },
+                  {
+                    "action_id": "save_prediction",
+                    "label": "Lock it in",
+                    "requires": [
+                      "$local.pick_draft"
+                    ],
+                    "type": "Button",
+                    "variant": "primary"
+                  }
+                ],
+                "direction": "row",
+                "gap": "snug",
+                "hidden_when": "$state.predictions_locked",
+                "type": "Flex"
+              },
+              {
+                "content": "One call each – saving again replaces yours.",
+                "size": "sm",
+                "tone": "muted",
+                "type": "Text"
+              },
+              {
+                "data_source": "$state.predictions",
+                "empty": {
+                  "icon": "target",
+                  "subtitle": "Be the first to go on record above.",
+                  "title": "No calls yet"
+                },
+                "gap": "tight",
+                "iterator": "p",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "template": {
+                  "icon": "target",
+                  "subtitle": "$p.name · $p.at | relative_time",
+                  "title": "$p.pick",
+                  "type": "ListRow"
+                },
+                "type": "List"
+              }
+            ],
+            "eyebrow": "Call it",
+            "title": "Score predictions",
+            "type": "Section"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Live on the day",
+            "title": "The games",
+            "children": [
+              {
+                "data_source": "$state.games",
+                "empty": {
+                  "icon": "ball",
+                  "subtitle": "The day's fixtures show here as soon as the league lists them. The host can switch leagues in their host tools.",
+                  "title": "No fixtures yet"
+                },
+                "type": "Scoreboard"
+              }
+            ]
+          },
+          {
+            "children": [
+              {
+                "data_source": "$state.table",
+                "empty": "No table published for this league yet.",
+                "limit": 10,
+                "type": "StandingsTable"
+              }
+            ],
+            "eyebrow": "The race",
+            "title": "League table",
+            "type": "Section"
+          }
+        ],
+        "type": "Page"
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "bind": "$state.event_name",
+                    "placeholder": "Name the watch party",
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "variant": "display",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "Who called it",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Everyone who put a prediction in before kick-off.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Leaderboard",
+                "source": "$state.predictions",
+                "group_by": "name",
+                "sort": "value_desc",
+                "labels": {
+                  "value": "Called"
+                },
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No predictions in yet",
+                  "subtitle": "Lock them before kick-off."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The spread, the room, the face at full time.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "state": {
+      "champ_name": "",
+      "champ_pick": "",
+      "event_name": "Matchday at ours",
+      "games": [],
+      "league": "epl",
+      "place": "Big screen in the front room – door's open from 6",
+      "predictions": [],
+      "predictions_locked": false,
+      "snacks": [],
+      "table": [],
+      "headcount": 0,
+      "memories": []
+    },
+    "vibe": "stadium-bold",
+    "theme": {"heading_font": "Bebas Neue", "body_font": "Roboto"},
+    "pulse": "$state.headcount coming · $state.snacks snacks claimed",
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "category": "gathering",
+  "description": "Everyone's coming over for the match. The live scoreboard and league table sit right next to the couch list: RSVP for kickoff, claim a snack so nobody brings three bags of chips, and lock in a score prediction before the whistle. The host picks the league, closes predictions at kickoff, and crowns whoever called it.",
+  "icon": "⚽",
+  "slug": "game-day",
+  "subject_model": "own_devices",
+  "tags": [
+    "game day",
+    "watch party",
+    "sports",
+    "football",
+    "soccer",
+    "basketball",
+    "baseball",
+    "hockey",
+    "match",
+    "fixture",
+    "scores",
+    "scoreboard",
+    "standings",
+    "league table",
+    "live",
+    "fan",
+    "supporters",
+    "snacks",
+    "potluck",
+    "predictions",
+    "score prediction",
+    "pick em",
+    "rsvp",
+    "kickoff",
+    "tailgate",
+    "final",
+    "derby"
+  ],
+  "title": "Game Day",
+  "motif": {
+    "id": "game-day",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M18 44 L30 32 L42 44\" fill=\"none\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 104 L90 92 L102 104\" fill=\"none\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 44 L90 32 L102 44\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 104 L30 92 L42 104\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><defs><radialGradient id=\"sun\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"accent\" stop-opacity=\"0.9\"/><stop offset=\"0.6\" stop-color=\"accent\" stop-opacity=\"0.4\"/><stop offset=\"1\" stop-color=\"accent\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"50\" cy=\"44\" r=\"34\" fill=\"url(#sun)\"/><path d=\"M20.76 36 h58.48 M16 46 h68 M26.2 56 h47.6\" stroke=\"ink\" stroke-width=\"2.6\" stroke-opacity=\"0.42\" fill=\"none\"/><path d=\"M0 68 h100\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.8\" fill=\"none\"/><path d=\"M50 68 L-5 100 M50 68 L22.5 100 M50 68 L40 100 M50 68 L60 100 M50 68 L77.5 100 M50 68 L105 100\" stroke=\"accent2\" stroke-width=\"1\" stroke-opacity=\"0.38\" fill=\"none\"/><path d=\"M0 78 h100 M0 90 h100\" stroke=\"accent2\" stroke-width=\"0.9\" stroke-opacity=\"0.24\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><defs><radialGradient id=\"sun\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"accent\" stop-opacity=\"0.9\"/><stop offset=\"0.6\" stop-color=\"accent\" stop-opacity=\"0.4\"/><stop offset=\"1\" stop-color=\"accent\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"150\" cy=\"44\" r=\"34\" fill=\"url(#sun)\"/><path d=\"M120.76 36 h58.48 M116 46 h68 M126.2 56 h47.6\" stroke=\"ink\" stroke-width=\"2.6\" stroke-opacity=\"0.42\" fill=\"none\"/><path d=\"M0 68 h300\" stroke=\"accent2\" stroke-width=\"1.4\" stroke-opacity=\"0.8\" fill=\"none\"/><path d=\"M150 68 L-15 100 M150 68 L67.5 100 M150 68 L120 100 M150 68 L180 100 M150 68 L232.5 100 M150 68 L315 100\" stroke=\"accent2\" stroke-width=\"1\" stroke-opacity=\"0.38\" fill=\"none\"/><path d=\"M0 78 h300 M0 90 h300\" stroke=\"accent2\" stroke-width=\"0.9\" stroke-opacity=\"0.24\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "must_watch",
+      "poll",
+      "reactions"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.commitments": "For the match – {commitments}.",
+    "arc.d0": "🎉 Snacks out, screen on – {title} is {how_soon}",
+    "arc.d1": "⏰ Scarves out – {title} is {how_soon}",
+    "arc.d7": "📅 Get your predictions ready – {title} is {how_soon}.",
+    "arc.wrap": "Whatever the score, what a game. Thanks for cheering along at {title}",
+    "ask.early": "Watching with us at {title}? Tap Going, Maybe or Can't so we know how many to squeeze onto the couch.",
+    "ask.halfway": "We'd love you on the couch – are you coming to {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you be there for kickoff?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the watch party.",
+    "guests.ask": "Who's watching with you at {title}? Add their names on the event so there's room on the couch.",
+    "invite.email.intro": "{host} wants you on the couch for {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is almost here – can you let us know if you're coming? It helps us plan snacks and seats.",
+    "nudge.reminder": "Before kickoff – {commitments}. {when} {details}",
+    "roundup.plan": "Watch party plan: {when} {details} {schedule} {still_to_sort} {rides} See you before kickoff."
+  },
+  "samples": [
+    "place"
+  ]
+}

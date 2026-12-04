@@ -1,0 +1,75 @@
+{
+  "id": "reel-frame",
+  "motion": {
+    "effect": "float",
+    "seconds": 34,
+    "count": 3
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "gathering",
+      "series"
+    ],
+    "keywords": [
+      "movie",
+      "film",
+      "cinema",
+      "screening",
+      "watch",
+      "premiere",
+      "documentary",
+      "series night"
+    ],
+    "language": "geometric"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(10,14)\"><rect x=\"0\" y=\"0\" width=\"7\" height=\"9\" rx=\"2\" fill=\"ink\" fill-opacity=\"0.12\"/><rect x=\"0\" y=\"16\" width=\"7\" height=\"9\" rx=\"2\" fill=\"ink\" fill-opacity=\"0.12\"/><rect x=\"0\" y=\"32\" width=\"7\" height=\"9\" rx=\"2\" fill=\"ink\" fill-opacity=\"0.12\"/></g><rect x=\"26\" y=\"18\" width=\"34\" height=\"24\" rx=\"3\" fill=\"accent\" fill-opacity=\"0.22\"/><g transform=\"translate(84,54)\"><rect x=\"0\" y=\"0\" width=\"7\" height=\"9\" rx=\"2\" fill=\"ink\" fill-opacity=\"0.1\"/><rect x=\"0\" y=\"16\" width=\"7\" height=\"9\" rx=\"2\" fill=\"ink\" fill-opacity=\"0.1\"/></g><rect x=\"34\" y=\"70\" width=\"30\" height=\"21\" rx=\"3\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><rect x=\"18\" y=\"28\" width=\"64\" height=\"44\" rx=\"8\" fill=\"accent\" fill-opacity=\"0.6\"/><rect x=\"24\" y=\"34\" width=\"52\" height=\"32\" rx=\"5\" fill=\"surface\" fill-opacity=\"0.55\"/><path d=\"M44 41 L61 50 L44 59 Z\" fill=\"accent2\" fill-opacity=\"0.95\"/><circle cx=\"22\" cy=\"32\" r=\"2.2\" fill=\"surface\"/><circle cx=\"78\" cy=\"68\" r=\"2.2\" fill=\"surface\"/></g>",
+      "fit": {
+        "x": 18.0,
+        "y": 28.0,
+        "w": 64.0,
+        "h": 44.0
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g transform=\"translate(150,50)\"><rect x=\"-38\" y=\"-24\" width=\"76\" height=\"48\" rx=\"8\" fill=\"accent\" fill-opacity=\"0.6\"/><rect x=\"-32\" y=\"-18\" width=\"64\" height=\"36\" rx=\"5\" fill=\"surface\" fill-opacity=\"0.55\"/><path d=\"M-8 -9 L12 0 L-8 9 Z\" fill=\"accent2\" fill-opacity=\"0.95\"/></g><rect x=\"76\" y=\"34\" width=\"26\" height=\"32\" rx=\"5\" fill=\"accent2\" fill-opacity=\"0.3\"/><rect x=\"198\" y=\"34\" width=\"26\" height=\"32\" rx=\"5\" fill=\"accent\" fill-opacity=\"0.26\"/><g fill=\"ink\" fill-opacity=\"0.14\"><rect x=\"70\" y=\"14\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"94\" y=\"14\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"118\" y=\"14\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"142\" y=\"14\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"166\" y=\"14\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"190\" y=\"14\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"214\" y=\"14\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"70\" y=\"78\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"94\" y=\"78\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"118\" y=\"78\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"142\" y=\"78\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"166\" y=\"78\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"190\" y=\"78\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"214\" y=\"78\" width=\"7\" height=\"9\" rx=\"2\"/></g></g>",
+      "fit": {
+        "x": 70.0,
+        "y": 14.0,
+        "w": 154.0,
+        "h": 73.0
+      }
+    }
+  ]
+}

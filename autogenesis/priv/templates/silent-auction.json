@@ -1,0 +1,1339 @@
+{
+  "slug": "silent-auction",
+  "subject_model": "own_devices",
+  "title": "Silent Auction",
+  "icon": "🔨",
+  "category": "gathering",
+  "outcome_kind": "amount",
+  "channel_flexible": true,
+  "description": "Auction night on a shared link, with the bid card living in everyone's pocket. The host posts the lots and a closing time; guests bid from their phones and a bid only counts if it beats the current leader, so the card can never go backwards. When bidding closes the host calls each lot, the winner gets a note and a Pay button for what they owe, and the host marks each one settled as the money lands. Great for a fundraiser, a club night, or a class prize table.",
+  "tags": [
+    "auction",
+    "silent auction",
+    "bidding",
+    "bid",
+    "bids",
+    "lots",
+    "paddle",
+    "fundraiser",
+    "charity",
+    "benefit",
+    "gala",
+    "raise money",
+    "prizes",
+    "highest bidder",
+    "gavel",
+    "club",
+    "school",
+    "pta",
+    "raffle",
+    "sold"
+  ],
+  "ast": {
+    "vibe": "bankers-classic",
+    "theme": {"heading_font": "Libre Caslon Display", "body_font": "Libre Franklin"},
+    "state": {
+      "event_name": "Silent Auction Night",
+      "pitch": "Bid on the table, beat the leader, and the highest name on the card when the gavel falls takes it home.",
+      "bidding_open": true,
+      "lots": [],
+      "bids": [],
+      "memories": []
+    },
+    "local": {
+      "selected_lot_id": "",
+      "bid_amount": "",
+      "new_lot_title": "",
+      "new_lot_desc": "",
+      "new_lot_min": ""
+    },
+    "derived_keys": {
+      "current_lot": {
+        "from": "array_find",
+        "source": "lots",
+        "match_key": "id",
+        "match_value": "$local.selected_lot_id"
+      },
+      "lot_is_open": {
+        "from": "compute",
+        "expression": "$state.current_lot.status == 'open'"
+      },
+      "i_lead_current": {
+        "from": "compute",
+        "expression": "$state.current_lot.high_bidder_id == $context.caller_id"
+      },
+      "open_lot_count": {
+        "from": "array_count_where",
+        "source": "lots",
+        "match_key": "status",
+        "match_value": "open"
+      },
+      "raised": {
+        "from": "array_sum",
+        "source": "lots",
+        "field": "high_bid",
+        "where": [
+          {
+            "field": "status",
+            "op": "eq",
+            "value": "sold"
+          }
+        ]
+      },
+      "my_wins": {
+        "from": "mine",
+        "source": "lots",
+        "field": "high_bidder_id"
+      },
+      "my_owed": {
+        "from": "array_sum",
+        "source": "my_wins",
+        "field": "high_bid",
+        "where": [
+          {
+            "field": "status",
+            "op": "eq",
+            "value": "sold"
+          },
+          {
+            "field": "paid",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      }
+    },
+    "schemas": {
+      "bids": {
+        "fields": {
+          "lot_id": "text",
+          "lot_title": "text",
+          "amount": "number",
+          "bidder_id": "text",
+          "bidder_name": "text",
+          "at": "datetime"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "actions": {
+      "load_bids": {
+        "type": "collection_query",
+        "collection": "bids",
+        "target": "bids"
+      },
+      "open_lot": {
+        "type": "set_local_fields",
+        "fields": {
+          "selected_lot_id": "$action_payload",
+          "bid_amount": ""
+        },
+        "then_navigate": "lot"
+      },
+      "place_bid": {
+        "type": "conditional",
+        "open_to": "everyone",
+        "condition": "$context.event.phase == \"after\"",
+        "on_true": [
+          {
+            "type": "show_toast",
+            "message": "Bidding has ended – see what sold on the event.",
+            "tone": "warning"
+          }
+        ],
+        "on_false": [
+          {
+            "type": "conditional",
+            "condition": "$state.bidding_open",
+            "on_true": [
+              {
+                "type": "conditional",
+                "condition": "$state.current_lot.status == \"open\"",
+                "on_true": [
+                  {
+                    "type": "conditional",
+                    "condition": "$local.bid_amount >= $state.current_lot.min_bid",
+                    "on_true": [
+                      {
+                        "type": "conditional",
+                        "condition": "$local.bid_amount > $state.current_lot.high_bid",
+                        "on_true": [
+                          {
+                            "type": "array_update",
+                            "target": "lots",
+                            "match": {
+                              "id": "$local.selected_lot_id",
+                              "high_bid": "$state.current_lot.high_bid"
+                            },
+                            "update_payload": {
+                              "high_bid": "$local.bid_amount",
+                              "high_bidder_id": "$context.caller_id",
+                              "high_bidder_name": "$context.caller_name"
+                            },
+                            "conflict_message": "Someone just bid higher – have another look."
+                          },
+                          {
+                            "type": "collection_insert",
+                            "collection": "bids",
+                            "value_source": {
+                              "lot_id": "$local.selected_lot_id",
+                              "lot_title": "$state.current_lot.title",
+                              "amount": "$local.bid_amount",
+                              "bidder_id": "$context.caller_id",
+                              "bidder_name": "$context.caller_name",
+                              "at": "$now"
+                            }
+                          },
+                          {
+                            "type": "conditional",
+                            "condition": "$state.current_lot.paid",
+                            "on_true": [
+                              {
+                                "type": "notify",
+                                "to": "$owner",
+                                "message": "$state.current_lot.paid_by had paid for $state.current_lot.title – $context.caller_name leads it now. Settle that payment with $state.current_lot.paid_by."
+                              },
+                              {
+                                "type": "array_update",
+                                "target": "lots",
+                                "match_key": "id",
+                                "match_value": "$local.selected_lot_id",
+                                "update_payload": {
+                                  "paid": false
+                                }
+                              }
+                            ],
+                            "on_false": []
+                          },
+                          {
+                            "type": "set_local_fields",
+                            "fields": {
+                              "bid_amount": ""
+                            }
+                          },
+                          {
+                            "type": "notify",
+                            "to": "$owner",
+                            "message": "New leading bid from $context.caller_name on $state.current_lot.title"
+                          },
+                          {
+                            "type": "trigger_haptic",
+                            "pattern": "medium"
+                          },
+                          {
+                            "type": "show_toast",
+                            "message": "You're the leading bid on $state.current_lot.title.",
+                            "tone": "success"
+                          }
+                        ],
+                        "on_false": [
+                          {
+                            "type": "show_toast",
+                            "message": "$state.current_lot.high_bidder_name already bid that much. Go higher to take the lead.",
+                            "tone": "warning"
+                          }
+                        ]
+                      }
+                    ],
+                    "on_false": [
+                      {
+                        "type": "show_toast",
+                        "message": "Bidding on this lot starts at $state.current_lot.min_bid.",
+                        "tone": "warning"
+                      }
+                    ]
+                  }
+                ],
+                "on_false": [
+                  {
+                    "type": "show_toast",
+                    "message": "This lot has already been closed.",
+                    "tone": "danger"
+                  }
+                ]
+              }
+            ],
+            "on_false": [
+              {
+                "type": "show_toast",
+                "message": "Bidding is paused – try again when the host opens it.",
+                "tone": "warning"
+              }
+            ]
+          }
+        ]
+      },
+      "add_lot": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "lots",
+            "value_source": {
+              "id": "$generate_id",
+              "title": "$local.new_lot_title",
+              "description": "$local.new_lot_desc",
+              "min_bid": "$local.new_lot_min",
+              "high_bid": 0,
+              "high_bidder_id": "",
+              "high_bidder_name": "",
+              "status": "open",
+              "paid": false
+            }
+          },
+          {
+            "type": "set_local_fields",
+            "fields": {
+              "new_lot_title": "",
+              "new_lot_desc": "",
+              "new_lot_min": ""
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Lot is on the table – bidding is open.",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "close_lot": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "lots",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "update_payload": {
+              "status": "sold"
+            }
+          },
+          {
+            "type": "notify",
+            "to": "$action_payload.winner_id",
+            "message": "🔨 You won $action_payload.title. Settle up on the event page."
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "Sold to $action_payload.winner_name.",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "reopen_lot": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "lots",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "update_payload": {
+              "status": "open"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Back on the table – bidding reopened.",
+            "tone": "info"
+          }
+        ],
+        "host_only": true
+      },
+      "withdraw_lot": {
+        "type": "conditional",
+        "condition": "$action_payload.status == \"withdrawn\"",
+        "on_true": [
+          {
+            "type": "show_toast",
+            "message": "This lot is already withdrawn.",
+            "tone": "info"
+          }
+        ],
+        "on_false": [
+          {
+            "type": "conditional",
+            "condition": "$action_payload.paid",
+            "on_true": [
+              {
+                "type": "array_update",
+                "target": "lots",
+                "match_key": "id",
+                "match_value": "$action_payload.id",
+                "update_payload": {
+                  "status": "withdrawn",
+                  "refund_due": true,
+                  "refund_state": "Refund owed"
+                }
+              },
+              {
+                "type": "notify",
+                "to": "$action_payload.winner_id",
+                "message": "$action_payload.title was withdrawn. The host will refund what you paid for it."
+              },
+              {
+                "type": "show_toast",
+                "message": "Withdrawn. $action_payload.paid_by had paid – it stays on the list until you mark it refunded.",
+                "tone": "warning"
+              }
+            ],
+            "on_false": [
+              {
+                "type": "collection_delete",
+                "collection": "bids",
+                "match_key": "lot_id",
+                "match_value": "$action_payload.id"
+              },
+              {
+                "type": "array_remove",
+                "target": "lots",
+                "match_key": "id",
+                "match_value": "$action_payload.id"
+              },
+              {
+                "type": "show_toast",
+                "message": "Lot withdrawn, along with its bid history.",
+                "tone": "info"
+              }
+            ]
+          }
+        ],
+        "host_only": true
+      },
+      "refund_lot": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "lots",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "update_payload": {
+              "refund_due": false,
+              "refund_state": "Refunded"
+            }
+          },
+          {
+            "type": "notify",
+            "to": "$action_payload.winner_id",
+            "message": "The host has refunded you for $action_payload.title."
+          },
+          {
+            "type": "show_toast",
+            "message": "Marked refunded.",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "mark_paid": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "lots",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "update_payload": {
+              "paid": true,
+              "paid_by": "$action_payload.winner_name",
+              "paid_amount": "$action_payload.amount"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Marked settled.",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      }
+    },
+    "on_mount": [
+      "load_bids",
+      "load_memories"
+    ],
+    "initial_screen": "board",
+    "pulse": "$state.raised raised · $state.open_lot_count lots still open",
+    "screens": {
+      "board": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Paddles up",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the auction",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.pitch",
+                    "bind": "$state.pitch",
+                    "multiline": true,
+                    "placeholder": "A line from the host…",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until the gavel falls",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run the auction",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "action_id": "open_manage",
+            "visible_when": "$context.is_host"
+          },
+          {
+            "type": "OpenSign",
+            "bind": "bidding_open",
+            "title": "Bidding",
+            "open_label": "OPEN",
+            "closed_label": "CLOSED",
+            "closed_message": "Bidding is closed. The host is closing out the lots – check Results for the winners."
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "Raised",
+                "value": "$state.raised | currency",
+                "caption": "from closed lots",
+                "icon": "dollar"
+              },
+              {
+                "label": "Lots open",
+                "value": "$state.open_lot_count",
+                "caption": "still up for grabs",
+                "icon": "tag"
+              },
+              {
+                "label": "Bids",
+                "source": "$state.bids",
+                "caption": "placed tonight",
+                "icon": "trending_up"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "On the table",
+            "title": "Open lots",
+            "treatment": "paper",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.lots",
+                "where": [
+                  {
+                    "field": "status",
+                    "op": "eq",
+                    "value": "open"
+                  }
+                ],
+                "sort": {
+                  "by": "high_bid",
+                  "order": "desc"
+                },
+                "iterator": "lot",
+                "gap": "snug",
+                "empty": {
+                  "icon": "tag",
+                  "title": "Nothing up for bid yet",
+                  "subtitle": "The host hasn't posted a lot yet."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "elevated",
+                  "action_id": "open_lot",
+                  "action_payload": "$lot.id",
+                  "children": [
+                    {
+                      "type": "Heading",
+                      "level": 3,
+                      "content": "$lot.title"
+                    },
+                    {
+                      "type": "Text",
+                      "tone": "muted",
+                      "content": "$lot.description"
+                    },
+                    {
+                      "type": "Divider",
+                      "spacing": "snug"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "size": "sm",
+                          "tone": "muted",
+                          "content": "Opens at $lot.min_bid | currency"
+                        },
+                        {
+                          "type": "Text",
+                          "weight": "bold",
+                          "content": "$lot.high_bid | currency"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "xs",
+                      "tone": "accent",
+                      "content": "Leading: $lot.high_bidder_name",
+                      "visible_when": "$lot.high_bidder_name"
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "As they land",
+            "title": "Latest bids",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.bids",
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "paginate": 10,
+                "iterator": "b",
+                "gap": "tight",
+                "variant": "grouped",
+                "empty": {
+                  "icon": "trending_up",
+                  "title": "No bids yet",
+                  "subtitle": "Open a lot above and start the bidding."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "tag",
+                  "title": "$b.bidder_name",
+                  "subtitle": "$b.lot_title · $b.at | relative_time",
+                  "trailing": "$b.amount | currency"
+                }
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Settle up",
+            "title": "What you owe",
+            "treatment": "accent",
+            "children": [
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Who took what home, and what's still to settle."
+              },
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "Stat",
+                    "label": "Your unpaid total",
+                    "value": "$state.my_owed | currency",
+                    "caption": "for the lots you won"
+                  },
+                  {
+                    "type": "PayButton",
+                    "amount": "$state.my_owed",
+                    "note": "Silent auction",
+                    "label": "Pay the host",
+                    "full_width": true
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "The host marks each lot settled once the money lands."
+                  }
+                ]
+              },
+              {
+                "type": "List",
+                "data_source": "$state.my_wins",
+                "where": [
+                  {
+                    "field": "status",
+                    "op": "in",
+                    "value": [
+                      "sold",
+                      "withdrawn"
+                    ]
+                  }
+                ],
+                "iterator": "w",
+                "gap": "tight",
+                "variant": "grouped",
+                "empty": {
+                  "icon": "tag",
+                  "title": "You haven't won a lot yet",
+                  "subtitle": "Bid on an open lot above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "trophy",
+                  "title": "$w.title",
+                  "meta": "$w.refund_state",
+                  "trailing": "$w.high_bid | currency",
+                  "trailing_badge": "Paid",
+                  "badge_when": "$w.paid"
+                }
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The room",
+            "title": "Top patrons",
+            "children": [
+              {
+                "type": "Leaderboard",
+                "source": "$state.lots",
+                "where": [
+                  {
+                    "field": "status",
+                    "op": "eq",
+                    "value": "sold"
+                  }
+                ],
+                "group_by": "high_bidder_name",
+                "sum": "high_bid",
+                "value_format": "currency",
+                "me": "$context.caller_name",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No lots closed yet",
+                  "subtitle": "The host closes a lot to crown its winner."
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Sold",
+            "title": "Every closed lot",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.lots",
+                "where": [
+                  {
+                    "field": "status",
+                    "op": "eq",
+                    "value": "sold"
+                  }
+                ],
+                "sort": {
+                  "by": "high_bid",
+                  "order": "desc"
+                },
+                "iterator": "s",
+                "gap": "tight",
+                "variant": "grouped",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "Nothing sold yet",
+                  "subtitle": "Closed lots and their winners land here."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "trophy",
+                  "title": "$s.title",
+                  "subtitle": "won by $s.high_bidder_name",
+                  "trailing": "$s.high_bid | currency",
+                  "trailing_badge": "Paid",
+                  "badge_when": "$s.paid"
+                }
+              }
+            ],
+            "role": "money"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name the auction",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "What went",
+            "role": "memories",
+            "children": [
+              {
+                "type": "StatCluster",
+                "stats": [
+                  {
+                    "label": "Raised",
+                    "value": "$state.raised | currency"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "content": "Every lot, and the bid that took it.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.lots",
+                "where": [
+                  {
+                    "field": "status",
+                    "op": "eq",
+                    "value": "sold"
+                  }
+                ],
+                "sort": {
+                  "by": "high_bid",
+                  "order": "desc"
+                },
+                "iterator": "won",
+                "gap": "tight",
+                "variant": "grouped",
+                "empty": {
+                  "icon": "trophy",
+                  "title": "No lots closed",
+                  "subtitle": "Each lot shows here once the host closes it."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "trophy",
+                  "title": "$won.title",
+                  "subtitle": "won by $won.high_bidder_name",
+                  "trailing": "$won.high_bid | currency"
+                }
+              },
+              {
+                "type": "Text",
+                "content": "Lots still open when bidding ended aren't counted here.",
+                "size": "sm",
+                "tone": "muted",
+                "visible_when": "$state.open_lot_count > 0"
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The lots, the room, whoever walked off with what.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "lot": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Lot",
+            "title": "$state.current_lot.title",
+            "subtitle": "$state.current_lot.description",
+            "back": true
+          },
+          {
+            "type": "KeyValue",
+            "items": [
+              {
+                "label": "Opening bid",
+                "value": "$state.current_lot.min_bid | currency"
+              },
+              {
+                "label": "Leading bid",
+                "value": "$state.current_lot.high_bid | currency"
+              },
+              {
+                "label": "Held by",
+                "value": "$state.current_lot.high_bidder_name"
+              }
+            ]
+          },
+          {
+            "type": "Banner",
+            "tone": "success",
+            "icon": "check_circle",
+            "title": "You're leading this lot",
+            "content": "Nobody has beaten your bid yet.",
+            "show": "$state.i_lead_current"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Your move",
+            "title": "Place a bid",
+            "visible_when": "$state.bidding_open",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "visible_when": "$state.lot_is_open",
+                "hidden_when": "$context.event.phase == \"after\"",
+                "children": [
+                  {
+                    "type": "Text",
+                    "tone": "muted",
+                    "content": "Beat $state.current_lot.high_bid | currency to take the lead."
+                  },
+                  {
+                    "type": "NumberInput",
+                    "bind": "$local.bid_amount",
+                    "min": 1,
+                    "placeholder": "Your bid",
+                    "required": true
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Place bid",
+                    "icon": "dollar",
+                    "variant": "primary",
+                    "full_width": true,
+                    "action_id": "place_bid",
+                    "requires": [
+                      "$local.bid_amount"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Banner",
+                "tone": "info",
+                "icon": "trophy",
+                "title": "This lot is closed",
+                "content": "$state.current_lot.high_bidder_name won it at $state.current_lot.high_bid | currency.",
+                "hidden_when": "$state.lot_is_open"
+              },
+              {
+                "type": "Banner",
+                "tone": "info",
+                "icon": "clock",
+                "title": "Bidding has ended",
+                "content": "This lot didn't close before the end. See what sold on the event.",
+                "visible_when": "$context.event.phase == \"after\""
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The card",
+            "title": "Bid history",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.bids",
+                "where": [
+                  {
+                    "field": "lot_id",
+                    "op": "eq",
+                    "value": "$local.selected_lot_id"
+                  }
+                ],
+                "sort": {
+                  "by": "amount",
+                  "order": "desc"
+                },
+                "iterator": "lb",
+                "gap": "tight",
+                "variant": "grouped",
+                "empty": {
+                  "icon": "trending_up",
+                  "title": "No bids on this lot yet",
+                  "subtitle": "Open the bidding with the box above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$lb.bidder_name",
+                  "subtitle": "$lb.at | relative_time",
+                  "trailing": "$lb.amount | currency"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Host tools",
+            "title": "Run the auction",
+            "subtitle": "Post lots, close them out, and mark the money in."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The night",
+            "title": "When bidding ends",
+            "children": [
+              {
+                "type": "NextUp",
+                "title": "The gavel falls",
+                "empty": "No closing time yet – set one in Settings so the countdown, the reminders and the calendar file all have a day."
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Pause bidding at any point with the sign at the top of the page."
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Add to the table",
+            "title": "Post a lot",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "outlined",
+                "children": [
+                  {
+                    "type": "TextInput",
+                    "bind": "$local.new_lot_title",
+                    "placeholder": "What's up for bid?",
+                    "required": true
+                  },
+                  {
+                    "type": "TextArea",
+                    "bind": "$local.new_lot_desc",
+                    "rows": 2,
+                    "placeholder": "What does the winner get?"
+                  },
+                  {
+                    "type": "NumberInput",
+                    "bind": "$local.new_lot_min",
+                    "min": 0,
+                    "placeholder": "Opening bid"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "Post the lot",
+                    "icon": "plus",
+                    "variant": "primary",
+                    "action_id": "add_lot",
+                    "requires": [
+                      "$local.new_lot_title",
+                      "$local.new_lot_min"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Every lot",
+            "title": "Close out and settle",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.lots",
+                "sort": {
+                  "by": "status",
+                  "order": "asc"
+                },
+                "iterator": "ml",
+                "gap": "tight",
+                "empty": {
+                  "icon": "tag",
+                  "title": "No lots posted",
+                  "subtitle": "Add the first one above."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "title": "$ml.title",
+                  "subtitle": "$ml.status · leading $ml.high_bidder_name",
+                  "meta": "$ml.refund_state",
+                  "trailing": "$ml.high_bid | currency",
+                  "trailing_badge": "Paid",
+                  "badge_when": "$ml.paid",
+                  "actions": [
+                    {
+                      "label": "Close",
+                      "icon": "check",
+                      "action_id": "close_lot",
+                      "action_payload": {
+                        "id": "$ml.id",
+                        "title": "$ml.title",
+                        "winner_id": "$ml.high_bidder_id",
+                        "winner_name": "$ml.high_bidder_name"
+                      },
+                      "visible_when": "$ml.high_bid > 0 && $ml.status == \"open\"",
+                      "confirm": "Close this lot and declare the leading bid the winner?"
+                    },
+                    {
+                      "label": "Reopen",
+                      "icon": "refresh",
+                      "action_id": "reopen_lot",
+                      "action_payload": "$ml.id",
+                      "visible_when": "$ml.status == \"sold\"",
+                      "confirm": "Reopen bidding on this lot? If someone outbids the winner, it stops being marked paid – settle any money already paid with that person."
+                    },
+                    {
+                      "label": "Mark paid",
+                      "icon": "dollar",
+                      "tone": "success",
+                      "action_id": "mark_paid",
+                      "action_payload": {
+                        "id": "$ml.id",
+                        "winner_name": "$ml.high_bidder_name",
+                        "amount": "$ml.high_bid"
+                      },
+                      "visible_when": "$ml.status == \"sold\""
+                    },
+                    {
+                      "label": "Refunded",
+                      "icon": "check_circle",
+                      "action_id": "refund_lot",
+                      "action_payload": {
+                        "id": "$ml.id",
+                        "title": "$ml.title",
+                        "winner_id": "$ml.high_bidder_id"
+                      },
+                      "visible_when": "$ml.refund_due",
+                      "confirm": {
+                        "title": "Mark it refunded?",
+                        "message": "Only once the money is back with $ml.paid_by. The lot stays on this list as the record.",
+                        "confirm_label": "Refunded"
+                      }
+                    },
+                    {
+                      "label": "Withdraw",
+                      "icon": "trash",
+                      "tone": "danger",
+                      "action_id": "withdraw_lot",
+                      "action_payload": {
+                        "id": "$ml.id",
+                        "title": "$ml.title",
+                        "status": "$ml.status",
+                        "paid": "$ml.paid",
+                        "paid_by": "$ml.paid_by",
+                        "winner_id": "$ml.high_bidder_id"
+                      },
+                      "visible_when": "$ml.status != \"withdrawn\"",
+                      "confirm": "Withdraw this lot? An unpaid lot goes, with its bids. A lot someone has paid for stays on this list as a refund you owe."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "silent-auction",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M22 34 l7 7 l13 -15\" stroke=\"accent\" stroke-width=\"2\" stroke-opacity=\"0.45\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M82 94 l7 7 l13 -15\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M84 28 h18\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 88 h18\" stroke=\"ink\" stroke-width=\"1.6\" stroke-opacity=\"0.2\" fill=\"none\" stroke-linecap=\"round\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"25\" y=\"18\" width=\"50\" height=\"66\" rx=\"4\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M32 33.84 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M32 44.4 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M32 54.96 h20\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M32 65.52 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><rect x=\"-17\" y=\"30\" width=\"35\" height=\"52.8\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.4\" transform=\"rotate(-8 0.5 56.4)\"/><rect x=\"81\" y=\"32\" width=\"35\" height=\"51.48\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.3\" transform=\"rotate(7 98.5 57.74)\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"125\" y=\"18\" width=\"50\" height=\"66\" rx=\"4\" fill=\"accent\" fill-opacity=\"0.5\"/><path d=\"M132 33.84 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M132 44.4 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M132 54.96 h20\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><path d=\"M132 65.52 h33\" stroke=\"ink\" stroke-width=\"1.8\" stroke-opacity=\"0.28\" fill=\"none\"/><rect x=\"83\" y=\"30\" width=\"35\" height=\"52.8\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.4\" transform=\"rotate(-8 100.5 56.4)\"/><rect x=\"181\" y=\"32\" width=\"35\" height=\"51.48\" rx=\"4\" fill=\"accent2\" fill-opacity=\"0.3\" transform=\"rotate(7 198.5 57.74)\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "notify_someone",
+      "goal_bar",
+      "export_csv"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Bidding opens soon – {title} is {how_soon}",
+    "arc.d1": "⏰ Paddles ready – {title} is {how_soon}",
+    "arc.d7": "📅 Start eyeing up the lots – {title} is {how_soon}.",
+    "arc.wrap": "Every bid helped. Thank you for bidding at {title}",
+    "ask.early": "Will you be bidding at {title}? Tap Going, Maybe or Can't so we can plan the room.",
+    "ask.halfway": "Some good lots are waiting – are you coming to {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you be there to bid?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us run the auction.",
+    "guests.ask": "Who's bidding with you at {title}? Add their names on the event so they're on the list.",
+    "invite.email.intro": "{host} is holding {title} and would love you to bid – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "{title} is close – can you let us know if you're coming? It helps us plan the evening.",
+    "met.amount": "Sold! {title} is at {total} – thank you to every one of you who raised a paddle.",
+    "roundup.plan": "Auction plan: {when} {details} {schedule} {still_to_sort} {rides} Happy bidding."
+  }
+}

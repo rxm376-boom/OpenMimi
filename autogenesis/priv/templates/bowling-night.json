@@ -1,0 +1,851 @@
+{
+  "slug": "bowling-night",
+  "title": "Bowling Night",
+  "icon": "🎳",
+  "category": "gathering",
+  "description": "See who’s coming, pick an alley, and know when you have enough people to book the lanes.",
+  "tags": [
+    "bowling",
+    "lanes",
+    "minimum numbers",
+    "only if enough",
+    "deposit",
+    "commit",
+    "group booking",
+    "night out",
+    "threshold",
+    "deadline"
+  ],
+  "subject_model": "open_guests",
+  "ast": {
+    "vibe": "retro-diner",
+    "theme": {
+      "heading_font": "Righteous",
+      "body_font": "Work Sans"
+    },
+    "state": {
+      "headcount": 0,
+      "commit_goal": 12,
+      "deposit_amount": 0,
+      "deposit_due": "",
+      "venue_note": "",
+      "needs": {},
+      "deposits": [],
+      "memories": []
+    },
+    "goal_target": "commit_goal",
+    "outcome_source": "headcount",
+    "pulse": "$state.headcount of $state.commit_goal committed",
+    "schemas": {
+      "deposits": {
+        "fields": {
+          "customer_token": "text",
+          "payer_name": "text",
+          "amount": "number",
+          "at": "datetime",
+          "confirmed": "boolean",
+          "confirmed_at": "datetime"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "scopes": {
+      "deposits": {
+        "hide_fields": {
+          "payer_name": {
+            "read_roles": [
+              "owner"
+            ]
+          }
+        }
+      }
+    },
+    "derived_keys": {
+      "trip_is_on": {
+        "from": "compute",
+        "expression": "$state.headcount >= $state.commit_goal"
+      },
+      "still_needed": {
+        "from": "compute",
+        "expression": "$state.commit_goal - $state.headcount"
+      },
+      "deposits_in": {
+        "from": "array_count",
+        "source": "deposits"
+      },
+      "deposits_confirmed": {
+        "from": "array_count_where",
+        "source": "deposits",
+        "match_key": "confirmed",
+        "match_value": true
+      },
+      "deposits_outstanding": {
+        "from": "compute",
+        "expression": "$state.headcount - $state.deposits_confirmed"
+      },
+      "days_to_deposit": {
+        "from": "date_diff",
+        "from_date": "$today",
+        "to": "$state.deposit_due",
+        "unit": "days"
+      },
+      "my_deposit": {
+        "from": "mine",
+        "source": "deposits",
+        "field": "customer_token"
+      },
+      "my_deposit_count": {
+        "from": "array_count",
+        "source": "my_deposit"
+      },
+      "my_deposit_confirmed": {
+        "from": "array_count_where",
+        "source": "my_deposit",
+        "match_key": "confirmed",
+        "match_value": true
+      },
+      "nudge_due": {
+        "from": "all_of",
+        "conditions": [
+          "$state.deposit_amount > 0",
+          "$state.deposit_due",
+          "$state.deposits_outstanding > 0",
+          "$state.days_to_deposit >= 0"
+        ]
+      },
+      "show_reminder": {
+        "from": "all_of",
+        "conditions": [
+          "$state.nudge_due"
+        ]
+      }
+    },
+    "actions": {
+      "load_deposits": {
+        "type": "collection_query",
+        "collection": "deposits",
+        "target": "deposits",
+        "order_by": "created_at",
+        "order": "desc"
+      },
+      "record_deposit": {
+        "type": "conditional",
+        "open_to": "everyone",
+        "condition": "$state.deposit_amount > 0",
+        "on_true": [
+          {
+            "type": "collection_upsert",
+            "collection": "deposits",
+            "match_key": "customer_token",
+            "match_value": "$context.caller_id",
+            "value_source": {
+              "customer_token": "$context.caller_id",
+              "payer_name": "$context.caller_name",
+              "amount": "$state.deposit_amount",
+              "at": "$now",
+              "confirmed": false
+            }
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "💷 $context.caller_name says their deposit is sent"
+          },
+          {
+            "type": "show_toast",
+            "message": "Thanks – you'll get a note when the organiser confirms it.",
+            "tone": "success"
+          }
+        ]
+      },
+      "confirm_deposit": {
+        "type": "collection_update",
+        "collection": "deposits",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "update_payload": {
+          "confirmed": true,
+          "confirmed_at": "$now"
+        },
+        "host_only": true
+      },
+      "unconfirm_deposit": {
+        "type": "collection_update",
+        "collection": "deposits",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "update_payload": {
+          "confirmed": false
+        },
+        "host_only": true
+      },
+      "set_deposit_amount": {
+        "type": "update_state",
+        "target": "deposit_amount",
+        "value_source": "$action_payload.value",
+        "host_only": true,
+        "plan": true
+      },
+      "set_deposit_due": {
+        "type": "update_state",
+        "target": "deposit_due",
+        "value_source": "$action_payload.value",
+        "host_only": true
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "nudge_organiser": {
+        "type": "conditional",
+        "host_only": true,
+        "condition": "$state.nudge_due",
+        "on_true": [
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "Deposits to collect: $state.deposits_outstanding"
+          }
+        ]
+      }
+    },
+    "on_mount": [
+      "load_deposits",
+      "load_memories"
+    ],
+    "triggers": [
+      {
+        "when": "$state.trip_is_on",
+        "do": [
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🎉 The night is on – $state.headcount committed."
+          }
+        ]
+      },
+      {
+        "collection": "deposits",
+        "field": "confirmed",
+        "becomes": true,
+        "do": [
+          {
+            "type": "notify_contact",
+            "to_token": "$action_payload.customer_token",
+            "subject": "Deposit received",
+            "message": "Your deposit is in – see you at the lanes."
+          }
+        ]
+      }
+    ],
+    "initial_screen": "home",
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "snug",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Bowling night"
+              },
+              {
+                "type": "Heading",
+                "level": 2,
+                "content": "It only runs if $context.event.floor are in",
+                "visible_when": "$context.event.floor"
+              },
+              {
+                "type": "Heading",
+                "level": 2,
+                "content": "$state.headcount of $state.commit_goal committed so far",
+                "hidden_when": "$context.event.floor"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.date | date:weekday_date"
+              }
+            ]
+          },
+          {
+            "type": "Container",
+            "visible_when": "$context.is_host",
+            "children": [
+              {
+                "type": "Alert",
+                "tone": "info",
+                "title": "Deposits to collect",
+                "content": "$state.deposits_outstanding deposits are still outstanding.",
+                "visible_when": "$state.show_reminder"
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run the night",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "type": "Section",
+            "role": "people",
+            "title": "Who's in",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "elevated",
+                "children": [
+                  {
+                    "type": "ProgressBar",
+                    "value": "$state.headcount",
+                    "max": "$state.commit_goal",
+                    "tone": "accent"
+                  },
+                  {
+                    "type": "Match",
+                    "value": "$state.trip_is_on",
+                    "cases": {
+                      "true": {
+                        "type": "Callout",
+                        "tone": "success",
+                        "icon": "check",
+                        "title": "We're on",
+                        "content": "We have enough people to book the lanes."
+                      },
+                      "false": {
+                        "type": "Callout",
+                        "tone": "warning",
+                        "icon": "users",
+                        "title": "Not there yet",
+                        "content": "$state.still_needed more people and the night is on."
+                      }
+                    },
+                    "default": {
+                      "type": "Callout",
+                      "tone": "warning",
+                      "icon": "users",
+                      "title": "Not there yet",
+                      "content": "$state.still_needed more people and the night is on."
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "Rsvp",
+                "title": "Coming?",
+                "headcount_target": "headcount",
+                "plus_ones": true,
+                "needs": "access",
+                "needs_target": "needs",
+                "note_label": "Anything the organiser should know?"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "money",
+            "title": "Deposits",
+            "children": [
+              {
+                "type": "Card",
+                "children": [
+                  {
+                    "type": "Countdown",
+                    "to": "$state.deposit_due",
+                    "label": "left to send your deposit",
+                    "visible_when": "$state.deposit_due"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "After you send your deposit, mark it as sent so the host can confirm it."
+                  },
+                  {
+                    "type": "PayButton",
+                    "amount": "$state.deposit_amount",
+                    "currency": "$context.event.currency",
+                    "note": "Lane deposit",
+                    "label": "Send your deposit",
+                    "visible_when": "$state.deposit_amount"
+                  },
+                  {
+                    "type": "Button",
+                    "label": "I've sent my deposit",
+                    "icon": "check",
+                    "variant": "primary",
+                    "action_id": "record_deposit",
+                    "visible_when": "$state.deposit_amount",
+                    "hidden_when": "$state.my_deposit_count"
+                  },
+                  {
+                    "type": "Badge",
+                    "content": "Deposit sent – waiting on the organiser",
+                    "tone": "info",
+                    "visible_when": "$state.my_deposit_count",
+                    "hidden_when": "$state.my_deposit_confirmed"
+                  },
+                  {
+                    "type": "Badge",
+                    "content": "Deposit received",
+                    "tone": "success",
+                    "visible_when": "$state.my_deposit_confirmed"
+                  }
+                ]
+              },
+              {
+                "type": "StatRow",
+                "items": [
+                  {
+                    "label": "Committed",
+                    "value": "$state.headcount",
+                    "icon": "users"
+                  },
+                  {
+                    "label": "Deposits in",
+                    "value": "$state.deposits_confirmed",
+                    "icon": "money"
+                  }
+                ]
+              }
+            ],
+            "visible_when": "$state.deposit_amount"
+          },
+          {
+            "type": "Section",
+            "role": "location",
+            "title": "The lanes",
+            "children": [
+              {
+                "type": "EditInline",
+                "bind": "$state.venue_note",
+                "multiline": true,
+                "size": "md",
+                "placeholder": "Add the alley, the lane times and where to meet",
+                "value": "$state.venue_note"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "location",
+            "title": "Where we're going",
+            "children": [
+              {
+                "type": "Text",
+                "content": "$context.event.venue",
+                "weight": "semibold"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "Text",
+                "content": "$context.event.address",
+                "tone": "muted",
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Map",
+                "markers": "$context.event.markers",
+                "height": 220,
+                "visible_when": "$context.event.address"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "The ground's address shows once you're in.",
+                "visible_when": "$context.event.locked"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "none",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The night",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "The lanes, the scores, the shoes.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "visible_when": "$context.is_host",
+        "children": [
+          {
+            "type": "Button",
+            "label": "Back to the night",
+            "icon": "arrow_back",
+            "variant": "ghost",
+            "size": "sm",
+            "navigate_to": "home"
+          },
+          {
+            "type": "Toolbar",
+            "title": "Run the night",
+            "subtitle": "Headcount and lane booking"
+          },
+          {
+            "type": "Section",
+            "title": "Where we are",
+            "children": [
+              {
+                "type": "StatCluster",
+                "stats": [
+                  {
+                    "icon": "users",
+                    "label": "Committed",
+                    "value": "$state.headcount",
+                    "caption": "of $state.commit_goal needed"
+                  }
+                ]
+              },
+              {
+                "type": "StatCluster",
+                "visible_when": "$state.deposit_amount",
+                "stats": [
+                  {
+                    "icon": "money",
+                    "label": "Deposits in",
+                    "value": "$state.deposits_confirmed",
+                    "caption": "confirmed by you"
+                  },
+                  {
+                    "icon": "clock",
+                    "label": "Still to pay",
+                    "value": "$state.deposits_outstanding",
+                    "caption": "people"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.needs.step_free need step-free access – tell the alley.",
+                "visible_when": "$state.needs.step_free"
+              }
+            ],
+            "role": "people"
+          },
+          {
+            "type": "Section",
+            "role": "money",
+            "title": "Optional deposit",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Set an amount if the alley asks for a deposit. Add a deadline if you want Mimi to remind you about unpaid deposits.",
+                "tone": "muted",
+                "size": "sm"
+              },
+              {
+                "type": "Stepper",
+                "bind": "$state.deposit_amount",
+                "label": "Deposit per person",
+                "min": 0,
+                "max": 200,
+                "step": 5,
+                "write_action": "set_deposit_amount"
+              },
+              {
+                "type": "DatePicker",
+                "bind": "$state.deposit_due",
+                "placeholder": "Deposit deadline",
+                "write_action": "set_deposit_due",
+                "visible_when": "$state.deposit_amount"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "money",
+            "title": "Waiting on you",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.deposits",
+                "where": [
+                  {
+                    "field": "confirmed",
+                    "op": "eq",
+                    "value": false
+                  }
+                ],
+                "sort": {
+                  "by": "at",
+                  "order": "desc"
+                },
+                "empty": {
+                  "icon": "receipt",
+                  "title": "Nothing to confirm",
+                  "subtitle": "Deposits people say they've sent land here."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "money",
+                  "title": "$item.payer_name",
+                  "subtitle": "$item.at | relative_time",
+                  "trailing": "$item.amount | currency",
+                  "actions": [
+                    {
+                      "label": "Mark received",
+                      "icon": "check",
+                      "action_id": "confirm_deposit",
+                      "action_payload": "$item.id"
+                    }
+                  ]
+                }
+              }
+            ],
+            "visible_when": "$state.deposit_amount"
+          },
+          {
+            "type": "Section",
+            "role": "money",
+            "title": "Received",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.deposits",
+                "where": [
+                  {
+                    "field": "confirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ],
+                "sort": {
+                  "by": "confirmed_at",
+                  "order": "desc"
+                },
+                "searchable": true,
+                "empty": {
+                  "icon": "check",
+                  "title": "No deposits confirmed yet"
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "check",
+                  "tone": "success",
+                  "title": "$item.payer_name",
+                  "subtitle": "$item.confirmed_at | relative_time",
+                  "trailing": "$item.amount | currency",
+                  "actions": [
+                    {
+                      "label": "Undo",
+                      "icon": "refresh",
+                      "action_id": "unconfirm_deposit",
+                      "action_payload": "$item.id",
+                      "tone": "danger",
+                      "confirm": "Move this deposit back to unconfirmed?"
+                    }
+                  ]
+                }
+              }
+            ],
+            "visible_when": "$state.deposit_amount"
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    },
+    "scheduled_actions": [
+      {
+        "id": "deposit_nudge",
+        "action_id": "nudge_organiser",
+        "at_minute": 600,
+        "only_if": "$state.nudge_due"
+      }
+    ]
+  },
+  "motif": {
+    "id": "bowling-night",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M20 96 l12 -16 l12 16 M76 40 l12 -16 l12 16\" stroke=\"accent\" stroke-width=\"0.8\" stroke-opacity=\"0.18\" fill=\"none\"/><circle cx=\"60\" cy=\"64\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M14 74 q-5 -12 0 -20 q5 -10 10 0 q5 8 0 20 z\" fill=\"accent\" fill-opacity=\"0.34\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.35\"/><path d=\"M32 74 q-5 -12 0 -20 q5 -10 10 0 q5 8 0 20 z\" fill=\"accent\" fill-opacity=\"0.34\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.35\"/><path d=\"M50 74 q-5 -12 0 -20 q5 -10 10 0 q5 8 0 20 z\" fill=\"accent\" fill-opacity=\"0.34\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.35\"/><circle cx=\"86\" cy=\"66\" r=\"13\" fill=\"accent2\" fill-opacity=\"0.55\"/><circle cx=\"83\" cy=\"62\" r=\"2.4\" fill=\"surface\" fill-opacity=\"0.7\"/><circle cx=\"90\" cy=\"69\" r=\"2.4\" fill=\"surface\" fill-opacity=\"0.7\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M114 74 q-5 -12 0 -20 q5 -10 10 0 q5 8 0 20 z\" fill=\"accent\" fill-opacity=\"0.34\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.35\"/><path d=\"M132 74 q-5 -12 0 -20 q5 -10 10 0 q5 8 0 20 z\" fill=\"accent\" fill-opacity=\"0.34\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.35\"/><path d=\"M150 74 q-5 -12 0 -20 q5 -10 10 0 q5 8 0 20 z\" fill=\"accent\" fill-opacity=\"0.34\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.35\"/><circle cx=\"186\" cy=\"66\" r=\"13\" fill=\"accent2\" fill-opacity=\"0.55\"/><circle cx=\"183\" cy=\"62\" r=\"2.4\" fill=\"surface\" fill-opacity=\"0.7\"/><circle cx=\"190\" cy=\"69\" r=\"2.4\" fill=\"surface\" fill-opacity=\"0.7\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "scoreboard",
+      "reminders",
+      "celebrate"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "mimi_voice": {
+    "arc.commitments": "For bowling – {commitments}.",
+    "arc.d0": "🎉 Time to bowl – {title} is {how_soon}",
+    "arc.d1": "⏰ Find your lucky socks – {title} is {how_soon}",
+    "arc.d7": "📅 Warm up those arms – {title} is {how_soon}.",
+    "arc.wrap": "Strikes, gutters and a lot of laughing. Thank you for coming to {title}",
+    "ask.early": "Are you in for {title}? Tap Going, Maybe or Can't – we need enough of us to book the lanes.",
+    "ask.halfway": "The more of us, the sooner we can book lanes – are you in for {title}?",
+    "ask.last": "Last call for {title} – {closes}. Are you bowling?",
+    "ask.place.early": "We're choosing an alley for {title} – put one up or vote for one.",
+    "ask.place.halfway": "Still picking the alley for {title} – add your vote so we can settle it.",
+    "ask.place.last": "Last call to vote on the alley for {title} – {closes}.",
+    "ask.vote.early": "We're picking a night for {title} – tap every one you could bowl.",
+    "ask.vote.halfway": "Still choosing a night for {title} – add yours so we can book lanes.",
+    "ask.vote.last": "Last call to choose a night for {title} – {closes}.",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us sort the lanes.",
+    "guests.ask": "Who's bowling with you at {title}? Add their names on the event so they're counted.",
+    "invite.email.intro": "{host} is getting a group together for {title} – {date_and_time} {place}. No account needed – tap below to say if you're in.",
+    "maybes.ask": "{title} is getting close – are you bowling? Your answer helps us book the lanes.",
+    "met.headcount": "{title} is on – we have enough bowlers. Thanks for saying yes, see you at the lanes.",
+    "nudge.reminder": "Before we hit the lanes – {commitments}. {when} {details}",
+    "roundup.plan": "Bowling plan: {when} {details} {schedule} {still_to_sort} {rides} See you on the lanes.",
+    "transport.ask": "{short} bowlers still need a lift to {title} – got a spare seat? Say so on the event if you're driving."
+  }
+}

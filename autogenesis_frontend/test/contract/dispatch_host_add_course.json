@@ -1,0 +1,177 @@
+{
+  "about": "The host adds a course from the page (dispatch_action reply).",
+  "expect": {
+    "cleared": "new_course",
+    "course": "Desserts",
+    "courses": 5,
+    "toast": "Course added"
+  },
+  "reply": {
+    "effects": [
+      {
+        "message": "Course added",
+        "type": "toast",
+        "variant": "success"
+      }
+    ],
+    "local_updates": {
+      "new_course": ""
+    },
+    "state": {
+      "_c0": "Thanks for coming",
+      "_c1": "The table",
+      "_c10": "The spread",
+      "_c11": "Are you coming?",
+      "_c12": "Headcount",
+      "_c13": "What are you bringing?",
+      "_c14": "Claim a course",
+      "_c15": "I'm bringing this",
+      "_c16": "The menu",
+      "_c17": "On the table so far",
+      "_c18": "Where to bring it",
+      "_c19": "Day of",
+      "_c2": "The spread before anyone touched it, and the wreckage after.",
+      "_c20": "When",
+      "_c21": "Where",
+      "_c22": "The host hasn't set the venue yet.",
+      "_c23": "Host tools",
+      "_c24": "Set the table",
+      "_c25": "How many of each course you want, the date, and the venue.",
+      "_c26": "How many of each",
+      "_c27": "Courses",
+      "_c28": "Add",
+      "_c29": "Everything coming",
+      "_c3": "Put it up",
+      "_c30": "The bring list",
+      "_c31": "Download as CSV",
+      "_c32": "When and where",
+      "_c33": "The day",
+      "_c4": "Potluck",
+      "_c5": "until we eat",
+      "_c6": "Set the table",
+      "_c7": "Dishes claimed",
+      "_c8": "Still needed",
+      "_c9": "What the table still needs",
+      "courses": [
+        {
+          "id": "mains",
+          "label": "Mains",
+          "needed": 2
+        },
+        {
+          "id": "sides",
+          "label": "Sides",
+          "needed": 4
+        },
+        {
+          "id": "desserts",
+          "label": "Desserts",
+          "needed": 3
+        },
+        {
+          "id": "drinks",
+          "label": "Drinks",
+          "needed": 2
+        },
+        {
+          "created_at": "2026-12-03T04:20:55.649169Z",
+          "created_by": 7001,
+          "id": "row001",
+          "label": "Desserts",
+          "needed": 2
+        }
+      ],
+      "courses_filled": [
+        {
+          "filled": 0,
+          "id": "mains",
+          "label": "Mains",
+          "needed": 2
+        },
+        {
+          "filled": 0,
+          "id": "sides",
+          "label": "Sides",
+          "needed": 4
+        },
+        {
+          "filled": 0,
+          "id": "desserts",
+          "label": "Desserts",
+          "needed": 3
+        },
+        {
+          "filled": 0,
+          "id": "drinks",
+          "label": "Drinks",
+          "needed": 2
+        },
+        {
+          "created_at": "2026-12-03T04:20:55.649169Z",
+          "created_by": 7001,
+          "filled": 0,
+          "id": "row001",
+          "label": "Desserts",
+          "needed": 2
+        }
+      ],
+      "courses_flagged": [
+        {
+          "filled": 0,
+          "id": "mains",
+          "is_covered": false,
+          "label": "Mains",
+          "needed": 2,
+          "still_need": 2
+        },
+        {
+          "filled": 0,
+          "id": "sides",
+          "is_covered": false,
+          "label": "Sides",
+          "needed": 4,
+          "still_need": 4
+        },
+        {
+          "filled": 0,
+          "id": "desserts",
+          "is_covered": false,
+          "label": "Desserts",
+          "needed": 3,
+          "still_need": 3
+        },
+        {
+          "filled": 0,
+          "id": "drinks",
+          "is_covered": false,
+          "label": "Drinks",
+          "needed": 2,
+          "still_need": 2
+        },
+        {
+          "created_at": "2026-12-03T04:20:55.649169Z",
+          "created_by": 7001,
+          "filled": 0,
+          "id": "row001",
+          "is_covered": false,
+          "label": "Desserts",
+          "needed": 2,
+          "still_need": 2
+        }
+      ],
+      "dish_count": 0,
+      "dish_reviews": [],
+      "dishes": [],
+      "dishes_by_course": [],
+      "event_name": "Potluck",
+      "gate_H2UV": false,
+      "headcount": 0,
+      "memories": [],
+      "needs": {},
+      "picked_course_label": "",
+      "pitch": "Everyone brings a dish. Claim a course below so the spread balances out.",
+      "still_need_total": 13
+    },
+    "undoable": false
+  }
+}

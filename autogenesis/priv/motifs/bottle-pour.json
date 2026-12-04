@@ -1,0 +1,76 @@
+{
+  "id": "bottle-pour",
+  "motion": {
+    "effect": "float",
+    "seconds": 34,
+    "count": 3
+  },
+  "variant": "subject",
+  "card": {
+    "panel": "band"
+  },
+  "tags": {
+    "archetypes": [
+      "gathering",
+      "day_of",
+      "series"
+    ],
+    "keywords": [
+      "wine",
+      "tasting",
+      "brewery",
+      "vineyard",
+      "beer",
+      "cocktail",
+      "distillery",
+      "sommelier"
+    ],
+    "language": "geometric"
+  },
+  "layers": [
+    {
+      "role": "ground",
+      "kind": "tile",
+      "box": {
+        "w": 120,
+        "h": 120
+      },
+      "weight": 0.9,
+      "svg": "<g><g transform=\"translate(24,26)\"><rect x=\"-4\" y=\"-2\" width=\"8\" height=\"11\" rx=\"2\" fill=\"accent\" fill-opacity=\"0.26\"/><rect x=\"-1.6\" y=\"-9\" width=\"3.2\" height=\"7\" fill=\"accent\" fill-opacity=\"0.22\"/></g><g transform=\"translate(84,62)\"><rect x=\"-3.6\" y=\"-2\" width=\"7.2\" height=\"10\" rx=\"2\" fill=\"accent2\" fill-opacity=\"0.26\"/><rect x=\"-1.4\" y=\"-8\" width=\"2.8\" height=\"6\" fill=\"accent2\" fill-opacity=\"0.22\"/></g><g transform=\"translate(46,94)\"><path d=\"M-5 -5 L5 -5 L1 2 L1 7 L-1 7 L-1 2 Z\" fill=\"ink\" fill-opacity=\"0.12\"/></g><circle cx=\"104\" cy=\"22\" r=\"2.8\" fill=\"accent\" fill-opacity=\"0.22\"/><circle cx=\"12\" cy=\"68\" r=\"2.6\" fill=\"accent2\" fill-opacity=\"0.2\"/></g>"
+    },
+    {
+      "role": "figure",
+      "kind": "scale",
+      "box": {
+        "w": 100,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g transform=\"translate(50,50)\"><g transform=\"translate(-9,0)\"><rect x=\"-3.6\" y=\"-26\" width=\"7.2\" height=\"13\" rx=\"2\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-4.4\" y=\"-27\" width=\"8.8\" height=\"4.4\" rx=\"1.6\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M-3.6 -14 C -3.6 -9, -11 -8, -11 0 L11 0 C 11 -8, 3.6 -9, 3.6 -14 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-11\" y=\"-1\" width=\"22\" height=\"25\" rx=\"3.4\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-11\" y=\"6\" width=\"22\" height=\"11\" fill=\"accent2\" fill-opacity=\"0.95\"/></g><g transform=\"translate(17,4)\"><path d=\"M-9 -18 L9 -18 C 9 -8, 5 -3, 1 -2 L1 14 L7 14 L7 18 L-7 18 L-7 14 L-1 14 L-1 -2 C -5 -3, -9 -8, -9 -18 Z\" fill=\"accent2\" fill-opacity=\"0.8\"/><path d=\"M-8 -12 L8 -12 C 7 -7, 4 -4, 0 -4 C -4 -4, -7 -7, -8 -12 Z\" fill=\"accent\" fill-opacity=\"0.9\"/></g></g>",
+      "fit": {
+        "x": 30.0,
+        "y": 23.0,
+        "w": 46.0,
+        "h": 51.0
+      }
+    },
+    {
+      "role": "figure_wide",
+      "kind": "scale",
+      "box": {
+        "w": 300,
+        "h": 100
+      },
+      "weight": 1.0,
+      "anchor": "center",
+      "svg": "<g><g opacity=\"0.45\"><g transform=\"translate(92,52) scale(0.56)\"><g transform=\"translate(-9,0)\"><rect x=\"-3.6\" y=\"-26\" width=\"7.2\" height=\"13\" rx=\"2\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"-4.4\" y=\"-27\" width=\"8.8\" height=\"4.4\" rx=\"1.6\" fill=\"accent\" fill-opacity=\"0.95\"/><path d=\"M-3.6 -14 C -3.6 -9, -11 -8, -11 0 L11 0 C 11 -8, 3.6 -9, 3.6 -14 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"-11\" y=\"-1\" width=\"22\" height=\"25\" rx=\"3.4\" fill=\"accent2\" fill-opacity=\"0.9\"/><rect x=\"-11\" y=\"6\" width=\"22\" height=\"11\" fill=\"accent\" fill-opacity=\"0.95\"/></g><g transform=\"translate(17,4)\"><path d=\"M-9 -18 L9 -18 C 9 -8, 5 -3, 1 -2 L1 14 L7 14 L7 18 L-7 18 L-7 14 L-1 14 L-1 -2 C -5 -3, -9 -8, -9 -18 Z\" fill=\"accent\" fill-opacity=\"0.8\"/><path d=\"M-8 -12 L8 -12 C 7 -7, 4 -4, 0 -4 C -4 -4, -7 -7, -8 -12 Z\" fill=\"accent2\" fill-opacity=\"0.9\"/></g></g></g><g opacity=\"0.4\"><g transform=\"translate(212,52) scale(0.48)\"><g transform=\"translate(-9,0)\"><rect x=\"-3.6\" y=\"-26\" width=\"7.2\" height=\"13\" rx=\"2\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-4.4\" y=\"-27\" width=\"8.8\" height=\"4.4\" rx=\"1.6\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M-3.6 -14 C -3.6 -9, -11 -8, -11 0 L11 0 C 11 -8, 3.6 -9, 3.6 -14 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-11\" y=\"-1\" width=\"22\" height=\"25\" rx=\"3.4\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-11\" y=\"6\" width=\"22\" height=\"11\" fill=\"accent2\" fill-opacity=\"0.95\"/></g><g transform=\"translate(17,4)\"><path d=\"M-9 -18 L9 -18 C 9 -8, 5 -3, 1 -2 L1 14 L7 14 L7 18 L-7 18 L-7 14 L-1 14 L-1 -2 C -5 -3, -9 -8, -9 -18 Z\" fill=\"accent2\" fill-opacity=\"0.8\"/><path d=\"M-8 -12 L8 -12 C 7 -7, 4 -4, 0 -4 C -4 -4, -7 -7, -8 -12 Z\" fill=\"accent\" fill-opacity=\"0.9\"/></g></g></g><g transform=\"translate(150,50) scale(1.0)\"><g transform=\"translate(-9,0)\"><rect x=\"-3.6\" y=\"-26\" width=\"7.2\" height=\"13\" rx=\"2\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-4.4\" y=\"-27\" width=\"8.8\" height=\"4.4\" rx=\"1.6\" fill=\"accent2\" fill-opacity=\"0.95\"/><path d=\"M-3.6 -14 C -3.6 -9, -11 -8, -11 0 L11 0 C 11 -8, 3.6 -9, 3.6 -14 Z\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-11\" y=\"-1\" width=\"22\" height=\"25\" rx=\"3.4\" fill=\"accent\" fill-opacity=\"0.9\"/><rect x=\"-11\" y=\"6\" width=\"22\" height=\"11\" fill=\"accent2\" fill-opacity=\"0.95\"/></g><g transform=\"translate(17,4)\"><path d=\"M-9 -18 L9 -18 C 9 -8, 5 -3, 1 -2 L1 14 L7 14 L7 18 L-7 18 L-7 14 L-1 14 L-1 -2 C -5 -3, -9 -8, -9 -18 Z\" fill=\"accent2\" fill-opacity=\"0.8\"/><path d=\"M-8 -12 L8 -12 C 7 -7, 4 -4, 0 -4 C -4 -4, -7 -7, -8 -12 Z\" fill=\"accent\" fill-opacity=\"0.9\"/></g></g></g>",
+      "fit": {
+        "x": 80.8,
+        "y": 23.0,
+        "w": 143.68,
+        "h": 51.0
+      }
+    }
+  ]
+}

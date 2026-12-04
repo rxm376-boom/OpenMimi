@@ -1,0 +1,41 @@
+{
+  "initial_screen": "home",
+  "screens": {
+    "home": {
+      "type": "Page",
+      "children": [
+        {"type": "Heading", "level": 1, "content": "$context.event.title"},
+        {"type": "Rsvp", "preset": "compact"}
+      ]
+    },
+    "after": {
+      "type": "Page",
+      "children": [{
+        "type": "Section",
+        "role": "memories",
+        "title": "In our own words",
+        "children": [
+          {"type": "VoiceRecorder", "label": "Leave a voice memory", "max_seconds": 45, "action_id": "add_memory"},
+          {
+            "type": "List",
+            "data_source": "$state.recordings",
+            "empty": {"title": "No recordings yet", "subtitle": "Tell the group about a moment you remember."},
+            "template": {"type": "VoiceNote", "src": "$item.url", "duration": "$item.duration", "title": "$item.speaker"}
+          }
+        ]
+      }]
+    }
+  },
+  "state": {"recordings": []},
+  "schemas": {"recordings": {"fields": {"url": "text", "duration": "number", "mime": "text", "speaker": "text", "speaker_id": "text"}}},
+  "actions": {
+    "load_memories": {"type": "collection_query", "collection": "recordings", "target": "recordings"},
+    "add_memory": {
+      "type": "collection_insert",
+      "collection": "recordings",
+      "open_to": "everyone",
+      "value_source": {"url": "$action_payload.url", "duration": "$action_payload.duration", "mime": "$action_payload.mime", "speaker": "$context.caller_name", "speaker_id": "$context.caller_id"}
+    }
+  },
+  "on_mount": ["load_memories"]
+}

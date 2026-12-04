@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+# These exact public calendar identifiers are used by the occasion migration and its tests.
+[[allowlists]]
+description = "Static US holiday occurrence identifiers"
+regexTarget = "secret"
+regexes = ['''^US-2026-11-21-thanksgiving$''', '''^US-2026-12-20-christmas$''']

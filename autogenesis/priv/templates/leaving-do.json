@@ -1,0 +1,865 @@
+{
+  "slug": "leaving-do",
+  "title": "The Send-Off",
+  "icon": "✈️",
+  "category": "day_of",
+  "channel_flexible": true,
+  "subject_model": "own_devices",
+  "description": "Someone is leaving, and the crew organising the send-off all volunteered for a thing. Every job has one name on it and its own deadline – book the room, collect the video clips, sort the cake, get the card signed, chase the whip-round – and this is the one place that shows who is behind before it is too late. Take a job, tick it off when it is done, and the countdown does the nagging so nobody has to.",
+  "tags": [
+    "send-off",
+    "leaving do",
+    "farewell",
+    "goodbye",
+    "going away",
+    "party",
+    "whip round",
+    "collection",
+    "card",
+    "jobs",
+    "deadlines",
+    "crew",
+    "organising",
+    "moving away"
+  ],
+  "ast": {
+    "vibe": "sunset-social",
+    "theme": {"heading_font": "Satisfy", "body_font": "Lato"},
+    "initial_screen": "home",
+    "state": {
+      "whip_amount": "10 each",
+      "whip_note": "For the leaving present",
+      "jobs": [
+        {
+          "id": "j1",
+          "title": "Book the back room",
+          "detail": "Ring the Fox – they get booked up weeks out",
+          "due": "$event_date-18d@18:00",
+          "claimed_by": "",
+          "claimed_by_name": "",
+          "done": false
+        },
+        {
+          "id": "j2",
+          "title": "Collect everyone's video clips",
+          "detail": "Chase people for a clip each, then edit them together",
+          "due": "$event_date-5d@20:00",
+          "claimed_by": "",
+          "claimed_by_name": "",
+          "done": false
+        },
+        {
+          "id": "j3",
+          "title": "Get the card signed",
+          "detail": "Takes longer than anyone thinks – start it early",
+          "due": "$event_date-7d@18:00",
+          "claimed_by": "",
+          "claimed_by_name": "",
+          "done": false
+        },
+        {
+          "id": "j4",
+          "title": "Sort the cake",
+          "detail": "Order it, and work out who is carrying it in",
+          "due": "$event_date-3d@12:00",
+          "claimed_by": "",
+          "claimed_by_name": "",
+          "done": false
+        },
+        {
+          "id": "j5",
+          "title": "Buy the present",
+          "detail": "Once the whip-round is in",
+          "due": "$event_date-2d@18:00",
+          "claimed_by": "",
+          "claimed_by_name": "",
+          "done": false
+        }
+      ],
+      "paid_up": [],
+      "memories": [],
+      "messages": [],
+      "event_name": "So long, Jonesy"
+    },
+    "derived_keys": {
+      "job_count": {
+        "from": "array_count",
+        "source": "jobs"
+      },
+      "done_count": {
+        "from": "array_count",
+        "source": "jobs",
+        "where": [
+          {
+            "field": "done",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "unclaimed": {
+        "from": "array_filter",
+        "source": "jobs",
+        "match_key": "claimed_by",
+        "match_value": ""
+      },
+      "unclaimed_count": {
+        "from": "array_count",
+        "source": "unclaimed"
+      },
+      "late": {
+        "from": "array_filter",
+        "source": "jobs",
+        "op": "eq",
+        "match_key": "done",
+        "match_value": false,
+        "where": [
+          {
+            "field": "due",
+            "window": "past"
+          }
+        ]
+      },
+      "late_count": {
+        "from": "array_count",
+        "source": "late"
+      },
+      "my_jobs": {
+        "from": "mine",
+        "source": "jobs",
+        "field": "claimed_by"
+      },
+      "paid_count": {
+        "from": "array_count",
+        "source": "paid_up"
+      },
+      "im_paid": {
+        "from": "mine",
+        "source": "paid_up",
+        "field": "member"
+      },
+      "im_paid_count": {
+        "from": "array_count",
+        "source": "im_paid"
+      },
+      "to_do": {
+        "from": "array_filter",
+        "source": "jobs",
+        "op": "eq",
+        "match_key": "done",
+        "match_value": false,
+        "where": [
+          {
+            "field": "claimed_by",
+            "op": "neq",
+            "value": ""
+          }
+        ]
+      }
+    },
+    "pulse": "$state.done_count of $state.job_count sorted · $state.late_count behind",
+    "claims": {
+      "source": "jobs",
+      "item": "title",
+      "holder": "claimed_by_name",
+      "holder_key": "claimed_by"
+    },
+    "agenda": {
+      "source": "jobs",
+      "at": "due",
+      "title": "title",
+      "detail": "detail"
+    },
+    "actions": {
+      "take_job": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "jobs",
+            "match": {
+              "id": "$action_payload",
+              "claimed_by_name": ""
+            },
+            "update_payload": {
+              "claimed_by": "$context.caller_id",
+              "claimed_by_name": "$context.caller_name"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "That one's yours – it'll show up under Yours.",
+            "tone": "success"
+          }
+        ]
+      },
+      "drop_job": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "jobs",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true,
+            "own_field": "claimed_by",
+            "update_payload": {
+              "claimed_by": "",
+              "claimed_by_name": "",
+              "done": false
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Back on the list for somebody else.",
+            "tone": "info"
+          }
+        ]
+      },
+      "mark_done": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_update",
+            "target": "jobs",
+            "match_key": "id",
+            "match_value": "$action_payload",
+            "own_only": true,
+            "own_field": "claimed_by",
+            "update_payload": {
+              "done": true
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "Done. One less thing.",
+            "tone": "success"
+          }
+        ]
+      },
+      "reopen_job": {
+        "type": "array_update",
+        "target": "jobs",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "own_only": true,
+        "own_field": "claimed_by",
+        "update_payload": {
+          "done": false
+        }
+      },
+      "add_job": {
+        "type": "array_add",
+        "target": "jobs",
+        "value_source": {
+          "title": "$action_payload.title",
+          "detail": "$action_payload.detail",
+          "due": "$action_payload.due",
+          "claimed_by": "",
+          "claimed_by_name": "",
+          "done": false
+        },
+        "toast": "Added to the list."
+      },
+      "remove_job": {
+        "type": "array_remove",
+        "target": "jobs",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "owner_only": true
+      },
+      "mark_paid": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_upsert",
+            "target": "paid_up",
+            "match": {
+              "member": "$context.caller_id"
+            },
+            "value_source": {
+              "member": "$context.caller_id",
+              "name": "$context.caller_name",
+              "at": "$now"
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Marked as paid – thank you.",
+            "tone": "success"
+          }
+        ]
+      },
+      "unmark_paid": {
+        "type": "array_remove",
+        "target": "paid_up",
+        "match": {
+          "member": "$context.caller_id"
+        }
+      },
+      "go_jobs": {
+        "type": "scroll_to",
+        "anchor": "jobs"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "load_messages": {
+        "type": "collection_query",
+        "collection": "messages",
+        "target": "messages",
+        "order_by": "created_at",
+        "order": "asc",
+        "open_to": "everyone"
+      }
+    },
+    "screens": {
+      "home": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Send-off"
+              },
+              {
+                "type": "Heading",
+                "level": 1,
+                "display": true,
+                "content": "$state.event_name"
+              },
+              {
+                "type": "Text",
+                "content": "$context.event.when",
+                "visible_when": "$context.event.when"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "content": "$context.event.venue",
+                "visible_when": "$context.event.venue"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "Countdown",
+                "to": "$context.event.date",
+                "label": "until the do",
+                "tone": "accent",
+                "visible_when": "$context.event.date"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "updates",
+            "eyebrow": "Where we're up to",
+            "title": "The run-up",
+            "children": [
+              {
+                "type": "ProgressBar",
+                "value": "$state.done_count",
+                "max": "$state.job_count",
+                "label": "jobs sorted",
+                "tone": "success"
+              },
+              {
+                "type": "Callout",
+                "tone": "danger",
+                "icon": "clock",
+                "title": "$state.late_count past their date",
+                "content": "These were meant to be done by now. Whoever's name is on one, it's yours to move.",
+                "show": "$state.late_count"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.late",
+                "iterator": "l",
+                "gap": "tight",
+                "show": "$state.late_count",
+                "template": {
+                  "type": "ListRow",
+                  "icon": "alert",
+                  "tone": "danger",
+                  "title": "$l.title",
+                  "subtitle": "$l.claimed_by_name",
+                  "trailing": "$l.due | date:short"
+                }
+              },
+              {
+                "type": "Callout",
+                "tone": "warning",
+                "icon": "users",
+                "title": "$state.unclaimed_count with nobody's name on them",
+                "content": "An unclaimed job is the one that gets forgotten. Pick one up.",
+                "action_id": "go_jobs",
+                "action_label": "See the jobs",
+                "show": "$state.unclaimed_count"
+              },
+              {
+                "type": "Callout",
+                "tone": "success",
+                "icon": "check",
+                "title": "Everything's sorted",
+                "content": "Nothing left on the list. All that's left is turning up.",
+                "hidden_when": "$state.unclaimed_count"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "eyebrow": "The jobs",
+            "title": "Who's doing what",
+            "role": "people",
+            "anchor": "jobs",
+            "children": [
+              {
+                "type": "Overline",
+                "content": "Yours",
+                "tone": "muted"
+              },
+              {
+                "type": "List",
+                "data_source": "$state.my_jobs",
+                "iterator": "m",
+                "gap": "normal",
+                "empty": {
+                  "icon": "users",
+                  "title": "You haven't taken anything on yet",
+                  "subtitle": "Have a look at the jobs and pick one that's you."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "check",
+                  "title": "$m.title",
+                  "subtitle": "$m.detail",
+                  "trailing": "$m.due | date:short",
+                  "checkable": true,
+                  "checked": "$m.done",
+                  "check_action": "mark_done",
+                  "actions": [
+                    {
+                      "label": "Not done after all",
+                      "icon": "refresh",
+                      "action_id": "reopen_job",
+                      "action_payload": "$m.id",
+                      "show": "$m.done"
+                    },
+                    {
+                      "label": "Give it up",
+                      "icon": "close",
+                      "tone": "danger",
+                      "action_id": "drop_job",
+                      "action_payload": "$m.id",
+                      "confirm": "Put this back on the list for someone else?",
+                      "own_only": true,
+                      "own_field": "claimed_by"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Overline",
+                "content": "Still needs someone",
+                "tone": "muted"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "One name per job. Take one and it moves to your list."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.unclaimed",
+                "iterator": "u",
+                "gap": "normal",
+                "empty": {
+                  "icon": "check",
+                  "title": "Every job has a name on it",
+                  "subtitle": "Nothing here needs picking up."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "users",
+                  "title": "$u.title",
+                  "subtitle": "$u.detail",
+                  "trailing": "by $u.due | date:short",
+                  "actions": [
+                    {
+                      "label": "I'll do it",
+                      "icon": "check",
+                      "tone": "accent",
+                      "action_id": "take_job",
+                      "action_payload": "$u.id"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "schedule",
+            "title": "Taken, not done yet",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.to_do",
+                "iterator": "j",
+                "gap": "normal",
+                "sort": {
+                  "by": "due"
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "calendar",
+                  "title": "$j.title",
+                  "subtitle": "$j.claimed_by_name",
+                  "trailing": "$j.due | date:short",
+                  "actions": [
+                    {
+                      "label": "Remove",
+                      "icon": "trash",
+                      "tone": "danger",
+                      "action_id": "remove_job",
+                      "action_payload": "$j.id",
+                      "owner_only": true,
+                      "confirm": "Take this job off the list for everyone?"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "Accordion",
+                "title": "➕ Add a job",
+                "children": [
+                  {
+                    "type": "FormCard",
+                    "submit": "add_job",
+                    "submit_label": "Add it",
+                    "fields": [
+                      {
+                        "key": "title",
+                        "label": "What needs doing",
+                        "required": true
+                      },
+                      {
+                        "key": "detail",
+                        "label": "Anything the person should know",
+                        "type": "textarea"
+                      },
+                      {
+                        "key": "due",
+                        "label": "Needs doing by",
+                        "type": "date"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "role": "money",
+            "children": [
+              {
+                "type": "EditInline",
+                "bind": "$state.whip_amount",
+                "value": "$state.whip_amount",
+                "placeholder": "How much each – say $20 each",
+                "variant": "h3"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "Send it over, then mark yourself off."
+              },
+              {
+                "type": "PayButton",
+                "amount": "$state.whip_amount",
+                "note": "$state.whip_note"
+              },
+              {
+                "type": "Button",
+                "label": "I've sent mine",
+                "icon": "check",
+                "variant": "secondary",
+                "action_id": "mark_paid",
+                "hidden_when": "$state.im_paid_count"
+              },
+              {
+                "type": "Button",
+                "label": "Actually, I haven't",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "unmark_paid",
+                "show": "$state.im_paid_count"
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$state.paid_count in so far. Nobody can see what anyone else sent, only that they have."
+              },
+              {
+                "type": "List",
+                "data_source": "$state.paid_up",
+                "iterator": "p",
+                "gap": "tight",
+                "empty": {
+                  "icon": "wallet",
+                  "title": "Nobody's marked themselves off yet",
+                  "subtitle": "Be the first and the rest will follow."
+                },
+                "template": {
+                  "type": "ListRow",
+                  "icon": "check",
+                  "tone": "success",
+                  "title": "$p.name",
+                  "trailing": "$p.at | relative_time"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "Heading",
+                    "level": 1,
+                    "display": true,
+                    "align": "center",
+                    "content": "$context.event.title"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": "The send-off",
+            "role": "memories",
+            "children": [
+              {
+                "type": "Text",
+                "content": "Written now, read on the way out.",
+                "size": "sm",
+                "tone": "muted"
+              },
+              {
+                "type": "Guestbook",
+                "collection": "messages",
+                "data_source": "$state.messages",
+                "title": "What everyone wanted to say",
+                "placeholder": "Say the thing you would not say out loud…",
+                "empty": {
+                  "icon": "mail",
+                  "title": "Nothing written yet",
+                  "subtitle": "They are going to read this."
+                }
+              },
+              {
+                "type": "Divider"
+              },
+              {
+                "type": "Text",
+                "content": "The do itself.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "triggers": [
+      {
+        "due": {
+          "source": "to_do",
+          "field": "due",
+          "within_minutes": 1440
+        },
+        "do": [
+          {
+            "type": "notify",
+            "to": "$action_payload.claimed_by",
+            "message": "\"$action_payload.title\" is yours and it's due tomorrow."
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "on_mount": [
+      "load_memories",
+      "load_messages"
+    ],
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "leaving-do",
+    "variant": "subject",
+    "card": {
+      "panel": "none",
+      "base": "surface"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><path d=\"M8 104 q30 -18 56 -30 t48 -26\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.28\" stroke-dasharray=\"5 9\" fill=\"none\"/><path d=\"M4 58 q26 -12 50 -16\" stroke=\"accent\" stroke-width=\"1.4\" stroke-opacity=\"0.2\" stroke-dasharray=\"4 10\" fill=\"none\"/><circle cx=\"96\" cy=\"30\" r=\"2.2\" fill=\"accent\" fill-opacity=\"0.3\"/><circle cx=\"30\" cy=\"86\" r=\"1.8\" fill=\"accent2\" fill-opacity=\"0.26\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M12 78 q22 -14 40 -26 t34 -26\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.45\" stroke-dasharray=\"4 8\" fill=\"none\"/><path d=\"M52 44 l34 -18 -12 36 -8 -14 z\" fill=\"accent\" fill-opacity=\"0.55\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/><path d=\"M52 44 l22 8 -8 6 z\" fill=\"accent2\" fill-opacity=\"0.6\"/><circle cx=\"16\" cy=\"80\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.55\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><path d=\"M24 80 q60 -16 108 -30 t96 -28\" stroke=\"accent2\" stroke-width=\"2\" stroke-opacity=\"0.4\" stroke-dasharray=\"5 10\" fill=\"none\"/><path d=\"M150 40 l34 -18 -12 36 -8 -14 z\" fill=\"accent\" fill-opacity=\"0.55\" stroke=\"ink\" stroke-width=\"1.4\" stroke-opacity=\"0.4\"/><path d=\"M150 40 l22 8 -8 6 z\" fill=\"accent2\" fill-opacity=\"0.6\"/><circle cx=\"28\" cy=\"82\" r=\"3\" fill=\"accent2\" fill-opacity=\"0.5\"/><circle cx=\"256\" cy=\"26\" r=\"2.4\" fill=\"accent\" fill-opacity=\"0.4\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "voice_notes",
+      "must_watch",
+      "goal_bar"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d1": "Sign the farewell card"
+  },
+  "mimi_voice": {
+    "arc.commitments": "For the send-off – {commitments}.",
+    "arc.d0": "🎉 Time to raise a glass – {title} is {how_soon}",
+    "arc.d1": "⏰ Card signed? {title} is {how_soon}",
+    "arc.d7": "📅 Get your goodbyes ready – {title} is {how_soon}.",
+    "arc.wrap": "Thank you for giving them a proper goodbye at {title}",
+    "ask.early": "Will you come and say goodbye at {title}? Tap Going, Maybe or Can't so we plan for everyone.",
+    "ask.halfway": "We'd love you there to see them off – are you coming to {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you be there to see them off?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us plan the goodbye.",
+    "invite.email.intro": "{host} is organising a goodbye: {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "maybes.ask": "Can you let us know if you're coming to {title}? It helps with the room and the cake.",
+    "nudge.reminder": "Your bit for the send-off – {commitments}. {when} {details}",
+    "roundup.plan": "Send-off plan: {when} {details} {schedule} {still_to_sort} {rides} Let's give them a good one."
+  }
+}

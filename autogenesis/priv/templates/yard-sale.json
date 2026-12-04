@@ -1,0 +1,1846 @@
+{
+  "slug": "yard-sale",
+  "subject_model": "open_guests",
+  "title": "Yard Sale",
+  "icon": "🛒",
+  "category": "gathering",
+  "description": "A yard sale the whole street can browse before they walk over: a countdown to sale day, every piece photographed with an asking price, and a Sold badge the second the last one goes. Shoppers reserve what they want in one atomic step – no double-claims – or make an offer and get pinged the moment you accept or decline. Reservations track reserved → picked up with a pay-the-host button, and you run listings, reservations, offers and the running total from a private Manage tab.",
+  "tags": [
+    "yard sale",
+    "yardsale",
+    "garage sale",
+    "garage",
+    "estate sale",
+    "rummage sale",
+    "moving sale",
+    "sale",
+    "marketplace",
+    "listings",
+    "items",
+    "claim",
+    "reserve",
+    "cart",
+    "checkout",
+    "offer",
+    "offers",
+    "make an offer",
+    "haggle",
+    "browse",
+    "secondhand",
+    "second hand",
+    "thrift",
+    "declutter",
+    "sell",
+    "photos",
+    "photo upload",
+    "sold"
+  ],
+  "ast": {
+    "vibe": "warm-journal",
+    "theme": {"heading_font": "Permanent Marker", "body_font": "Karla"},
+    "pulse": "$state.item_count items · $state.sold_out_count sold",
+    "state": {
+      "event_name": "Maple Street Yard Sale",
+      "sale_when": "8am–2pm · cash or Venmo · everything must go",
+      "taking_orders": true,
+      "items": [],
+      "claims": [],
+      "offers": [],
+      "memories": [],
+      "offer_holds": false
+    },
+    "local": {
+      "buyer_name": "",
+      "buyer_contact": "",
+      "cart": [],
+      "offer_amount": "",
+      "offer_item_id": "",
+      "offer_item_name": "",
+      "offer_asking": "",
+      "f_name": "",
+      "f_photo": "",
+      "f_price": "",
+      "f_qty": "",
+      "f_cat": "",
+      "f_blurb": ""
+    },
+    "scopes": {
+      "claims": {
+        "hide_fields": {
+          "buyer_contact": {
+            "read_roles": [
+              "owner"
+            ]
+          }
+        }
+      },
+      "offers": {
+        "hide_fields": {
+          "buyer_contact": {
+            "read_roles": [
+              "owner"
+            ]
+          }
+        }
+      }
+    },
+    "schemas": {
+      "offers": {
+        "fields": {
+          "item_id": "text",
+          "item_name": "text",
+          "asking": "number",
+          "amount": "number",
+          "buyer_name": "text",
+          "buyer_contact": "text",
+          "status": "text",
+          "customer_token": "text",
+          "decided_at": "datetime"
+        }
+      },
+      "memories": {
+        "fields": {
+          "image_url": "image",
+          "posted_by": "text"
+        }
+      }
+    },
+    "derived_keys": {
+      "item_count": {
+        "from": "array_count",
+        "source": "items"
+      },
+      "sold_out_count": {
+        "from": "array_count_where",
+        "source": "items",
+        "match_key": "qty_left",
+        "match_value": 0
+      },
+      "my_claims": {
+        "from": "mine",
+        "source": "claims"
+      },
+      "my_offers": {
+        "from": "mine",
+        "source": "offers"
+      },
+      "my_unpaid_total": {
+        "from": "array_sum",
+        "source": "claims",
+        "field": "total",
+        "where": [
+          {
+            "field": "created_by",
+            "op": "eq",
+            "value": "$context.caller_id"
+          },
+          {
+            "field": "paid",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "field": "cancelled",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "my_paid_total": {
+        "from": "array_sum",
+        "source": "claims",
+        "field": "total",
+        "where": [
+          {
+            "field": "created_by",
+            "op": "eq",
+            "value": "$context.caller_id"
+          },
+          {
+            "field": "paid",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "cancelled",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "my_refund_owed": {
+        "from": "array_sum",
+        "source": "claims",
+        "field": "total",
+        "where": [
+          {
+            "field": "created_by",
+            "op": "eq",
+            "value": "$context.caller_id"
+          },
+          {
+            "field": "paid",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "cancelled",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    "actions": {
+      "load_offers": {
+        "type": "collection_query",
+        "collection": "offers",
+        "target": "offers",
+        "order_by": "created_at",
+        "order": "desc",
+        "open_to": "everyone"
+      },
+      "add_to_cart": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "array_push",
+            "target": "$local.cart",
+            "merge_on": "item_id",
+            "value_source": {
+              "id": "$generate_id",
+              "item_id": "$action_payload.id",
+              "name": "$action_payload.name",
+              "price": "$action_payload.price",
+              "qty": 1
+            }
+          },
+          {
+            "type": "trigger_haptic",
+            "pattern": "light"
+          },
+          {
+            "type": "show_toast",
+            "message": "In your cart – reserve it before someone else does.",
+            "tone": "success"
+          }
+        ]
+      },
+      "inc_qty": {
+        "type": "array_increment_field",
+        "target": "$local.cart",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "field": "qty",
+        "by": 1,
+        "open_to": "everyone"
+      },
+      "dec_qty": {
+        "type": "array_decrement_field",
+        "target": "$local.cart",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "field": "qty",
+        "by": 1,
+        "min": 1,
+        "open_to": "everyone"
+      },
+      "remove_from_cart": {
+        "type": "array_remove",
+        "target": "$local.cart",
+        "match_key": "id",
+        "match_value": "$action_payload",
+        "open_to": "everyone"
+      },
+      "clear_cart": {
+        "type": "array_clear",
+        "target": "$local.cart",
+        "open_to": "everyone"
+      },
+      "reserve_cart": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "checkout",
+            "cart": "$local.cart",
+            "line_match_field": "item_id",
+            "line_qty_field": "qty",
+            "line_price_field": "price",
+            "stock": "items",
+            "stock_match_key": "id",
+            "stock_field": "qty_left",
+            "stock_price_field": "price",
+            "record_to": "claims",
+            "order_payload": {
+              "buyer_name": "$local.buyer_name",
+              "buyer_contact": "$local.buyer_contact",
+              "customer_token": "$context.caller_id",
+              "status": "reserved",
+              "paid": false
+            },
+            "total_field": "total",
+            "insufficient_message": "Someone just claimed that one – trim your cart and try again.",
+            "empty_message": "Your cart is empty – add something from the listings first."
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "🛒 $local.buyer_name reserved something at the sale"
+          },
+          {
+            "type": "celebrate"
+          },
+          {
+            "type": "show_toast",
+            "message": "Held for you. Pay the host now or at pickup.",
+            "tone": "success"
+          }
+        ]
+      },
+      "open_offer": {
+        "type": "set_local_fields",
+        "fields": {
+          "offer_item_id": "$action_payload.id",
+          "offer_item_name": "$action_payload.name",
+          "offer_asking": "$action_payload.price",
+          "offer_amount": ""
+        },
+        "then_navigate": "offer_sheet",
+        "open_to": "everyone"
+      },
+      "make_offer": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "offers",
+            "value_source": {
+              "item_id": "$local.offer_item_id",
+              "item_name": "$local.offer_item_name",
+              "asking": "$local.offer_asking",
+              "amount": "$local.offer_amount",
+              "buyer_name": "$local.buyer_name",
+              "buyer_contact": "$local.buyer_contact",
+              "customer_token": "$context.caller_id",
+              "status": "pending"
+            },
+            "clear_bind": [
+              "$local.offer_amount",
+              "$local.offer_item_id",
+              "$local.offer_item_name",
+              "$local.offer_asking"
+            ]
+          },
+          {
+            "type": "notify",
+            "to": "$owner",
+            "message": "💬 $local.buyer_name made an offer at the sale"
+          },
+          {
+            "type": "show_toast",
+            "message": "Offer sent – you'll hear back from the host.",
+            "tone": "success"
+          },
+          {
+            "type": "navigate",
+            "screen": "shop"
+          }
+        ]
+      },
+      "withdraw_offer": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_delete",
+            "collection": "offers",
+            "match": {
+              "id": "$action_payload",
+              "status": "pending"
+            },
+            "own_only": true,
+            "conflict_message": "The seller already answered that offer."
+          },
+          {
+            "type": "show_toast",
+            "message": "Offer withdrawn.",
+            "tone": "info"
+          }
+        ]
+      },
+      "accept_offer": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_update",
+            "collection": "offers",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "update_payload": {
+              "status": "accepted",
+              "decided_at": "$now"
+            }
+          },
+          {
+            "type": "array_update",
+            "target": "items",
+            "match_key": "id",
+            "match_value": "$action_payload.item_id",
+            "update_payload": {
+              "price": "$action_payload.amount"
+            }
+          },
+          {
+            "type": "conditional",
+            "condition": "$state.offer_holds",
+            "on_true": [
+              {
+                "type": "array_update",
+                "target": "items",
+                "match_key": "id",
+                "match_value": "$action_payload.item_id",
+                "update_payload": {
+                  "held_for": "$action_payload.customer_token"
+                }
+              }
+            ],
+            "on_false": []
+          },
+          {
+            "type": "notify",
+            "to": "$action_payload.created_by",
+            "message": "🤝 Deal – your offer was accepted. Reserve it on the sale page at the new price."
+          },
+          {
+            "type": "notify_contact",
+            "to_token": "$action_payload.customer_token",
+            "subject": "Your offer was accepted",
+            "message": "The host said yes. Head back to the sale page and reserve it at your price."
+          },
+          {
+            "type": "show_toast",
+            "message": "Accepted – the listing now shows the deal price.",
+            "tone": "success"
+          }
+        ],
+        "host_only": true
+      },
+      "decline_offer": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "collection_update",
+            "collection": "offers",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "update_payload": {
+              "status": "declined",
+              "decided_at": "$now"
+            }
+          },
+          {
+            "type": "notify",
+            "to": "$action_payload.created_by",
+            "message": "Your offer wasn't accepted – the piece is still up at the asking price."
+          },
+          {
+            "type": "show_toast",
+            "message": "Declined.",
+            "tone": "info"
+          }
+        ],
+        "host_only": true
+      },
+      "mark_picked_up": {
+        "type": "array_update",
+        "target": "claims",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "update_payload": {
+          "status": "picked up"
+        },
+        "host_only": true
+      },
+      "toggle_paid": {
+        "type": "array_toggle_field",
+        "target": "claims",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "field": "paid",
+        "host_only": true
+      },
+      "cancel_reservation": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "void_order",
+            "lines": "$action_payload.lines",
+            "line_match_field": "item_id",
+            "line_qty_field": "qty",
+            "stock": "items",
+            "stock_match_key": "id",
+            "stock_field": "qty_left",
+            "order_array": "claims",
+            "order_match_value": "$action_payload.id",
+            "mark_field": "cancelled",
+            "mark_value": true,
+            "own_only": true
+          },
+          {
+            "type": "show_toast",
+            "message": "Cancelled – those pieces are back up for grabs.",
+            "tone": "info"
+          }
+        ],
+        "open_to": "everyone"
+      },
+      "add_item": {
+        "type": "array_push",
+        "target": "items",
+        "host_only": true,
+        "clear_bind": [
+          "$local.f_name",
+          "$local.f_photo",
+          "$local.f_price",
+          "$local.f_qty",
+          "$local.f_blurb"
+        ],
+        "value_source": {
+          "id": "$generate_id",
+          "name": "$action_payload.name",
+          "image_url": "$action_payload.image_url",
+          "price": "$action_payload.price",
+          "qty_left": "$action_payload.qty_left",
+          "qty_start": "$action_payload.qty_left",
+          "category": "$action_payload.category",
+          "blurb": "$action_payload.blurb"
+        }
+      },
+      "restock": {
+        "type": "sequence",
+        "steps": [
+          {
+            "type": "array_increment_field",
+            "target": "items",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "field": "qty_left",
+            "by": 1
+          },
+          {
+            "type": "array_increment_field",
+            "target": "items",
+            "match_key": "id",
+            "match_value": "$action_payload.id",
+            "field": "qty_start",
+            "by": 1
+          }
+        ],
+        "host_only": true
+      },
+      "sell_one": {
+        "type": "array_decrement_field",
+        "target": "items",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "field": "qty_left",
+        "by": 1,
+        "min": 0,
+        "host_only": true
+      },
+      "delete_item": {
+        "type": "array_remove",
+        "target": "items",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "host_only": true
+      },
+      "open_manage": {
+        "type": "navigate",
+        "screen": "manage"
+      },
+      "add_memory": {
+        "type": "sequence",
+        "open_to": "everyone",
+        "steps": [
+          {
+            "type": "collection_insert",
+            "collection": "memories",
+            "value_source": {
+              "image_url": "$local.memory_url",
+              "posted_by": "$context.caller_name"
+            },
+            "clear_bind": [
+              "$local.memory_url"
+            ]
+          },
+          {
+            "type": "show_toast",
+            "message": "Added",
+            "tone": "success"
+          }
+        ]
+      },
+      "load_memories": {
+        "type": "collection_query",
+        "collection": "memories",
+        "target": "memories",
+        "open_to": "everyone"
+      },
+      "set_offer_holds": {
+        "type": "update_state",
+        "target": "offer_holds",
+        "value_source": "$action_payload.value",
+        "host_only": true,
+        "plan": true
+      },
+      "release_hold": {
+        "type": "array_update",
+        "target": "items",
+        "match_key": "id",
+        "match_value": "$action_payload.id",
+        "update_payload": {
+          "held_for": ""
+        },
+        "host_only": true
+      }
+    },
+    "on_mount": [
+      "load_offers",
+      "load_memories"
+    ],
+    "initial_screen": "shop",
+    "screens": {
+      "shop": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "content": "Yard sale",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name your sale",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "content": "$context.event.when",
+                    "size": "lg",
+                    "tone": "neutral",
+                    "align": "center"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.sale_when",
+                    "bind": "$state.sale_when",
+                    "placeholder": "Hours, how to pay, anything worth knowing…",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Countdown",
+                    "to": "$context.event.date",
+                    "label": "until the driveway opens",
+                    "tone": "neutral",
+                    "visible_when": "$context.event.date",
+                    "align": "center"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Run the sale",
+            "icon": "settings",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "type": "OpenSign",
+            "bind": "taking_orders",
+            "title": "Reservations",
+            "open_label": "Taking reservations",
+            "closed_label": "Reservations paused",
+            "closed_message": "Reservations are paused – browse away, and come by on the day.",
+            "confirm": "Pause reservations? Shoppers can still browse and make offers."
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Up for grabs",
+            "title": "$state.item_count items",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.items",
+                "iterator": "it",
+                "gap": "normal",
+                "searchable": true,
+                "filter": {
+                  "key": "category"
+                },
+                "empty": {
+                  "icon": "tag",
+                  "title": "Nothing listed yet",
+                  "subtitle": "The host is still photographing the garage – check back before sale day."
+                },
+                "template": {
+                  "type": "Card",
+                  "variant": "outlined",
+                  "children": [
+                    {
+                      "type": "Image",
+                      "src": "$it.image_url",
+                      "seed": "$it.name",
+                      "aspect": "4:3",
+                      "fit": "cover",
+                      "visible_when": "$it.image_url"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Heading",
+                          "level": 4,
+                          "content": "$it.name"
+                        },
+                        {
+                          "type": "Text",
+                          "content": "$it.price | currency",
+                          "weight": "bold",
+                          "size": "lg",
+                          "tone": "accent"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "content": "$it.blurb",
+                      "tone": "muted",
+                      "size": "sm"
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "gap": "snug",
+                      "align": "center",
+                      "wrap": true,
+                      "children": [
+                        {
+                          "type": "Badge",
+                          "content": "$it.category",
+                          "variant": "soft"
+                        },
+                        {
+                          "type": "Badge",
+                          "content": "$it.qty_left left",
+                          "variant": "soft",
+                          "visible_when": "$it.qty_left"
+                        },
+                        {
+                          "type": "Badge",
+                          "content": "On hold",
+                          "variant": "soft",
+                          "tone": "warning",
+                          "visible_when": "$it.held_for"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Match",
+                      "value": "$it.qty_left",
+                      "cases": {
+                        "0": {
+                          "type": "Chip",
+                          "label": "Sold",
+                          "tone": "muted"
+                        }
+                      },
+                      "default": {
+                        "type": "Flex",
+                        "direction": "row",
+                        "gap": "snug",
+                        "wrap": true,
+                        "visible_when": "$state.taking_orders && !$context.called_off",
+                        "children": [
+                          {
+                            "type": "Button",
+                            "label": "Add to cart",
+                            "icon": "cart",
+                            "variant": "primary",
+                            "size": "sm",
+                            "action_id": "add_to_cart",
+                            "action_payload": "$it"
+                          },
+                          {
+                            "type": "Button",
+                            "label": "Make an offer",
+                            "icon": "chat",
+                            "variant": "secondary",
+                            "size": "sm",
+                            "action_id": "open_offer",
+                            "action_payload": "$it"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Review and reserve",
+            "title": "Your cart",
+            "visible_when": "$local.cart && $state.taking_orders && !$context.called_off",
+            "children": [
+              {
+                "type": "Card",
+                "variant": "surface",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "So the host knows who's coming for it."
+                  },
+                  {
+                    "type": "ContactCapture",
+                    "title": "Your details",
+                    "fields": [
+                      {
+                        "bind": "$local.buyer_name",
+                        "label": "Name",
+                        "from": "caller_name",
+                        "required": true
+                      },
+                      {
+                        "bind": "$local.buyer_contact",
+                        "label": "Email",
+                        "type": "email",
+                        "from": "caller_email",
+                        "required": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Cart",
+                "data_source": "$local.cart",
+                "name_field": "name",
+                "price_field": "price",
+                "qty_field": "qty",
+                "remove_action": "remove_from_cart",
+                "increment_action": "inc_qty",
+                "decrement_action": "dec_qty",
+                "action_id": "reserve_cart",
+                "submit_label": "Reserve these",
+                "total_label": "Cart total",
+                "visible_when": "$local.buyer_name && $local.buyer_contact",
+                "empty": {
+                  "icon": "cart",
+                  "title": "Your cart is empty",
+                  "subtitle": "Add something from the listings above."
+                }
+              },
+              {
+                "type": "Callout",
+                "tone": "accent",
+                "icon": "info",
+                "title": "One more thing",
+                "content": "Add your name and email above and the Reserve button appears. Reserving is atomic – nobody can claim the same piece twice.",
+                "hidden_when": "$local.buyer_name && $local.buyer_contact"
+              },
+              {
+                "type": "Button",
+                "label": "Empty the cart",
+                "variant": "ghost",
+                "size": "sm",
+                "action_id": "clear_cart"
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Held under your name",
+            "title": "Your reservations",
+            "visible_when": "$state.my_claims",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.my_claims",
+                "iterator": "c",
+                "gap": "snug",
+                "sort": {
+                  "by": "created_at",
+                  "order": "desc"
+                },
+                "template": {
+                  "type": "Card",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Chip",
+                          "label": "$c.status",
+                          "tone_source": "$c.status",
+                          "tone_map": {
+                            "reserved": "warning",
+                            "picked up": "success",
+                            "_default": "neutral"
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "content": "$c.total | currency",
+                          "weight": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "List",
+                      "data_source": "$c.lines",
+                      "iterator": "li",
+                      "gap": "xtight",
+                      "template": {
+                        "type": "Text",
+                        "content": "$li.qty × $li.name",
+                        "size": "sm"
+                      }
+                    },
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Text",
+                          "content": "$c.created_at | relative_time",
+                          "size": "sm",
+                          "tone": "muted"
+                        },
+                        {
+                          "type": "Chip",
+                          "label": "Cancelled",
+                          "tone": "danger",
+                          "visible_when": "$c.cancelled"
+                        },
+                        {
+                          "type": "Match",
+                          "value": "$c.paid",
+                          "hidden_when": "$c.cancelled && !$c.paid",
+                          "cases": {
+                            "true": {
+                              "type": "Chip",
+                              "label": "Paid",
+                              "tone": "success"
+                            }
+                          },
+                          "default": {
+                            "type": "Button",
+                            "label": "Cancel",
+                            "icon": "close",
+                            "variant": "ghost",
+                            "size": "sm",
+                            "tone": "danger",
+                            "action_id": "cancel_reservation",
+                            "action_payload": "$c",
+                            "confirm": "Release these back to the sale?"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "size": "sm",
+                      "tone": "danger",
+                      "content": "Cancelled after you paid – the host will give your money back.",
+                      "visible_when": "$c.cancelled && $c.paid"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PayButton",
+                "amount": "$state.my_unpaid_total",
+                "note": "Yard sale reservation",
+                "label": "Pay the host",
+                "full_width": true,
+                "visible_when": "$state.my_unpaid_total"
+              },
+              {
+                "type": "Text",
+                "weight": "bold",
+                "tone": "success",
+                "align": "center",
+                "content": "All squared up – see you on the day!",
+                "hidden_when": "$state.my_unpaid_total",
+                "visible_when": "$state.my_paid_total && !$state.my_refund_owed"
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Haggling welcome",
+            "title": "Your offers",
+            "visible_when": "$state.my_offers",
+            "children": [
+              {
+                "type": "List",
+                "data_source": "$state.my_offers",
+                "iterator": "mo",
+                "gap": "tight",
+                "template": {
+                  "type": "Card",
+                  "padding": "snug",
+                  "children": [
+                    {
+                      "type": "Flex",
+                      "direction": "row",
+                      "justify": "between",
+                      "align": "center",
+                      "gap": "snug",
+                      "children": [
+                        {
+                          "type": "Flex",
+                          "direction": "column",
+                          "gap": "xtight",
+                          "expanded": true,
+                          "children": [
+                            {
+                              "type": "Text",
+                              "weight": "bold",
+                              "size": "sm",
+                              "content": "$mo.item_name"
+                            },
+                            {
+                              "type": "Text",
+                              "size": "sm",
+                              "tone": "muted",
+                              "content": "Asking $mo.asking | currency · you offered $mo.amount | currency"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Match",
+                          "value": "$mo.status",
+                          "cases": {
+                            "accepted": {
+                              "type": "Chip",
+                              "label": "Accepted – go reserve it",
+                              "tone": "success"
+                            },
+                            "declined": {
+                              "type": "Chip",
+                              "label": "Not this time",
+                              "tone": "danger"
+                            },
+                            "pending": {
+                              "type": "Button",
+                              "label": "Withdraw",
+                              "variant": "ghost",
+                              "size": "sm",
+                              "tone": "danger",
+                              "action_id": "withdraw_offer",
+                              "action_payload": "$mo.id",
+                              "own_only": true,
+                              "confirm": "Withdraw this offer?"
+                            }
+                          },
+                          "default": {
+                            "type": "Chip",
+                            "label": "$mo.status",
+                            "tone": "neutral"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "role": "money"
+          },
+          {
+            "type": "Section",
+            "eyebrow": "Day of",
+            "title": "Where the sale is",
+            "children": [
+              {
+                "type": "KeyValue",
+                "items": [
+                  {
+                    "label": "When",
+                    "value": "$context.event.when"
+                  },
+                  {
+                    "label": "Details",
+                    "value": "$state.sale_when"
+                  },
+                  {
+                    "label": "Where",
+                    "value": "$context.event.venue"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "$context.event.arrival_note",
+                "visible_when": "$context.event.arrival_note"
+              },
+              {
+                "type": "Map",
+                "height": 220,
+                "markers": "$context.event.markers",
+                "visible_when": "$context.event.address"
+              }
+            ],
+            "role": "location"
+          }
+        ]
+      },
+      "after": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "Band",
+            "background": "accent",
+            "pad_y": "loose",
+            "children": [
+              {
+                "type": "Flex",
+                "direction": "column",
+                "gap": "snug",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "Overline",
+                    "align": "center",
+                    "content": "Thanks for coming",
+                    "tone": "neutral"
+                  },
+                  {
+                    "type": "EditInline",
+                    "value": "$state.event_name",
+                    "bind": "$state.event_name",
+                    "variant": "display",
+                    "placeholder": "Name your sale",
+                    "align": "center"
+                  },
+                  {
+                    "type": "Text",
+                    "align": "center",
+                    "size": "md",
+                    "content": "$context.event.when",
+                    "visible_when": "$context.event.when",
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "label": "Orders and payments",
+            "icon": "receipt",
+            "variant": "ghost",
+            "size": "sm",
+            "visible_when": "$context.is_host",
+            "action_id": "open_manage"
+          },
+          {
+            "type": "Section",
+            "title": "How the day went",
+            "role": "memories",
+            "children": [
+              {
+                "type": "StatCluster",
+                "stats": [
+                  {
+                    "label": "Items listed",
+                    "value": "$state.item_count"
+                  },
+                  {
+                    "label": "Sold",
+                    "value": "$state.sold_out_count"
+                  }
+                ]
+              },
+              {
+                "type": "Text",
+                "content": "The pitch, the crowd, the last thing on the table.",
+                "tone": "muted"
+              },
+              {
+                "type": "PhotoGallery",
+                "data_source": "$state.memories",
+                "columns": 3,
+                "placeholder": "No pictures yet - add the first one."
+              },
+              {
+                "type": "FileInput",
+                "accept": "image",
+                "bind": "$local.memory_url",
+                "label": "Add a photo"
+              },
+              {
+                "type": "Button",
+                "label": "Put it up",
+                "variant": "primary",
+                "action_id": "add_memory",
+                "visible_when": "$local.memory_url"
+              }
+            ]
+          }
+        ]
+      },
+      "manage": {
+        "type": "Page",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Host tools",
+            "title": "Run the sale",
+            "subtitle": "Listings, reservations, offers and the running total."
+          },
+          {
+            "type": "StatCluster",
+            "stats": [
+              {
+                "label": "Listed",
+                "value": "$state.item_count",
+                "caption": "$state.sold_out_count sold out",
+                "icon": "tag"
+              },
+              {
+                "label": "Reserved",
+                "source": "$state.claims",
+                "where": [
+                  {
+                    "field": "cancelled",
+                    "op": "neq",
+                    "value": true
+                  }
+                ],
+                "sum": "total",
+                "caption": "value held",
+                "icon": "cart"
+              },
+              {
+                "label": "Collected",
+                "source": "$state.claims",
+                "where": {
+                  "paid": true
+                },
+                "sum": "total",
+                "caption": "marked paid by you",
+                "icon": "dollar"
+              },
+              {
+                "label": "Offers waiting",
+                "source": "$state.offers",
+                "where": {
+                  "status": "pending"
+                },
+                "caption": "need a yes or no",
+                "icon": "chat",
+                "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "TabView",
+            "tabs": [
+              {
+                "label": "Listings",
+                "children": [
+                  {
+                    "type": "Section",
+                    "eyebrow": "Photograph it, price it, post it",
+                    "title": "Add an item",
+                    "children": [
+                      {
+                        "type": "FormCard",
+                        "submit": "add_item",
+                        "submit_label": "Put it up for sale",
+                        "reset_on_submit": true,
+                        "fields": [
+                          {
+                            "bind": "$local.f_name",
+                            "key": "name",
+                            "label": "Item",
+                            "placeholder": "e.g. Mid-century teak armchair",
+                            "required": true
+                          },
+                          {
+                            "bind": "$local.f_photo",
+                            "key": "image_url",
+                            "label": "Photo",
+                            "type": "photo",
+                            "upload_label": "Add a photo"
+                          },
+                          {
+                            "bind": "$local.f_price",
+                            "key": "price",
+                            "label": "Asking price ($)",
+                            "type": "number",
+                            "min": 0,
+                            "required": true
+                          },
+                          {
+                            "bind": "$local.f_qty",
+                            "key": "qty_left",
+                            "label": "How many?",
+                            "type": "number",
+                            "min": 1,
+                            "required": true
+                          },
+                          {
+                            "bind": "$local.f_cat",
+                            "key": "category",
+                            "label": "Category",
+                            "placeholder": "e.g. Furniture"
+                          },
+                          {
+                            "bind": "$local.f_blurb",
+                            "key": "blurb",
+                            "label": "One-line pitch",
+                            "placeholder": "Condition, quirks, why it's worth it"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Section",
+                    "eyebrow": "＋ restock · − sold one in person · 🗑 pull it",
+                    "title": "Everything you've listed",
+                    "children": [
+                      {
+                        "type": "List",
+                        "data_source": "$state.items",
+                        "iterator": "it",
+                        "gap": "snug",
+                        "empty": {
+                          "icon": "package",
+                          "title": "Nothing listed yet",
+                          "subtitle": "Fill in \"Add an item\" above and it goes live on the sale."
+                        },
+                        "template": {
+                          "type": "ListRow",
+                          "image": "$it.image_url",
+                          "icon": "package",
+                          "title": "$it.name",
+                          "subtitle": "$it.category · $it.qty_left left",
+                          "trailing": "$it.price | currency",
+                          "tone": "accent",
+                          "actions": [
+                            {
+                              "icon": "close",
+                              "label": "Release hold",
+                              "action_id": "release_hold",
+                              "action_payload": "$it",
+                              "visible_when": "$it.held_for"
+                            },
+                            {
+                              "icon": "minus",
+                              "label": "Sold one",
+                              "action_id": "sell_one",
+                              "action_payload": "$it"
+                            },
+                            {
+                              "icon": "plus",
+                              "label": "Add one",
+                              "action_id": "restock",
+                              "action_payload": "$it"
+                            },
+                            {
+                              "icon": "trash",
+                              "label": "Remove",
+                              "tone": "danger",
+                              "action_id": "delete_item",
+                              "action_payload": "$it",
+                              "confirm": "Pull this listing off the sale?"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Reservations",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Mark paid when the money actually lands in your account – that's the only source of truth here."
+                  },
+                  {
+                    "type": "List",
+                    "data_source": "$state.claims",
+                    "iterator": "c",
+                    "gap": "snug",
+                    "sort": {
+                      "by": "created_at",
+                      "order": "desc"
+                    },
+                    "searchable": true,
+                    "empty": {
+                      "icon": "inbox",
+                      "title": "No reservations yet",
+                      "subtitle": "Share the sale and the first hold lands here."
+                    },
+                    "template": {
+                      "type": "Card",
+                      "children": [
+                        {
+                          "type": "Flex",
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center",
+                          "gap": "snug",
+                          "children": [
+                            {
+                              "type": "Flex",
+                              "direction": "column",
+                              "gap": "xtight",
+                              "expanded": true,
+                              "children": [
+                                {
+                                  "type": "Text",
+                                  "weight": "bold",
+                                  "content": "$c.buyer_name"
+                                },
+                                {
+                                  "type": "Text",
+                                  "size": "sm",
+                                  "tone": "muted",
+                                  "content": "$c.buyer_contact · $c.created_at | relative_time"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Text",
+                              "weight": "bold",
+                              "content": "$c.total | currency"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "List",
+                          "data_source": "$c.lines",
+                          "iterator": "li",
+                          "gap": "xtight",
+                          "template": {
+                            "type": "Text",
+                            "content": "$li.qty × $li.name",
+                            "size": "sm"
+                          }
+                        },
+                        {
+                          "type": "Flex",
+                          "direction": "row",
+                          "gap": "snug",
+                          "wrap": true,
+                          "children": [
+                            {
+                              "type": "Chip",
+                              "label": "Cancelled",
+                              "tone": "danger",
+                              "visible_when": "$c.cancelled"
+                            },
+                            {
+                              "type": "Match",
+                              "value": "$c.status",
+                              "hidden_when": "$c.cancelled",
+                              "cases": {
+                                "reserved": {
+                                  "type": "Button",
+                                  "label": "Picked up",
+                                  "icon": "check",
+                                  "size": "sm",
+                                  "variant": "primary",
+                                  "action_id": "mark_picked_up",
+                                  "action_payload": {
+                                    "id": "$c.id"
+                                  }
+                                }
+                              },
+                              "default": {
+                                "type": "Chip",
+                                "label": "Picked up",
+                                "tone": "success"
+                              }
+                            },
+                            {
+                              "type": "Match",
+                              "value": "$c.paid",
+                              "hidden_when": "$c.cancelled && !$c.paid",
+                              "cases": {
+                                "true": {
+                                  "type": "Button",
+                                  "label": "Paid",
+                                  "icon": "check_circle",
+                                  "size": "sm",
+                                  "variant": "ghost",
+                                  "action_id": "toggle_paid",
+                                  "action_payload": {
+                                    "id": "$c.id"
+                                  }
+                                }
+                              },
+                              "default": {
+                                "type": "Button",
+                                "label": "Mark paid",
+                                "icon": "dollar",
+                                "size": "sm",
+                                "variant": "secondary",
+                                "action_id": "toggle_paid",
+                                "action_payload": {
+                                  "id": "$c.id"
+                                }
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "label": "Cancel & restock",
+                              "icon": "trash",
+                              "size": "sm",
+                              "variant": "ghost",
+                              "tone": "danger",
+                              "action_id": "cancel_reservation",
+                              "action_payload": "$c",
+                              "hidden_when": "$c.cancelled",
+                              "confirm": "Cancel this reservation and put the pieces back up for grabs? It stays on the list, marked cancelled."
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Text",
+                          "size": "sm",
+                          "tone": "danger",
+                          "content": "Cancelled after it was paid – give the money back, then tap Paid to clear it.",
+                          "visible_when": "$c.cancelled && $c.paid"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "label": "Offers",
+                "children": [
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Accepting drops the listing to the offer price and pings the buyer to come reserve it."
+                  },
+                  {
+                    "type": "Toggle",
+                    "bind": "$state.offer_holds",
+                    "label": "Hold the piece for the buyer I accept",
+                    "write_action": "set_offer_holds"
+                  },
+                  {
+                    "type": "Text",
+                    "size": "sm",
+                    "tone": "muted",
+                    "content": "Nobody else can reserve it while it's held. Release the hold from Listings if they don't come.",
+                    "visible_when": "$state.offer_holds"
+                  },
+                  {
+                    "type": "List",
+                    "data_source": "$state.offers",
+                    "iterator": "o",
+                    "gap": "snug",
+                    "filter": {
+                      "key": "status"
+                    },
+                    "empty": {
+                      "icon": "chat",
+                      "title": "No offers yet",
+                      "subtitle": "Hagglers land here the moment they tap Make an offer."
+                    },
+                    "template": {
+                      "type": "Card",
+                      "padding": "snug",
+                      "children": [
+                        {
+                          "type": "Flex",
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center",
+                          "gap": "snug",
+                          "children": [
+                            {
+                              "type": "Flex",
+                              "direction": "column",
+                              "gap": "xtight",
+                              "expanded": true,
+                              "children": [
+                                {
+                                  "type": "Text",
+                                  "weight": "bold",
+                                  "size": "sm",
+                                  "content": "$o.item_name"
+                                },
+                                {
+                                  "type": "Text",
+                                  "size": "sm",
+                                  "tone": "muted",
+                                  "content": "$o.buyer_name · asking $o.asking | currency · offered $o.amount | currency"
+                                },
+                                {
+                                  "type": "Text",
+                                  "size": "sm",
+                                  "tone": "muted",
+                                  "content": "$o.buyer_contact · $o.created_at | relative_time"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Chip",
+                              "label": "$o.status",
+                              "tone_source": "$o.status",
+                              "tone_map": {
+                                "pending": "warning",
+                                "accepted": "success",
+                                "declined": "danger",
+                                "_default": "neutral"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "Match",
+                          "value": "$o.status",
+                          "cases": {
+                            "pending": {
+                              "type": "Flex",
+                              "direction": "row",
+                              "gap": "snug",
+                              "wrap": true,
+                              "children": [
+                                {
+                                  "type": "Button",
+                                  "label": "Accept",
+                                  "icon": "check",
+                                  "size": "sm",
+                                  "variant": "primary",
+                                  "action_id": "accept_offer",
+                                  "action_payload": "$o",
+                                  "confirm": "Accept this offer? The listing drops to the offer price."
+                                },
+                                {
+                                  "type": "Button",
+                                  "label": "Decline",
+                                  "icon": "close",
+                                  "size": "sm",
+                                  "variant": "ghost",
+                                  "tone": "danger",
+                                  "action_id": "decline_offer",
+                                  "action_payload": "$o"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "label": "Details",
+                "children": [
+                  {
+                    "type": "NextUp",
+                    "title": "When & where",
+                    "show_countdown": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "offer_sheet": {
+        "type": "Page",
+        "present": "sheet",
+        "children": [
+          {
+            "type": "PageHeader",
+            "overline": "Make an offer",
+            "title": "$local.offer_item_name",
+            "subtitle": "Asking $local.offer_asking | currency",
+            "back": true
+          },
+          {
+            "type": "Card",
+            "variant": "elevated",
+            "children": [
+              {
+                "type": "NumberInput",
+                "bind": "$local.offer_amount",
+                "placeholder": "Your price ($)",
+                "min": 1,
+                "required": true
+              },
+              {
+                "type": "ContactCapture",
+                "title": "Your details",
+                "fields": [
+                  {
+                    "bind": "$local.buyer_name",
+                    "label": "Name",
+                    "from": "caller_name",
+                    "required": true
+                  },
+                  {
+                    "bind": "$local.buyer_contact",
+                    "label": "Email",
+                    "type": "email",
+                    "from": "caller_email",
+                    "required": true
+                  }
+                ]
+              },
+              {
+                "type": "Button",
+                "label": "Send offer",
+                "icon": "chat",
+                "variant": "primary",
+                "full_width": true,
+                "action_id": "make_offer",
+                "requires": [
+                  "$local.buyer_name",
+                  "$local.buyer_contact",
+                  "$local.offer_amount"
+                ]
+              },
+              {
+                "type": "Text",
+                "size": "sm",
+                "tone": "muted",
+                "content": "The host answers every offer – you'll get a notification either way."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memories": {
+      "source": "memories",
+      "media": "image_url",
+      "at": "created_at"
+    }
+  },
+  "motif": {
+    "id": "yard-sale",
+    "variant": "subject",
+    "card": {
+      "panel": "band"
+    },
+    "layers": [
+      {
+        "role": "ground",
+        "kind": "tile",
+        "box": {
+          "w": 120,
+          "h": 120
+        },
+        "weight": 0.9,
+        "svg": "<g><rect x=\"18\" y=\"18\" width=\"22\" height=\"22\" rx=\"4\" fill=\"none\" stroke=\"accent\" stroke-width=\"1.6\" stroke-opacity=\"0.45\"/><rect x=\"78\" y=\"78\" width=\"22\" height=\"22\" rx=\"4\" fill=\"none\" stroke=\"accent2\" stroke-width=\"1.6\" stroke-opacity=\"0.4\"/><rect x=\"82\" y=\"22\" width=\"10\" height=\"10\" rx=\"2\" fill=\"accent\" fill-opacity=\"0.3\"/><rect x=\"26\" y=\"86\" width=\"10\" height=\"10\" rx=\"2\" fill=\"accent2\" fill-opacity=\"0.28\"/></g>"
+      },
+      {
+        "role": "figure",
+        "kind": "scale",
+        "box": {
+          "w": 100,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"4\" y=\"44\" width=\"34\" height=\"34\" rx=\"5.44\" fill=\"accent\" fill-opacity=\"0.55\"/><rect x=\"44\" y=\"30\" width=\"42\" height=\"42\" rx=\"6.72\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"92\" y=\"50\" width=\"28\" height=\"28\" rx=\"4.48\" fill=\"accent\" fill-opacity=\"0.35\"/><rect x=\"44\" y=\"30\" width=\"42\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\"/><path d=\"M0 86 h100\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\" fill=\"none\"/></g>"
+      },
+      {
+        "role": "figure_wide",
+        "kind": "scale",
+        "box": {
+          "w": 300,
+          "h": 100
+        },
+        "weight": 1.0,
+        "anchor": "center",
+        "svg": "<g><rect x=\"104\" y=\"44\" width=\"34\" height=\"34\" rx=\"5.44\" fill=\"accent\" fill-opacity=\"0.55\"/><rect x=\"144\" y=\"30\" width=\"42\" height=\"42\" rx=\"6.72\" fill=\"accent2\" fill-opacity=\"0.45\"/><rect x=\"192\" y=\"50\" width=\"28\" height=\"28\" rx=\"4.48\" fill=\"accent\" fill-opacity=\"0.35\"/><rect x=\"144\" y=\"30\" width=\"42\" height=\"42\" rx=\"7\" fill=\"none\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.22\"/><path d=\"M0 86 h300\" stroke=\"ink\" stroke-width=\"1.2\" stroke-opacity=\"0.2\" fill=\"none\"/></g>"
+      }
+    ]
+  },
+  "motif_variant": "subject",
+  "mimi_ideas": {
+    "cards": [
+      "weather",
+      "questions_box"
+    ],
+    "media": [],
+    "theme": null
+  },
+  "rundown_reminders": {
+    "arc.d1": "Bring your bags"
+  },
+  "mimi_voice": {
+    "arc.d0": "🎉 Bargains await – {title} is {how_soon}",
+    "arc.d1": "⏰ Bring your bags – {title} is {how_soon}",
+    "arc.d7": "📅 Browse early – {title} is {how_soon}.",
+    "arc.wrap": "Thank you for browsing, bargaining and buying at {title}",
+    "ask.early": "Coming to {title}? Tap Going, Maybe or Can't so we know how many to expect.",
+    "ask.halfway": "Lots of good finds waiting – will you stop by {title}?",
+    "ask.last": "Last call for {title} – {closes}. Will you be stopping by?",
+    "asks.ask": "Quick one for {title} – can you answer “{question}” on the event? It helps us set up the sale.",
+    "invite.email.intro": "{host} is clearing out at {title} – {date_and_time} {place}. No account needed – tap below to answer.",
+    "roundup.plan": "Sale plan: {when} {details} {schedule} {still_to_sort} {rides} Happy hunting."
+  }
+}
